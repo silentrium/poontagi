@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Diễn đàn - POONTAGI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="cosmic-bg padding-top">
+    <div class="container forum-wrapper">
+        <!-- Shoutbox / Global Chat -->
+        <div class="shoutbox">
+            <div class="shoutbox-header">Global Chat (Lưu trữ 6 tháng)</div>
+            <div class="shoutbox-messages">
+                <p><strong>Admin:</strong> Chào mừng anh em vào forum!</p>
+                <p><strong>User123:</strong> Web xịn quá.</p>
+            </div>
+            <div class="shoutbox-input">
+                <input type="text" placeholder="Nhắn tin vào kênh chung...">
+                <button>Gửi</button>
+            </div>
+        </div>
+
+        <div class="forum-actions">
+            <a href="add_post.html" class="btn">Thêm Post Mới</a>
+            <a href="edit_posts.html" class="btn">Quản lý Post của bạn</a>
+        </div>
+
+        <!-- Danh sách bài viết -->
+        <div class="forum-threads">
+            <div class="thread-card">
+                <div class="thread-author">
+                    <img src="https://via.placeholder.com/50" alt="Avatar">
+                    <span>Admin</span>
+                </div>
+                <div class="thread-content">
+                    <h3>Kế hoạch update web tuần tới</h3>
+                    <p>Chào anh em, tuần sau mình sẽ ra mắt trang Dịch vụ nhé...</p>
+                    <div class="comments-section">
+                        <hr>
+                        <div class="comment"><strong>Guest_K:</strong> Hóng quá ad ơi!</div>
+                        <!-- Form comment -->
+                        <form class="guest-comment-form">
+                            <input type="text" placeholder="Tên (Bắt buộc)" required>
+                            <input type="email" placeholder="Email (Optional)">
+                            <input type="text" placeholder="Bình luận..." required>
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

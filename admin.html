@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - POONTAGI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="admin-bg">
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <h2>Admin Panel</h2>
+            <ul>
+                <li><a href="#manage-content"><i class="fas fa-edit"></i> Sửa nội dung web</a></li>
+                <li><a href="#manage-files"><i class="fas fa-folder"></i> Quản lý Raw Source</a></li>
+                <li><a href="#manage-feedback"><i class="fas fa-envelope"></i> Xem Góp ý</a></li>
+                <li><a href="#manage-forum"><i class="fas fa-comments"></i> Thống kê Forum</a></li>
+            </ul>
+            <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
+        </div>
+
+        <!-- Nội dung chính -->
+        <div class="admin-content">
+            <div class="admin-header">
+                <h1>Tổng quan hệ thống</h1>
+                <!-- Nút Export XLSX giả lập -->
+                <button class="btn export-btn"><i class="fas fa-file-excel"></i> Export All to XLSX</button>
+            </div>
+
+            <!-- Các Module (Sẽ dùng JS ẩn/hiện) -->
+            <div class="admin-card">
+                <h3>Dữ liệu Góp Ý (Feedback)</h3>
+                <table class="admin-table">
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Tên</th>
+                        <th>Email</th>
+                        <th>Nội dung</th>
+                    </tr>
+                    <tr>
+                        <td>25/12/2026</td>
+                        <td>Bạn Dấu Tên</td>
+                        <td>None</td>
+                        <td>Nhạc nền trang chủ hơi to admin ơi.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="admin-card">
+                <h3>Quản lý File Explorer (Raw Source)</h3>
+                <button class="btn"><i class="fas fa-upload"></i> Upload File Mới</button>
+                <button class="btn"><i class="fas fa-folder-plus"></i> Tạo Folder</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
