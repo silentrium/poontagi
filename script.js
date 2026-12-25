@@ -48,3 +48,38 @@ window.addEventListener("keydown", (e) => {
         window.location.href = "admin.html"; // Đường dẫn tới file admin
     }
 });
+
+// Chức năng chuyển đổi Tab
+function openTab(evt, tabName) {
+    let i, tabcontent, tablinks;
+    
+    // Ẩn toàn bộ nội dung tab
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+        tabcontent[i].classList.remove("active");
+    }
+    
+    // Xóa class active ở các nút bấm
+    tablinks = document.getElementsByClassName("tab-link");
+    for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].classList.remove("active");
+    }
+    
+    // Hiện tab được chọn
+    document.getElementById(tabName).style.display = "block";
+    document.getElementById(tabName).classList.add("active");
+    evt.currentTarget.classList.add("active");
+}
+
+// Chức năng Phóng to toàn màn hình cho PowerPoint
+function openFullscreen(id) {
+    let elem = document.getElementById(id);
+    if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+    } else if (elem.webkitRequestFullscreen) { /* Safari */
+        elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { /* IE11 */
+        elem.msRequestFullscreen();
+    }
+}
