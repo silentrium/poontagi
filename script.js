@@ -34,7 +34,7 @@ phoneText.addEventListener("click", function() {
 });
 
 // Code Easter Egg mở trang Admin ẩn
-let secretCode = "navasamigo";
+let secretCode = "navasamigod";
 let inputBuffer = "";
 
 window.addEventListener("keydown", (e) => {
