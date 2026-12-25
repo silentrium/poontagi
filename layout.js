@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!document.querySelector("footer")) {
         const footerHTML = `
             <footer>
-                <p>Go to <a href="gopy.html">"Góp ý"</a> for further contact.</p>
+                <p>Go to <a href="gopy.html">Góp ý</a> for further contact.</p>
                 <p class="credit">Made by <strong>Kurathing and his team</strong>.</p>
             </footer>
         `;
