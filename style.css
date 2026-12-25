@@ -302,7 +302,7 @@ footer a { color: var(--accent); text-decoration: underline; }
 /* -------------------------------------
    RESPONSIVE (Cho điện thoại & Tablet)
 ---------------------------------------- */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
     .photo-post-container {
         flex-direction: column; /* Đẩy caption xuống dưới ảnh trên màn hình nhỏ */
         padding: 20px;
@@ -347,7 +347,7 @@ footer {
 }
 
 /* Responsive Navbar cho điện thoại */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
     #navbar {
         padding: 0 16px;
     }
@@ -372,3 +372,5 @@ footer {
         display: flex;
     }
 }
+
+.nav-links li a { white-space: nowrap; }
