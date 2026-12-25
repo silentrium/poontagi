@@ -317,3 +317,58 @@ footer a { color: var(--accent); text-decoration: underline; }
         font-size: 1.5rem;
     }
 }
+
+/* Giữ footer luôn dính đáy trang khi nội dung ngắn */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+footer {
+    margin-top: auto;
+}
+
+/* Đánh dấu trang hiện tại trên Navbar */
+.nav-links li a.active-nav {
+    color: var(--text-glow);
+    text-shadow: 0 0 10px var(--text-glow);
+}
+
+/* Nút hamburger (ẩn trên máy tính) */
+.menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--accent);
+    color: white;
+    font-size: 1.2rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Responsive Navbar cho điện thoại */
+@media (max-width: 768px) {
+    #navbar {
+        padding: 0 16px;
+    }
+    .menu-toggle {
+        display: block;
+    }
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        padding: 15px 0;
+        background: rgba(15, 12, 41, 0.97);
+        backdrop-filter: blur(10px);
+        text-align: center;
+        gap: 15px;
+    }
+    .nav-links.open {
+        display: flex;
+    }
+}
