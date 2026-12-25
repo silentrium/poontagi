@@ -18,7 +18,7 @@ window.addEventListener("scroll", function() {
 const fansiteText = document.getElementById("fansite-text");
 fansiteText.addEventListener("click", function() {
     if (this.innerText === "fansite") {
-        this.innerText = "supa fansite";
+        this.innerText = "antifansite";
         this.style.color = "#ff758c"; // Đổi màu xíu cho ngầu
     } else {
         this.innerText = "fansite";
