@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng bài mới - POONTAGI Forum</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="cosmic-bg padding-top">
+
+    <div class="container post-editor-page">
+        <a href="forum.html" class="btn back-btn">
+            <i class="fas fa-arrow-left"></i> Quay lại Forum
+        </a>
+
+        <div class="glass-card editor-card">
+            <h1 class="page-title">Tạo bài viết mới</h1>
+            <p class="editor-subtitle">Chia sẻ câu chuyện, ảnh kỷ niệm, audio hoặc tài liệu lên diễn đàn POONTAGI.</p>
+
+            <div id="postMessage" class="status-alert" role="alert" hidden></div>
+
+            <form id="addPostForm">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="postTitle">Tiêu đề bài viết <span class="required-mark">*</span></label>
+                        <input type="text" id="postTitle" required maxlength="120" placeholder="Nhập tiêu đề ngắn gọn, dễ hiểu...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postCategory">Chuyên mục</label>
+                        <select id="postCategory">
+                            <option value="Thảo luận">Thảo luận chung</option>
+                            <option value="Tâm sự">Tâm sự / Crush</option>
+                            <option value="Kỷ niệm">Kỷ niệm / Hình ảnh</option>
+                            <option value="Tài liệu">Audio / Video / File</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dùng khi chưa đăng nhập -->
+                <div class="form-group" id="guestAuthorGroup">
+                    <label for="postAuthorName">Tên hiển thị / Nickname (dùng nếu đăng dạng khách)</label>
+                    <input type="text" id="postAuthorName" maxlength="40" placeholder="Bỏ trống nếu đã đăng nhập">
+                </div>
+
+                <div class="form-group">
+                    <label for="postContent">Nội dung bài viết <span class="required-mark">*</span></label>
+                    <textarea id="postContent" rows="8" required placeholder="Viết nội dung bài viết tại đây..."></textarea>
+                </div>
+
+                <!-- Khu vực đính kèm đa loại file -->
+                <div class="form-group">
+                    <label>Đính kèm file (ảnh, audio, video, PDF, Office...)</label>
+                    <label for="postAttachments" class="upload-dropzone" id="uploadDropzone">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <span>Bấm để chọn file hoặc kéo thả vào đây</span>
+                        <small>Hỗ trợ nhiều file: Ảnh, MP3/WAV, MP4/MOV, PDF, DOCX, XLSX, PPTX</small>
+                    </label>
+                    <input
+                        type="file"
+                        id="postAttachments"
+                        multiple
+                        accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                        hidden
+                    >
+                    <div id="attachmentPreviewList" class="attachment-grid"></div>
+                </div>
+
+                <div class="form-actions-row">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Đăng bài
+                    </button>
+                    <a href="edit_posts.html" class="btn">
+                        <i class="fas fa-list"></i> Xem bài đã đăng
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("postAttachments");
+        const dropzone = document.getElementById("uploadDropzone");
+        const previewList = document.getElementById("attachmentPreviewList");
+        const postMessage = document.getElementById("postMessage");
+
+        let selectedFiles = [];
+
+        function showPostMsg(text, type = "info") {
+            postMessage.textContent = text;
+            postMessage.className = `status-alert ${type}`;
+            postMessage.hidden = false;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function getFileIconClass(file) {
+            const name = file.name.toLowerCase();
+            if (file.type.startsWith("audio/")) return "fas fa-file-audio";
+            if (file.type.startsWith("video/")) return "fas fa-file-video";
+            if (name.endsWith(".pdf")) return "fas fa-file-pdf";
+            if (name.endsWith(".xls") || name.endsWith(".xlsx")) return "fas fa-file-excel";
+            if (name.endsWith(".doc") || name.endsWith(".docx")) return "fas fa-file-word";
+            if (name.endsWith(".ppt") || name.endsWith(".pptx")) return "fas fa-file-powerpoint";
+            return "fas fa-file-lines";
+        }
+
+        function syncInputFiles() {
+            const dt = new DataTransfer();
+            selectedFiles.forEach((f) => dt.items.add(f));
+            fileInput.files = dt.files;
+        }
+
+        function clearPreviewUrls() {
+            previewList.querySelectorAll("[data-blob-url]").forEach((el) => {
+                URL.revokeObjectURL(el.dataset.blobUrl);
+            });
+        }
+
+        function renderPreviews() {
+            clearPreviewUrls();
+            previewList.innerHTML = "";
+
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement("div");
+                item.className = "attachment-item";
+
+                const mediaWrap = document.createElement("div");
+                mediaWrap.className = "attachment-media";
+
+                if (file.type.startsWith("image/")) {
+                    const url = URL.createObjectURL(file);
+                    const img = document.createElement("img");
+                    img.src = url;
+                    img.alt = file.name;
+                    img.dataset.blobUrl = url;
+                    mediaWrap.appendChild(img);
+                } else if (file.type.startsWith("video/")) {
+                    const url = URL.createObjectURL(file);
+                    const video = document.createElement("video");
+                    video.src = url;
+                    video.controls = true;
+                    video.dataset.blobUrl = url;
+                    mediaWrap.appendChild(video);
+                } else if (file.type.startsWith("audio/")) {
+                    const url = URL.createObjectURL(file);
+                    const icon = document.createElement("i");
+                    icon.className = "fas fa-file-audio attachment-icon";
+                    const audio = document.createElement("audio");
+                    audio.src = url;
+                    audio.controls = true;
+                    audio.dataset.blobUrl = url;
+                    mediaWrap.appendChild(icon);
+                    mediaWrap.appendChild(audio);
+                } else {
+                    const icon = document.createElement("i");
+                    icon.className = `${getFileIconClass(file)} attachment-icon`;
+                    mediaWrap.appendChild(icon);
+                }
+
+                const info = document.createElement("div");
+                info.className = "attachment-info";
+                const nameSpan = document.createElement("span");
+                nameSpan.className = "attachment-name";
+                nameSpan.textContent = file.name;
+                const sizeSmall = document.createElement("small");
+                sizeSmall.textContent = formatBytes(file.size);
+                info.appendChild(nameSpan);
+                info.appendChild(sizeSmall);
+
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "attachment-remove";
+                removeBtn.title = "Gỡ file này";
+                removeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+                removeBtn.addEventListener("click", () => {
+                    selectedFiles.splice(index, 1);
+                    syncInputFiles();
+                    renderPreviews();
+                });
+
+                item.appendChild(mediaWrap);
+                item.appendChild(info);
+                item.appendChild(removeBtn);
+                previewList.appendChild(item);
+            });
+        }
+
+        function addFiles(files) {
+            const incoming = Array.from(files);
+            let hasLargeFile = false;
+            incoming.forEach((file) => {
+                if (file.size > 25 * 1024 * 1024) hasLargeFile = true;
+                selectedFiles.push(file);
+            });
+            syncInputFiles();
+            renderPreviews();
+
+            if (hasLargeFile) {
+                showPostMsg("Lưu ý: có file lớn hơn 25 MB. Với video nặng, nên chèn link YouTube/Drive trong nội dung để tiết kiệm dung lượng Supabase Storage.", "info");
+            }
+        }
+
+        fileInput.addEventListener("change", (e) => {
+            addFiles(e.target.files);
+        });
+
+        ["dragenter", "dragover"].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.add("drag-over");
+            });
+        });
+
+        ["dragleave", "drop"].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("drag-over");
+            });
+        });
+
+        dropzone.addEventListener("drop", (e) => {
+            if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+        });
+
+        document.getElementById("addPostForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            showPostMsg(`Đã sẵn sàng gửi bài "${document.getElementById("postTitle").value.trim()}" kèm ${selectedFiles.length} file đính kèm (sẽ lưu thật khi nối Supabase).`, "success");
+        });
+    </script>
+    <script src="layout.js"></script>
+</body>
+</html>

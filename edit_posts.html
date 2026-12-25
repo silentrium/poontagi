@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bài viết - POONTAGI Forum</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="cosmic-bg padding-top">
+
+    <div class="container manage-posts-page">
+        <div class="page-header-row">
+            <div>
+                <h1 class="page-title" style="margin-bottom: 6px;">Bài viết của bạn</h1>
+                <p class="editor-subtitle" style="margin: 0;">Thống kê toàn bộ bài bạn đã đăng trên diễn đàn và chỉnh sửa từng bài.</p>
+            </div>
+            <div class="header-actions">
+                <a href="forum.html" class="btn"><i class="fas fa-arrow-left"></i> Forum</a>
+                <a href="add_post.html" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Thêm bài mới</a>
+            </div>
+        </div>
+
+        <!-- Thanh thống kê nhanh -->
+        <div class="stats-strip">
+            <div class="glass-card stat-card">
+                <span class="stat-label">Tổng số bài viết</span>
+                <strong class="stat-number" id="totalPostsCount">0</strong>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="stat-label">Tổng bình luận</span>
+                <strong class="stat-number" id="totalCommentsCount">0</strong>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="stat-label">Bài có file đính kèm</span>
+                <strong class="stat-number" id="totalMediaPostsCount">0</strong>
+            </div>
+        </div>
+
+        <div id="manageMessage" class="status-alert" role="status" hidden></div>
+
+        <!-- Trạng thái trống (blank) khi user chưa đăng bài nào -->
+        <div id="emptyPostsState" class="glass-card empty-state center-text">
+            <i class="fas fa-inbox empty-icon"></i>
+            <h3>Chưa có bài viết nào</h3>
+            <p>Khi bạn đăng bài trên diễn đàn, toàn bộ danh sách sẽ hiển thị tại đây để bạn theo dõi và chỉnh sửa.</p>
+            <div class="action-buttons" style="margin-top: 20px;">
+                <a href="add_post.html" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Đăng bài đầu tiên
+                </a>
+                <button type="button" id="loadDemoBtn" class="btn btn-subtle">
+                    <i class="fas fa-flask"></i> Xem thử giao diện có bài
+                </button>
+            </div>
+        </div>
+
+        <!-- Bảng thống kê & nút Edit cho từng bài -->
+        <div id="postsTableWrap" class="table-wrapper" hidden>
+            <table class="data-table posts-manage-table">
+                <thead>
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Chuyên mục</th>
+                        <th>Ngày đăng</th>
+                        <th>Đính kèm</th>
+                        <th>Bình luận</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="postsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal chỉnh sửa bài viết -->
+    <div id="editPostModal" class="modal-backdrop" hidden>
+        <div class="glass-card modal-box" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <div class="modal-header">
+                <h2 id="editModalTitle"><i class="fas fa-pen-to-square"></i> Chỉnh sửa bài viết</h2>
+                <button type="button" id="closeModalBtn" class="modal-close" aria-label="Đóng">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="editPostForm">
+                <input type="hidden" id="editPostId">
+
+                <div class="form-group">
+                    <label for="editPostTitle">Tiêu đề</label>
+                    <input type="text" id="editPostTitle" required maxlength="120">
+                </div>
+
+                <div class="form-group">
+                    <label for="editPostCategory">Chuyên mục</label>
+                    <select id="editPostCategory">
+                        <option value="Thảo luận">Thảo luận chung</option>
+                        <option value="Tâm sự">Tâm sự / Crush</option>
+                        <option value="Kỷ niệm">Kỷ niệm / Hình ảnh</option>
+                        <option value="Tài liệu">Audio / Video / File</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPostContent">Nội dung</label>
+                    <textarea id="editPostContent" rows="6" required></textarea>
+                </div>
+
+                <div class="form-actions-row">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-floppy-disk"></i> Lưu bài viết
+                    </button>
+                    <button type="button" id="cancelModalBtn" class="btn">Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mặc định trống đúng yêu cầu (nếu không có post thì để blank).
+        // Khi nối Supabase: load dữ liệu thật từ bảng `posts` theo user_id.
+        let userPosts = [];
+
+        const emptyState = document.getElementById("emptyPostsState");
+        const tableWrap = document.getElementById("postsTableWrap");
+        const tableBody = document.getElementById("postsTableBody");
+        const manageMessage = document.getElementById("manageMessage");
+        const editModal = document.getElementById("editPostModal");
+
+        function showManageMsg(text, type = "info") {
+            manageMessage.textContent = text;
+            manageMessage.className = `status-alert ${type}`;
+            manageMessage.hidden = false;
+        }
+
+        function updateStats() {
+            document.getElementById("totalPostsCount").textContent = userPosts.length;
+            const totalComments = userPosts.reduce((sum, p) => sum + p.comments, 0);
+            const mediaPosts = userPosts.filter((p) => p.attachments > 0).length;
+            document.getElementById("totalCommentsCount").textContent = totalComments;
+            document.getElementById("totalMediaPostsCount").textContent = mediaPosts;
+        }
+
+        function renderPosts() {
+            updateStats();
+            tableBody.innerHTML = "";
+
+            if (userPosts.length === 0) {
+                emptyState.hidden = false;
+                tableWrap.hidden = true;
+                return;
+            }
+
+            emptyState.hidden = true;
+            tableWrap.hidden = false;
+
+            userPosts.forEach((post) => {
+                const tr = document.createElement("tr");
+
+                const tdTitle = document.createElement("td");
+                const strong = document.createElement("strong");
+                strong.textContent = post.title;
+                tdTitle.appendChild(strong);
+
+                const tdCat = document.createElement("td");
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = post.category;
+                tdCat.appendChild(tag);
+
+                const tdDate = document.createElement("td");
+                tdDate.textContent = post.date;
+
+                const tdAttach = document.createElement("td");
+                tdAttach.textContent = `${post.attachments} file`;
+
+                const tdComments = document.createElement("td");
+                tdComments.textContent = post.comments;
+
+                const tdActions = document.createElement("td");
+                const actionGroup = document.createElement("div");
+                actionGroup.className = "table-action-btns";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-sm";
+                editBtn.innerHTML = '<i class="fas fa-pen"></i> Edit';
+                editBtn.addEventListener("click", () => openEditModal(post));
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn btn-sm btn-danger";
+                delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                delBtn.title = "Xóa bài";
+                delBtn.addEventListener("click", () => {
+                    if (confirm(`Xóa bài "${post.title}"?`)) {
+                        userPosts = userPosts.filter((p) => p.id !== post.id);
+                        renderPosts();
+                        showManageMsg("Đã xóa bài viết khỏi danh sách xem trước.", "info");
+                    }
+                });
+
+                actionGroup.appendChild(editBtn);
+                actionGroup.appendChild(delBtn);
+                tdActions.appendChild(actionGroup);
+
+                tr.append(tdTitle, tdCat, tdDate, tdAttach, tdComments, tdActions);
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function openEditModal(post) {
+            document.getElementById("editPostId").value = post.id;
+            document.getElementById("editPostTitle").value = post.title;
+            document.getElementById("editPostCategory").value = post.category;
+            document.getElementById("editPostContent").value = post.content;
+            editModal.hidden = false;
+        }
+
+        function closeEditModal() {
+            editModal.hidden = true;
+        }
+
+        document.getElementById("closeModalBtn").addEventListener("click", closeEditModal);
+        document.getElementById("cancelModalBtn").addEventListener("click", closeEditModal);
+        editModal.addEventListener("click", (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        document.getElementById("editPostForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById("editPostId").value);
+            const target = userPosts.find((p) => p.id === id);
+            if (!target) return;
+
+            target.title = document.getElementById("editPostTitle").value.trim();
+            target.category = document.getElementById("editPostCategory").value;
+            target.content = document.getElementById("editPostContent").value.trim();
+            closeEditModal();
+            renderPosts();
+            showManageMsg("Đã lưu chỉnh sửa tạm thời. Khi nối Supabase, thay đổi sẽ ghi thẳng vào database.", "success");
+        });
+
+        document.getElementById("loadDemoBtn").addEventListener("click", () => {
+            userPosts = [
+                {
+                    id: 1,
+                    title: "Hậu trường buổi đi chơi cuối tuần của Khôi",
+                    category: "Kỷ niệm",
+                    content: "Mấy tấm ảnh và clip ngắn chưa kịp up lên Raw Source...",
+                    date: "20/12/2026",
+                    attachments: 2,
+                    comments: 5
+                },
+                {
+                    id: 2,
+                    title: "Góp kế hoạch cho tập crush tiếp theo",
+                    category: "Tâm sự",
+                    content: "Anh em nghĩ nên làm thêm timeline theo tháng không?",
+                    date: "24/12/2026",
+                    attachments: 0,
+                    comments: 3
+                }
+            ];
+            renderPosts();
+        });
+
+        renderPosts();
+    </script>
+    <script src="layout.js"></script>
+</body>
+</html>

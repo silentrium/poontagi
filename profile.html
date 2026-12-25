@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang cá nhân - POONTAGI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="cosmic-bg padding-top">
+
+    <div class="container profile-page">
+        <div class="page-header-row">
+            <h1 class="page-title">Trang cá nhân</h1>
+            <button type="button" id="logoutBtn" class="btn btn-danger">
+                <i class="fas fa-right-from-bracket"></i> Đăng xuất
+            </button>
+        </div>
+
+        <div id="profileMessage" class="status-alert" role="status" hidden></div>
+
+        <div class="profile-grid">
+            <!-- Cột trái: Thẻ Avatar & thông tin nhanh -->
+            <aside class="glass-card profile-sidebar center-text">
+                <div class="avatar-upload-wrap">
+                    <img id="profileAvatarPreview" src="https://via.placeholder.com/160" alt="Avatar người dùng" class="main-avatar profile-avatar">
+                    <label for="avatarFileInput" class="avatar-edit-btn" title="Đổi ảnh đại diện">
+                        <i class="fas fa-camera"></i>
+                    </label>
+                    <input type="file" id="avatarFileInput" accept="image/*" hidden>
+                </div>
+
+                <h2 id="profileDisplayName" class="profile-name">Khách POONTAGI</h2>
+                <p id="profileEmail" class="profile-email">Chưa đăng nhập</p>
+                <span id="profileRole" class="role-badge">Member</span>
+
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <strong id="statPosts">0</strong>
+                        <span>Bài viết</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="statComments">0</strong>
+                        <span>Bình luận</span>
+                    </div>
+                </div>
+
+                <div class="quick-actions-col">
+                    <a href="add_post.html" class="btn btn-primary full-width">
+                        <i class="fas fa-plus-circle"></i> Đăng bài mới
+                    </a>
+                    <a href="edit_posts.html" class="btn full-width">
+                        <i class="fas fa-pen-to-square"></i> Quản lý bài viết
+                    </a>
+                    <a href="login.html" class="btn btn-subtle full-width">
+                        <i class="fas fa-right-to-bracket"></i> Chuyển / Đăng nhập tài khoản
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Cột phải: Chỉnh sửa thông tin -->
+            <section class="glass-card profile-editor">
+                <h2 class="section-subtitle"><i class="fas fa-user-pen"></i> Cập nhật hồ sơ</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="editDisplayName">Tên hiển thị / Nickname</label>
+                        <input type="text" id="editDisplayName" maxlength="40" placeholder="Nhập nickname bạn muốn hiển thị">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editBio">Giới thiệu ngắn</label>
+                        <textarea id="editBio" rows="4" maxlength="300" placeholder="Vài dòng về bản thân bạn..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editSocial">Link Facebook / Instagram (tùy chọn)</label>
+                        <input type="url" id="editSocial" placeholder="https://instagram.com/username">
+                    </div>
+
+                    <div class="form-actions-row">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-floppy-disk"></i> Lưu thay đổi
+                        </button>
+                        <a href="forum.html" class="btn">Về diễn đàn</a>
+                    </div>
+                </form>
+
+                <hr class="cosmic-divider">
+
+                <div class="account-meta-box">
+                    <h3><i class="fas fa-circle-info"></i> Thông tin tài khoản</h3>
+                    <ul class="meta-list">
+                        <li><strong>Trạng thái:</strong> <span id="accountStatus">Bản xem trước (chưa nối Supabase)</span></li>
+                        <li><strong>Ngày tham gia:</strong> <span id="accountJoinDate">—</span></li>
+                        <li><strong>Quyền truy cập:</strong> <span id="accountPerm">Xem web, đăng bài & bình luận</span></li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const avatarInput = document.getElementById("avatarFileInput");
+        const avatarPreview = document.getElementById("profileAvatarPreview");
+        const profileMessage = document.getElementById("profileMessage");
+        let lastAvatarUrl = null;
+
+        function showProfileMsg(text, type = "info") {
+            profileMessage.textContent = text;
+            profileMessage.className = `status-alert ${type}`;
+            profileMessage.hidden = false;
+        }
+
+        avatarInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) {
+                showProfileMsg("Vui lòng chọn file ảnh hợp lệ.", "error");
+                return;
+            }
+            if (lastAvatarUrl) URL.revokeObjectURL(lastAvatarUrl);
+            lastAvatarUrl = URL.createObjectURL(file);
+            avatarPreview.src = lastAvatarUrl;
+            showProfileMsg("Đã xem trước ảnh đại diện mới. Bấm \"Lưu thay đổi\" sau khi nối Supabase Storage.", "info");
+        });
+
+        document.getElementById("profileForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const newName = document.getElementById("editDisplayName").value.trim();
+            if (newName) {
+                document.getElementById("profileDisplayName").textContent = newName;
+            }
+            showProfileMsg("Đã cập nhật giao diện tạm thời. Khi nối bảng profiles trên Supabase, dữ liệu sẽ được lưu vĩnh viễn.", "success");
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            if (confirm("Bạn muốn quay về trang đăng nhập?")) {
+                window.location.href = "login.html";
+            }
+        });
+    </script>
+    <script src="layout.js"></script>
+</body>
+</html>
