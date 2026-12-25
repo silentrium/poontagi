@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { href: "raw.html", label: "Raw Source" },
         { href: "forum.html", label: "Forum" },
         { href: "services.html", label: "Dịch vụ" }
+        { href: "gopy.html", label: "Góp ý" }
     ];
 
     const linksHTML = navItems
