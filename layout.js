@@ -1,0 +1,115 @@
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Tự thêm Font Awesome nếu trang chưa có (để hiện icon)
+    if (!document.querySelector('link[href*="font-awesome"]')) {
+        const fa = document.createElement("link");
+        fa.rel = "stylesheet";
+        fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css";
+        document.head.appendChild(fa);
+    }
+
+    // 2. Xác định trang hiện tại để highlight trên menu
+    const currentPath = window.location.pathname.split("/").pop() || "index.html";
+    const isCurrent = (file) =>
+        currentPath === file || currentPath === file.replace(".html", "");
+
+    const navItems = [
+        { href: "index.html", label: "Trang chủ" },
+        { href: "bio.html", label: "Tiểu sử" },
+        { href: "diary.html", label: "Nhật ký" },
+        { href: "crush.html", label: "Hành trình Crush" },
+        { href: "raw.html", label: "Raw Source" },
+        { href: "forum.html", label: "Forum" },
+        { href: "services.html", label: "Dịch vụ" }
+    ];
+
+    const linksHTML = navItems
+        .map(
+            (item) =>
+                `<li><a href="${item.href}" class="${isCurrent(item.href) ? "active-nav" : ""}">${item.label}</a></li>`
+        )
+        .join("");
+
+    // 3. Chèn Banner / Navbar ở đầu trang (nếu chưa có)
+    if (!document.getElementById("navbar")) {
+        const navbarHTML = `
+            <nav id="navbar">
+                <a href="index.html" class="logo">POONTAGI</a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Mở menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-links" id="navLinks">
+                    ${linksHTML}
+                </ul>
+                <div class="user-action">
+                    <a href="login.html" class="login-btn">Log In</a>
+                    <a href="profile.html">
+                        <img src="https://via.placeholder.com/40" alt="Avatar" class="avatar-icon">
+                    </a>
+                </div>
+            </nav>
+        `;
+        document.body.insertAdjacentHTML("afterbegin", navbarHTML);
+    }
+
+    // 4. Chèn Chat Bubble bên phải (nếu chưa có)
+    if (!document.getElementById("chat-bubble")) {
+        document.body.insertAdjacentHTML(
+            "beforeend",
+            `<div id="chat-bubble" title="Chat với cộng đồng / Admin">
+                <i class="fas fa-comment-dots"></i>
+            </div>`
+        );
+    }
+
+    // 5. Chèn Footer ở cuối trang (nếu chưa có)
+    if (!document.querySelector("footer")) {
+        const footerHTML = `
+            <footer>
+                <p>Go to <a href="gopy.html">"Góp ý"</a> for further contact.</p>
+                <p class="credit">Made by <strong>Kurathing and his team</strong>.</p>
+            </footer>
+        `;
+        document.body.insertAdjacentHTML("beforeend", footerHTML);
+    }
+
+    // 6. Toggle menu trên điện thoại
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    if (menuToggle && navLinks) {
+        menuToggle.addEventListener("click", () => {
+            navLinks.classList.toggle("open");
+        });
+    }
+
+    // 7. Hiệu ứng ẩn Navbar khi cuộn xuống, hiện khi cuộn lên
+    let lastScrollTop = 0;
+    const navbar = document.getElementById("navbar");
+    window.addEventListener("scroll", () => {
+        if (!navbar) return;
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        if (scrollTop <= 70) {
+            navbar.classList.remove("hidden");
+        } else if (scrollTop > lastScrollTop) {
+            navbar.classList.add("hidden");
+            if (navLinks) navLinks.classList.remove("open");
+        } else {
+            navbar.classList.remove("hidden");
+        }
+        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+    });
+
+    // 8. Easter Egg mở trang Admin (gõ: navasamigod)
+    const secretCode = "navasamigod";
+    let inputBuffer = "";
+    window.addEventListener("keydown", (e) => {
+        // Bỏ qua khi đang gõ trong ô input/textarea
+        if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+        inputBuffer += e.key.toLowerCase();
+        if (inputBuffer.length > secretCode.length) {
+            inputBuffer = inputBuffer.substring(inputBuffer.length - secretCode.length);
+        }
+        if (inputBuffer === secretCode) {
+            window.location.href = "admin.html";
+        }
+    });
+});
