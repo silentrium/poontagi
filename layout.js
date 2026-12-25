@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { href: "crush.html", label: "Hành trình Crush" },
         { href: "raw.html", label: "Raw Source" },
         { href: "forum.html", label: "Forum" },
-        { href: "services.html", label: "Dịch vụ" }
+        { href: "services.html", label: "Dịch vụ" },
         { href: "gopy.html", label: "Góp ý" }
     ];
 
