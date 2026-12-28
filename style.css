@@ -2376,9 +2376,18 @@ footer a:hover {
     }
 }
 
-/* Nền ảnh riêng */
+/* Nền ảnh riêng + làm mờ che ảnh bể & phủ tối nhẹ cho dễ đọc chữ */
 html[data-bg="alt"] body:not(.admin-bg)::before {
-    background: url("poontagi_background.png") center / cover no-repeat;
+    background:
+        linear-gradient(rgba(8, 6, 16, 0.35), rgba(8, 6, 16, 0.4)),
+        url("poontagi_background.png") center / cover no-repeat;
+    filter: blur(8px);
+    transform: scale(1.06);
+}
+
+/* Ẩn chòm sao Bọ Cạp khi dùng ảnh riêng (muốn giữ thì xóa 3 dòng này) */
+html[data-bg="alt"] body:not(.admin-bg)::after {
+    display: none;
 }
 
 /* Nút bấm nhỏ */
