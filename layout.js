@@ -6,7 +6,7 @@ try {
 } catch (e) {}
 
 // Tự gắn / cập nhật favicon cho mọi trang có gọi layout.js
-const FAVICON_SRC = "poontagi_logo.png?v=2"; // thêm ?v=2 nếu trình duyệt còn lưu icon cũ
+const FAVICON_SRC = "poontagi_logo.png?v=2";
 let favicon = document.querySelector('link[rel~="icon"]');
 if (!favicon) {
     favicon = document.createElement("link");
