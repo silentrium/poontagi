@@ -1,4 +1,4 @@
-// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang
+// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang 
 try {
     if (localStorage.getItem("poontagi_bg") === "alt") {
         document.documentElement.dataset.bg = "alt";
