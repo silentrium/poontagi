@@ -53,14 +53,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 4. Chèn Chat Bubble bên phải (nếu chưa có)
-    if (!document.getElementById("chat-bubble")) {
-        document.body.insertAdjacentHTML(
-            "beforeend",
-            `<div id="chat-bubble" title="Chat với cộng đồng / Admin">
-                <i class="fas fa-comment-dots"></i>
-            </div>`
-        );
-    }
 
     // 5. Chèn Footer ở cuối trang (nếu chưa có)
     if (!document.querySelector("footer")) {
