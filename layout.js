@@ -134,6 +134,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // 9. Chức năng ẩn: Màn hình chờ trượt xuống sau 3 phút không thao tác
     (() => {
+        // Bỏ màn hình chờ ở trang crush (muốn bỏ thêm trang nào thì điền thêm vào ngoặc vuông)
+        const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
+        const SKIP_IDLE_PAGES = ["crush.html", "crush"];
+        if (SKIP_IDLE_PAGES.includes(currentPage)) return;
         const IDLE_DELAY = 3*60*1000; // 3 phút (đổi thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
