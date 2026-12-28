@@ -669,13 +669,65 @@
                     return { ready: true, embedUrl: cleanUrl, directUrl: cleanUrl, isOfficeDirect: false, canDownload: true };
                 }
 
-                // Tự chuyển link chia sẻ Google Docs / Sheets / Slides sang chế độ nhúng
+                // Xử lý link Google Drive & Google Docs / Sheets / Slides
                 try {
                     const u = new URL(cleanUrl);
+
+                    // 1. Link trực tiếp từ Google Drive (file up sẵn hoặc thư mục Drive)
+                    if (u.hostname === "drive.google.com") {
+                        const fileMatch = u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/);
+                        const idFromQuery = u.searchParams.get("id");
+                        const driveFileId = fileMatch
+                            ? fileMatch[1]
+                            : ((u.pathname === "/open" || u.pathname === "/uc") && idFromQuery && /^[a-zA-Z0-9_-]+$/.test(idFromQuery)
+                                ? idFromQuery
+                                : "");
+
+                        if (driveFileId) {
+                            return {
+                                ready: true,
+                                embedUrl: `https://drive.google.com/file/d/${driveFileId}/preview`,
+                                directUrl: cleanUrl,
+                                isOfficeDirect: false,
+                                canDownload: false
+                            };
+                        }
+
+                        const folderMatch = u.pathname.match(/\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/);
+                        if (folderMatch) {
+                            return {
+                                ready: true,
+                                embedUrl: `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`,
+                                directUrl: cleanUrl,
+                                isOfficeDirect: false,
+                                canDownload: false
+                            };
+                        }
+                    }
+
+                    // 2. Link Google Docs / Sheets / Slides (hỗ trợ cả /u/0/, link rút gọn & Publish /d/e/)
                     if (u.hostname === "docs.google.com") {
                         const path = u.pathname;
+
+                        const pubDoc = path.match(/^\/document\/d\/e\/([a-zA-Z0-9_-]+)\/pub\/?$/);
+                        if (pubDoc) {
+                            u.searchParams.set("embedded", "true");
+                            return { ready: true, embedUrl: u.toString(), directUrl: cleanUrl, isOfficeDirect: false, canDownload: false };
+                        }
+
+                        const pubSlide = path.match(/^\/presentation\/d\/e\/([a-zA-Z0-9_-]+)\/pub\/?$/);
+                        if (pubSlide) {
+                            return {
+                                ready: true,
+                                embedUrl: `https://docs.google.com/presentation/d/e/${pubSlide[1]}/embed?start=false&loop=false&delayms=3000`,
+                                directUrl: cleanUrl,
+                                isOfficeDirect: false,
+                                canDownload: false
+                            };
+                        }
+
                         if (!path.includes("/d/e/")) {
-                            const docMatch = path.match(/^\/document\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+                            const docMatch = path.match(/^\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)(?:\/|$)/);
                             if (docMatch) {
                                 return {
                                     ready: true,
@@ -685,17 +737,21 @@
                                     canDownload: false
                                 };
                             }
-                            const sheetMatch = path.match(/^\/spreadsheets\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+
+                            const sheetMatch = path.match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)(?:\/|$)/);
                             if (sheetMatch) {
+                                const rawGid = u.searchParams.get("gid") || (u.hash.match(/gid=(\d+)/) || [])[1];
+                                const gidParam = rawGid && /^\d+$/.test(rawGid) ? `&gid=${rawGid}` : "";
                                 return {
                                     ready: true,
-                                    embedUrl: `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/htmlembed?widget=true&headers=false`,
+                                    embedUrl: `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/htmlembed?widget=true&headers=false${gidParam}`,
                                     directUrl: cleanUrl,
                                     isOfficeDirect: false,
                                     canDownload: false
                                 };
                             }
-                            const slideMatch = path.match(/^\/presentation\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+
+                            const slideMatch = path.match(/^\/presentation\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)(?:\/|$)/);
                             if (slideMatch) {
                                 return {
                                     ready: true,
@@ -711,6 +767,7 @@
                     // giữ nguyên link
                 }
 
+                // Flipbook (Heyzine, Canva, Issuu...) hoặc link nhúng khác giữ nguyên
                 return { ready: true, embedUrl: cleanUrl, directUrl: cleanUrl, isOfficeDirect: false, canDownload: false };
             }
 
