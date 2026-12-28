@@ -6,41 +6,925 @@
     <title>Nhật ký - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .diary-page {
+            padding-bottom: 48px;
+        }
+        .diary-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .diary-topbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .diary-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.68);
+            color: #e2e8f0;
+            font-size: 0.86rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .diary-nav-btn:hover:not(:disabled) {
+            background: rgba(99, 102, 241, 0.35);
+            border-color: rgba(129, 140, 248, 0.6);
+        }
+        .diary-nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Khung bài viết chính (tạp chí / postcard) */
+        .diary-page .photo-post-container {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+            gap: 0 !important;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(12px);
+            min-height: 460px;
+            max-height: 640px;
+        }
+
+        .diary-page .post-image-wrapper {
+            position: relative;
+            background: #020617;
+            min-height: 360px;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .diary-page .post-image {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.35s ease;
+        }
+        .diary-page .post-image:hover {
+            transform: scale(1.02);
+        }
+        .photo-overlay-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .photo-mood-pill,
+        .photo-counter-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(2, 6, 23, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f8fafc;
+            backdrop-filter: blur(6px);
+        }
+        .photo-zoom-hint {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(2, 6, 23, 0.72);
+            color: #f8fafc;
+            font-size: 0.78rem;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+        .photo-zoom-hint:hover {
+            background: rgba(99, 102, 241, 0.72);
+        }
+        .photo-arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(2, 6, 23, 0.65);
+            color: #fff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-arrow-btn:hover { background: rgba(99, 102, 241, 0.75); }
+        .photo-arrow-btn.prev { left: 10px; }
+        .photo-arrow-btn.next { right: 10px; }
+
+        .diary-page .post-caption-wrapper {
+            display: flex;
+            flex-direction: column;
+            padding: 26px 26px 20px;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            box-sizing: border-box;
+            color: #f1f5f9;
+        }
+        .diary-entry-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+        .diary-page .post-date {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+        .diary-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #94a3b8;
+        }
+        .diary-page .caption-title {
+            margin: 0 0 12px;
+            font-size: 1.55rem;
+            line-height: 1.3;
+            color: #f8fafc;
+        }
+        .diary-page .caption-content {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 14px;
+            line-height: 1.75;
+            font-size: 0.96rem;
+            color: #e2e8f0;
+        }
+        .diary-page .caption-content p {
+            margin: 0 0 12px;
+        }
+        .diary-page .caption-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .diary-page .caption-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 999px;
+        }
+        .diary-page .caption-content::-webkit-scrollbar-thumb {
+            background: rgba(129, 140, 248, 0.45);
+            border-radius: 999px;
+        }
+        .diary-footer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .diary-page .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+        }
+        .diary-page .tag {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.22);
+            border: 1px solid rgba(129, 140, 248, 0.4);
+            color: #e0e7ff;
+            cursor: pointer;
+            transition: background 0.14s ease;
+        }
+        .diary-page .tag:hover {
+            background: rgba(99, 102, 241, 0.48);
+        }
+        .diary-photo-caption {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        /* Danh sách tất cả bài nhật ký phía dưới */
+        .diary-archive-section {
+            margin-top: 32px;
+        }
+        .diary-archive-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .diary-archive-head h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .diary-archive-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .diary-search-input {
+            flex: 1 1 220px;
+            max-width: 340px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+        .diary-tag-chip {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(15, 23, 42, 0.62);
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .diary-tag-chip.active {
+            background: rgba(236, 72, 153, 0.35);
+            border-color: rgba(244, 114, 182, 0.65);
+            color: #fff;
+        }
+        .diary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .diary-mini-card {
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            cursor: pointer;
+            text-align: left;
+            color: #f1f5f9;
+            padding: 0;
+            font-family: inherit;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .diary-mini-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(129, 140, 248, 0.55);
+        }
+        .diary-mini-card.active {
+            border-color: #f472b6;
+            box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.45);
+        }
+        .diary-mini-thumb {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            background: #0b1120;
+        }
+        .diary-mini-body {
+            padding: 12px;
+        }
+        .diary-mini-date {
+            font-size: 0.75rem;
+            color: #a5b4fc;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .diary-mini-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            display: block;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .diary-mini-excerpt {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.45;
+        }
+
+        /* Lightbox phóng to ảnh */
+        .diary-lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 3200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .diary-lightbox img {
+            max-width: 92vw;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+        .diary-lightbox-caption {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            text-align: center;
+        }
+        .diary-lightbox-close {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(15, 23, 42, 0.82);
+            color: #fff;
+            font-size: 1.15rem;
+            cursor: pointer;
+        }
+
+        .diary-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(129, 140, 248, 0.55);
+            color: #f8fafc;
+            font-size: 0.85rem;
+            z-index: 3500;
+        }
+
+        @media (max-width: 820px) {
+            .diary-page .photo-post-container {
+                grid-template-columns: 1fr !important;
+                max-height: none !important;
+                min-height: 0 !important;
+            }
+            .diary-page .post-image-wrapper {
+                height: 290px;
+                min-height: 0;
+            }
+            .diary-page .post-caption-wrapper {
+                padding: 20px 18px 16px;
+            }
+            .diary-page .caption-content {
+                max-height: 360px;
+            }
+            .diary-page .caption-title {
+                font-size: 1.32rem;
+            }
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
-    <!-- Navbar (Nhớ copy thanh navbar từ index.html dán vào đây) -->
-
-    <div class="container">
-        <!-- Nút quay lại trang trước -->
-        <a href="javascript:history.back()" class="btn back-btn"><i class="fas fa-arrow-left"></i> Quay lại</a>
-
-        <!-- Khung chứa Ảnh và Caption -->
-        <div class="photo-post-container">
-            <div class="post-image-wrapper">
-                <!-- Thay link ảnh thật vào src -->
-                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba" alt="Kỷ niệm đẹp" class="post-image">
-            </div>
-            
-            <div class="post-caption-wrapper">
-                <h2 class="caption-title">Buổi chiều hôm ấy...</h2>
-                <span class="post-date"><i class="fas fa-calendar-alt"></i> 25 Tháng 12, 2026</span>
-                
-                <div class="caption-content">
-                    <p>Đây là chỗ để bạn viết caption. Nội dung có thể dài bao nhiêu tùy thích. Thanh cuộn sẽ tự động xuất hiện nếu nội dung quá dài so với tấm ảnh.</p>
-                    <p>Hôm nay trời đẹp, ngồi ngắm mây trời và nghĩ về hành trình đã qua. Mọi thứ thật sự rất tuyệt vời khi có những người bạn đồng hành.</p>
-                </div>
-
-                <!-- Thêm các tag hoặc nút tương tác nếu muốn -->
-                <div class="post-tags">
-                    <span class="tag">#memories</span>
-                    <span class="tag">#chill</span>
-                </div>
+    <div class="container diary-page">
+        <div class="diary-topbar">
+            <a href="toc.html" id="diaryBackBtn" class="btn back-btn" style="margin: 0;">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <div class="diary-topbar-right">
+                <button type="button" id="diaryPrevBtn" class="diary-nav-btn">
+                    <i class="fas fa-chevron-left"></i> Bài trước
+                </button>
+                <button type="button" id="diaryNextBtn" class="diary-nav-btn">
+                    Bài sau <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" id="diaryCopyLinkBtn" class="diary-nav-btn">
+                    <i class="fas fa-link"></i> Copy link
+                </button>
             </div>
         </div>
+
+        <!-- Khung chứa Ảnh và Caption -->
+        <article class="photo-post-container">
+            <div class="post-image-wrapper">
+                <img id="diaryMainImg" src="" alt="Ảnh kỷ niệm" class="post-image">
+                <div class="photo-overlay-top">
+                    <span id="diaryMoodPill" class="photo-mood-pill" hidden></span>
+                    <span id="diaryPhotoCounter" class="photo-counter-pill" hidden></span>
+                </div>
+                <button type="button" id="photoPrevBtn" class="photo-arrow-btn prev" aria-label="Ảnh trước" hidden>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button type="button" id="photoNextBtn" class="photo-arrow-btn next" aria-label="Ảnh sau" hidden>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" id="diaryZoomBtn" class="photo-zoom-hint">
+                    <i class="fas fa-magnifying-glass-plus"></i> Phóng to
+                </button>
+            </div>
+
+            <div class="post-caption-wrapper">
+                <div class="diary-entry-meta">
+                    <span class="post-date"><i class="fas fa-calendar-alt"></i> <span id="diaryDate"></span></span>
+                    <span id="diaryLocationWrap" class="diary-meta-item" hidden>
+                        <i class="fas fa-location-dot"></i> <span id="diaryLocation"></span>
+                    </span>
+                    <span class="diary-meta-item">
+                        <i class="fas fa-clock"></i> <span id="diaryReadTime"></span>
+                    </span>
+                </div>
+
+                <h2 id="diaryTitle" class="caption-title"></h2>
+
+                <div id="diaryContent" class="caption-content"></div>
+
+                <div class="diary-footer-bar">
+                    <div id="diaryTags" class="post-tags"></div>
+                </div>
+                <div id="diaryPhotoCaption" class="diary-photo-caption" hidden></div>
+            </div>
+        </article>
+
+        <!-- Kho bài nhật ký để chọn xem nhanh -->
+        <section class="diary-archive-section">
+            <div class="diary-archive-head">
+                <h3><i class="fas fa-images"></i> Tất cả trang nhật ký (<span id="diaryCount">0</span>)</h3>
+            </div>
+            <div class="diary-archive-controls">
+                <input type="search" id="diarySearch" class="diary-search-input" placeholder="Tìm theo tiêu đề, nội dung hoặc tag...">
+                <div id="diaryTagFilters" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+            <div id="diaryGrid" class="diary-grid"></div>
+        </section>
     </div>
+
+    <!-- Lightbox phóng to ảnh -->
+    <div id="diaryLightbox" class="diary-lightbox" hidden>
+        <button type="button" id="lightboxCloseBtn" class="diary-lightbox-close" aria-label="Đóng">
+            <i class="fas fa-xmark"></i>
+        </button>
+        <img id="lightboxImg" src="" alt="Phóng to ảnh kỷ niệm">
+        <p id="lightboxCaption" class="diary-lightbox-caption" hidden></p>
+    </div>
+
+    <div id="diaryToast" class="diary-toast" role="status" hidden></div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        const DIARY_IMG_FALLBACK =
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='560' fill='url(%23g)'/%3E%3Ccircle cx='620' cy='120' r='44' fill='%23fef08a' opacity='0.22'/%3E%3Cpath d='M0 430 L210 270 L390 385 L590 230 L800 390 L800 560 L0 560 Z' fill='%23334155' opacity='0.55'/%3E%3Ctext x='400' y='500' text-anchor='middle' fill='%23cbd5e1' font-size='22' font-family='sans-serif'%3E%E1%BA%A2nh k%E1%BB%B7 ni%E1%BB%87m POONTAGI%3C/text%3E%3C/svg%3E";
+
+        // =========================================================================
+        // TỰ THÊM / SỬA BÀI NHẬT KÝ Ở ĐÂY (mới nhất đặt lên đầu)
+        // Mỗi bài hỗ trợ 1 hoặc nhiều ảnh trong mảng images.
+        // =========================================================================
+        const DIARY_ENTRIES = [
+            {
+                id: "buoi-chieu-hom-ay",
+                title: "Buổi chiều hôm ấy...",
+                date: "25 Tháng 12, 2026",
+                mood: "Chill",
+                location: "",
+                images: [
+                    {
+                        url: "https://images.unsplash.com/photo-1519681393784-d120267933ba",
+                        alt: "Kỷ niệm đẹp",
+                        caption: "Bầu trời đêm yên bình của một ngày đáng nhớ."
+                    }
+                ],
+                paragraphs: [
+                    "Đây là chỗ để bạn viết caption. Nội dung có thể dài bao nhiêu tùy thích. Thanh cuộn sẽ tự động xuất hiện nếu nội dung quá dài so với tấm ảnh.",
+                    "Hôm nay trời đẹp, ngồi ngắm mây trời và nghĩ về hành trình đã qua. Mọi thứ thật sự rất tuyệt vời khi có những người bạn đồng hành."
+                ],
+                tags: ["#memories", "#chill"]
+            },
+            {
+                id: "mau-bai-02",
+                title: "[Mẫu bài 02 - sửa hoặc xóa]",
+                date: "[Điền ngày tháng]",
+                mood: "Kỷ niệm",
+                location: "[Địa điểm]",
+                images: [
+                    {
+                        url: "",
+                        alt: "Ảnh mẫu",
+                        caption: "Dán link ảnh từ Raw Source hoặc thư mục images/ vào url."
+                    }
+                ],
+                paragraphs: [
+                    "Đây là bài mẫu để bạn thấy cách danh sách nhật ký và nút Bài trước / Bài sau hoạt động.",
+                    "Muốn thêm bài mới, chỉ cần copy nguyên 1 object trong mảng DIARY_ENTRIES rồi sửa lại tiêu đề, ngày, ảnh, đoạn văn và tags."
+                ],
+                tags: ["#memories", "#daily"]
+            }
+        ];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const backBtn = document.getElementById("diaryBackBtn");
+            const prevBtn = document.getElementById("diaryPrevBtn");
+            const nextBtn = document.getElementById("diaryNextBtn");
+            const copyLinkBtn = document.getElementById("diaryCopyLinkBtn");
+
+            const mainImg = document.getElementById("diaryMainImg");
+            const moodPill = document.getElementById("diaryMoodPill");
+            const photoCounter = document.getElementById("diaryPhotoCounter");
+            const photoPrevBtn = document.getElementById("photoPrevBtn");
+            const photoNextBtn = document.getElementById("photoNextBtn");
+            const zoomBtn = document.getElementById("diaryZoomBtn");
+
+            const dateEl = document.getElementById("diaryDate");
+            const locationWrap = document.getElementById("diaryLocationWrap");
+            const locationEl = document.getElementById("diaryLocation");
+            const readTimeEl = document.getElementById("diaryReadTime");
+            const titleEl = document.getElementById("diaryTitle");
+            const contentEl = document.getElementById("diaryContent");
+            const tagsEl = document.getElementById("diaryTags");
+            const photoCaptionEl = document.getElementById("diaryPhotoCaption");
+
+            const countEl = document.getElementById("diaryCount");
+            const searchInput = document.getElementById("diarySearch");
+            const tagFiltersEl = document.getElementById("diaryTagFilters");
+            const gridEl = document.getElementById("diaryGrid");
+
+            const lightbox = document.getElementById("diaryLightbox");
+            const lightboxImg = document.getElementById("lightboxImg");
+            const lightboxCaption = document.getElementById("lightboxCaption");
+            const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
+            const toastEl = document.getElementById("diaryToast");
+
+            let activeEntryIdx = 0;
+            let activePhotoIdx = 0;
+            let activeTagFilter = "all";
+            let toastTimer = null;
+
+            function showToast(text) {
+                toastEl.textContent = text;
+                toastEl.hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.hidden = true;
+                }, 2400);
+            }
+
+            function stripTone(text) {
+                return String(text || "")
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/đ/g, "d");
+            }
+
+            function estimateReadTime(paragraphs) {
+                const words = (paragraphs || [])
+                    .join(" ")
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean).length;
+                const mins = Math.max(1, Math.round(words / 180));
+                return `~${mins} phút đọc`;
+            }
+
+            function getSafeImageSrc(url) {
+                const s = String(url || "").trim();
+                if (!s || /^(javascript|vbscript|data):/i.test(s)) return DIARY_IMG_FALLBACK;
+                try {
+                    const parsed = new URL(s, window.location.href);
+                    if (parsed.protocol === "http:" || parsed.protocol === "https:") return s;
+                } catch {
+                    // fallback bên dưới
+                }
+                return DIARY_IMG_FALLBACK;
+            }
+
+            function getCurrentImages() {
+                const entry = DIARY_ENTRIES[activeEntryIdx];
+                if (!entry || !Array.isArray(entry.images) || entry.images.length === 0) {
+                    return [{ url: "", alt: "Ảnh kỷ niệm", caption: "" }];
+                }
+                return entry.images;
+            }
+
+            function renderPhoto() {
+                const imgs = getCurrentImages();
+                if (activePhotoIdx >= imgs.length) activePhotoIdx = 0;
+                if (activePhotoIdx < 0) activePhotoIdx = imgs.length - 1;
+                const current = imgs[activePhotoIdx];
+
+                mainImg.onerror = () => {
+                    mainImg.onerror = null;
+                    mainImg.src = DIARY_IMG_FALLBACK;
+                };
+                mainImg.src = getSafeImageSrc(current.url);
+                mainImg.alt = current.alt || DIARY_ENTRIES[activeEntryIdx].title || "Ảnh kỷ niệm";
+
+                const hasMulti = imgs.length > 1;
+                photoPrevBtn.hidden = !hasMulti;
+                photoNextBtn.hidden = !hasMulti;
+                photoCounter.hidden = !hasMulti;
+                if (hasMulti) {
+                    photoCounter.textContent = `${activePhotoIdx + 1} / ${imgs.length}`;
+                }
+
+                if (current.caption) {
+                    photoCaptionEl.textContent = `Ảnh: ${current.caption}`;
+                    photoCaptionEl.hidden = false;
+                } else {
+                    photoCaptionEl.hidden = true;
+                }
+
+                if (!lightbox.hidden) {
+                    lightboxImg.src = mainImg.src;
+                    lightboxImg.alt = mainImg.alt;
+                    lightboxCaption.textContent = current.caption || "";
+                    lightboxCaption.hidden = !current.caption;
+                }
+            }
+
+            function renderActiveEntry() {
+                const entry = DIARY_ENTRIES[activeEntryIdx];
+                if (!entry) return;
+
+                titleEl.textContent = entry.title || "(Không tiêu đề)";
+                dateEl.textContent = entry.date || "Chưa ghi ngày";
+                readTimeEl.textContent = estimateReadTime(entry.paragraphs);
+
+                if (entry.mood) {
+                    moodPill.textContent = entry.mood;
+                    moodPill.hidden = false;
+                } else {
+                    moodPill.hidden = true;
+                }
+
+                if (entry.location) {
+                    locationEl.textContent = entry.location;
+                    locationWrap.hidden = false;
+                } else {
+                    locationWrap.hidden = true;
+                }
+
+                contentEl.innerHTML = "";
+                (entry.paragraphs || []).forEach((text) => {
+                    const p = document.createElement("p");
+                    p.textContent = text;
+                    contentEl.appendChild(p);
+                });
+                contentEl.scrollTop = 0;
+
+                tagsEl.innerHTML = "";
+                (entry.tags || []).forEach((tag) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "tag";
+                    btn.textContent = tag;
+                    btn.addEventListener("click", () => {
+                        activeTagFilter = tag;
+                        renderTagFilters();
+                        renderArchiveGrid();
+                    });
+                    tagsEl.appendChild(btn);
+                });
+
+                prevBtn.disabled = activeEntryIdx <= 0;
+                nextBtn.disabled = activeEntryIdx >= DIARY_ENTRIES.length - 1;
+
+                activePhotoIdx = 0;
+                renderPhoto();
+                renderArchiveGrid();
+                history.replaceState(null, "", `#entry-${encodeURIComponent(entry.id)}`);
+            }
+
+            function renderTagFilters() {
+                const allTags = Array.from(
+                    new Set(DIARY_ENTRIES.flatMap((e) => e.tags || []))
+                );
+                tagFiltersEl.innerHTML = "";
+
+                ["all", ...allTags].forEach((tag) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "diary-tag-chip" + (activeTagFilter === tag ? " active" : "");
+                    btn.textContent = tag === "all" ? "Tất cả" : tag;
+                    btn.addEventListener("click", () => {
+                        activeTagFilter = tag;
+                        renderTagFilters();
+                        renderArchiveGrid();
+                    });
+                    tagFiltersEl.appendChild(btn);
+                });
+            }
+
+            function renderArchiveGrid() {
+                const keyword = stripTone(searchInput.value.trim());
+                const filtered = DIARY_ENTRIES
+                    .map((entry, idx) => ({ entry, idx }))
+                    .filter(({ entry }) => {
+                        const matchTag = activeTagFilter === "all" || (entry.tags || []).includes(activeTagFilter);
+                        if (!matchTag) return false;
+                        if (!keyword) return true;
+                        const haystack = stripTone(
+                            [entry.title, entry.date, ...(entry.paragraphs || []), ...(entry.tags || [])].join(" ")
+                        );
+                        return haystack.includes(keyword);
+                    });
+
+                countEl.textContent = String(filtered.length);
+                gridEl.innerHTML = "";
+
+                if (filtered.length === 0) {
+                    const msg = document.createElement("p");
+                    msg.style.opacity = "0.75";
+                    msg.textContent = "Không có trang nhật ký nào khớp bộ lọc.";
+                    gridEl.appendChild(msg);
+                    return;
+                }
+
+                filtered.forEach(({ entry, idx }) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "diary-mini-card" + (idx === activeEntryIdx ? " active" : "");
+
+                    const thumb = document.createElement("img");
+                    thumb.className = "diary-mini-thumb";
+                    thumb.alt = entry.title || "Ảnh thu nhỏ";
+                    thumb.onerror = () => {
+                        thumb.onerror = null;
+                        thumb.src = DIARY_IMG_FALLBACK;
+                    };
+                    thumb.src = getSafeImageSrc(entry.images?.[0]?.url || "");
+
+                    const body = document.createElement("div");
+                    body.className = "diary-mini-body";
+
+                    const date = document.createElement("span");
+                    date.className = "diary-mini-date";
+                    date.textContent = entry.date || "";
+
+                    const title = document.createElement("span");
+                    title.className = "diary-mini-title";
+                    title.textContent = entry.title || "(Không tiêu đề)";
+
+                    const excerpt = document.createElement("span");
+                    excerpt.className = "diary-mini-excerpt";
+                    excerpt.textContent = entry.paragraphs?.[0] || "";
+
+                    body.append(date, title, excerpt);
+                    card.append(thumb, body);
+
+                    card.addEventListener("click", () => {
+                        activeEntryIdx = idx;
+                        renderActiveEntry();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                    gridEl.appendChild(card);
+                });
+            }
+
+            function openLightbox() {
+                const imgs = getCurrentImages();
+                const current = imgs[activePhotoIdx];
+                lightboxImg.onerror = () => {
+                    lightboxImg.onerror = null;
+                    lightboxImg.src = DIARY_IMG_FALLBACK;
+                };
+                lightboxImg.src = getSafeImageSrc(current.url);
+                lightboxImg.alt = current.alt || "";
+                lightboxCaption.textContent = current.caption || "";
+                lightboxCaption.hidden = !current.caption;
+                lightbox.hidden = false;
+            }
+
+            function closeLightbox() {
+                lightbox.hidden = true;
+            }
+
+            // Điều hướng thông minh nút quay lại
+            backBtn.addEventListener("click", (e) => {
+                if (window.history.length > 1) {
+                    e.preventDefault();
+                    window.history.back();
+                }
+            });
+
+            prevBtn.addEventListener("click", () => {
+                if (activeEntryIdx > 0) {
+                    activeEntryIdx -= 1;
+                    renderActiveEntry();
+                }
+            });
+            nextBtn.addEventListener("click", () => {
+                if (activeEntryIdx < DIARY_ENTRIES.length - 1) {
+                    activeEntryIdx += 1;
+                    renderActiveEntry();
+                }
+            });
+
+            copyLinkBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    showToast("Đã copy link trang nhật ký này!");
+                } catch {
+                    showToast("Không tự copy được, bạn copy trực tiếp trên thanh địa chỉ nhé.");
+                }
+            });
+
+            photoPrevBtn.addEventListener("click", () => {
+                activePhotoIdx -= 1;
+                renderPhoto();
+            });
+            photoNextBtn.addEventListener("click", () => {
+                activePhotoIdx += 1;
+                renderPhoto();
+            });
+
+            mainImg.addEventListener("click", openLightbox);
+            zoomBtn.addEventListener("click", openLightbox);
+            lightboxCloseBtn.addEventListener("click", closeLightbox);
+            lightbox.addEventListener("click", (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            window.addEventListener("keydown", (e) => {
+                if (lightbox.hidden) return;
+                if (e.key === "Escape") closeLightbox();
+                if (e.key === "ArrowLeft" && getCurrentImages().length > 1) {
+                    activePhotoIdx -= 1;
+                    renderPhoto();
+                }
+                if (e.key === "ArrowRight" && getCurrentImages().length > 1) {
+                    activePhotoIdx += 1;
+                    renderPhoto();
+                }
+            });
+
+            searchInput.addEventListener("input", renderArchiveGrid);
+
+            // Mở đúng bài nếu URL có hash dạng #entry-...
+            const hash = decodeURIComponent(window.location.hash || "");
+            if (hash.startsWith("#entry-")) {
+                const targetId = hash.slice("#entry-".length);
+                const foundIdx = DIARY_ENTRIES.findIndex((e) => e.id === targetId);
+                if (foundIdx >= 0) activeEntryIdx = foundIdx;
+            }
+
+            renderTagFilters();
+            renderActiveEntry();
+        });
+    </script>
 </body>
 </html>
