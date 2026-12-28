@@ -20,6 +20,13 @@
 
             <div id="postMessage" class="status-alert" role="alert" hidden></div>
 
+            <div id="loginGateBox" class="status-alert info" hidden>
+                Bạn cần đăng nhập để đăng bài viết mới trên diễn đàn (để tránh spam và quản lý bài viết trong trang cá nhân).
+                <div style="margin-top: 10px;">
+                    <a href="login.html" class="btn btn-primary"><i class="fas fa-right-to-bracket"></i> Đăng nhập / Đăng ký</a>
+                </div>
+            </div>
+
             <form id="addPostForm">
                 <div class="form-row-2">
                     <div class="form-group">
@@ -38,15 +45,15 @@
                     </div>
                 </div>
 
-                <!-- Dùng khi chưa đăng nhập -->
-                <div class="form-group" id="guestAuthorGroup">
-                    <label for="postAuthorName">Tên hiển thị / Nickname (dùng nếu đăng dạng khách)</label>
-                    <input type="text" id="postAuthorName" maxlength="40" placeholder="Bỏ trống nếu đã đăng nhập">
+                <!-- Ẩn tự động khi đã đăng nhập vì bài viết lưu theo tài khoản -->
+                <div class="form-group" id="guestAuthorGroup" hidden>
+                    <label for="postAuthorName">Tác giả</label>
+                    <input type="text" id="postAuthorName" maxlength="40" readonly>
                 </div>
 
                 <div class="form-group">
                     <label for="postContent">Nội dung bài viết <span class="required-mark">*</span></label>
-                    <textarea id="postContent" rows="8" required placeholder="Viết nội dung bài viết tại đây..."></textarea>
+                    <textarea id="postContent" rows="8" required maxlength="10000" placeholder="Viết nội dung bài viết tại đây..."></textarea>
                 </div>
 
                 <!-- Khu vực đính kèm đa loại file -->
@@ -55,7 +62,7 @@
                     <label for="postAttachments" class="upload-dropzone" id="uploadDropzone">
                         <i class="fas fa-cloud-arrow-up"></i>
                         <span>Bấm để chọn file hoặc kéo thả vào đây</span>
-                        <small>Hỗ trợ nhiều file: Ảnh, MP3/WAV, MP4/MOV, PDF, DOCX, XLSX, PPTX</small>
+                        <small>Tối đa 12 MB mỗi file: Ảnh, MP3/WAV, MP4/MOV, PDF, DOCX, XLSX, PPTX</small>
                     </label>
                     <input
                         type="file"
@@ -68,7 +75,7 @@
                 </div>
 
                 <div class="form-actions-row">
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" id="submitPostBtn" class="btn btn-primary">
                         <i class="fas fa-paper-plane"></i> Đăng bài
                     </button>
                     <a href="edit_posts.html" class="btn">
@@ -79,163 +86,304 @@
         </div>
     </div>
 
-    <script>
-        const fileInput = document.getElementById("postAttachments");
-        const dropzone = document.getElementById("uploadDropzone");
-        const previewList = document.getElementById("attachmentPreviewList");
-        const postMessage = document.getElementById("postMessage");
-
-        let selectedFiles = [];
-
-        function showPostMsg(text, type = "info") {
-            postMessage.textContent = text;
-            postMessage.className = `status-alert ${type}`;
-            postMessage.hidden = false;
-        }
-
-        function formatBytes(bytes) {
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-        }
-
-        function getFileIconClass(file) {
-            const name = file.name.toLowerCase();
-            if (file.type.startsWith("audio/")) return "fas fa-file-audio";
-            if (file.type.startsWith("video/")) return "fas fa-file-video";
-            if (name.endsWith(".pdf")) return "fas fa-file-pdf";
-            if (name.endsWith(".xls") || name.endsWith(".xlsx")) return "fas fa-file-excel";
-            if (name.endsWith(".doc") || name.endsWith(".docx")) return "fas fa-file-word";
-            if (name.endsWith(".ppt") || name.endsWith(".pptx")) return "fas fa-file-powerpoint";
-            return "fas fa-file-lines";
-        }
-
-        function syncInputFiles() {
-            const dt = new DataTransfer();
-            selectedFiles.forEach((f) => dt.items.add(f));
-            fileInput.files = dt.files;
-        }
-
-        function clearPreviewUrls() {
-            previewList.querySelectorAll("[data-blob-url]").forEach((el) => {
-                URL.revokeObjectURL(el.dataset.blobUrl);
-            });
-        }
-
-        function renderPreviews() {
-            clearPreviewUrls();
-            previewList.innerHTML = "";
-
-            selectedFiles.forEach((file, index) => {
-                const item = document.createElement("div");
-                item.className = "attachment-item";
-
-                const mediaWrap = document.createElement("div");
-                mediaWrap.className = "attachment-media";
-
-                if (file.type.startsWith("image/")) {
-                    const url = URL.createObjectURL(file);
-                    const img = document.createElement("img");
-                    img.src = url;
-                    img.alt = file.name;
-                    img.dataset.blobUrl = url;
-                    mediaWrap.appendChild(img);
-                } else if (file.type.startsWith("video/")) {
-                    const url = URL.createObjectURL(file);
-                    const video = document.createElement("video");
-                    video.src = url;
-                    video.controls = true;
-                    video.dataset.blobUrl = url;
-                    mediaWrap.appendChild(video);
-                } else if (file.type.startsWith("audio/")) {
-                    const url = URL.createObjectURL(file);
-                    const icon = document.createElement("i");
-                    icon.className = "fas fa-file-audio attachment-icon";
-                    const audio = document.createElement("audio");
-                    audio.src = url;
-                    audio.controls = true;
-                    audio.dataset.blobUrl = url;
-                    mediaWrap.appendChild(icon);
-                    mediaWrap.appendChild(audio);
-                } else {
-                    const icon = document.createElement("i");
-                    icon.className = `${getFileIconClass(file)} attachment-icon`;
-                    mediaWrap.appendChild(icon);
-                }
-
-                const info = document.createElement("div");
-                info.className = "attachment-info";
-                const nameSpan = document.createElement("span");
-                nameSpan.className = "attachment-name";
-                nameSpan.textContent = file.name;
-                const sizeSmall = document.createElement("small");
-                sizeSmall.textContent = formatBytes(file.size);
-                info.appendChild(nameSpan);
-                info.appendChild(sizeSmall);
-
-                const removeBtn = document.createElement("button");
-                removeBtn.type = "button";
-                removeBtn.className = "attachment-remove";
-                removeBtn.title = "Gỡ file này";
-                removeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
-                removeBtn.addEventListener("click", () => {
-                    selectedFiles.splice(index, 1);
-                    syncInputFiles();
-                    renderPreviews();
-                });
-
-                item.appendChild(mediaWrap);
-                item.appendChild(info);
-                item.appendChild(removeBtn);
-                previewList.appendChild(item);
-            });
-        }
-
-        function addFiles(files) {
-            const incoming = Array.from(files);
-            let hasLargeFile = false;
-            incoming.forEach((file) => {
-                if (file.size > 25 * 1024 * 1024) hasLargeFile = true;
-                selectedFiles.push(file);
-            });
-            syncInputFiles();
-            renderPreviews();
-
-            if (hasLargeFile) {
-                showPostMsg("Lưu ý: có file lớn hơn 25 MB. Với video nặng, nên chèn link YouTube/Drive trong nội dung để tiết kiệm dung lượng Supabase Storage.", "info");
-            }
-        }
-
-        fileInput.addEventListener("change", (e) => {
-            addFiles(e.target.files);
-        });
-
-        ["dragenter", "dragover"].forEach((evt) => {
-            dropzone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropzone.classList.add("drag-over");
-            });
-        });
-
-        ["dragleave", "drop"].forEach((evt) => {
-            dropzone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropzone.classList.remove("drag-over");
-            });
-        });
-
-        dropzone.addEventListener("drop", (e) => {
-            if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
-        });
-
-        document.getElementById("addPostForm").addEventListener("submit", (e) => {
-            e.preventDefault();
-            showPostMsg(`Đã sẵn sàng gửi bài "${document.getElementById("postTitle").value.trim()}" kèm ${selectedFiles.length} file đính kèm (sẽ lưu thật khi nối Supabase).`, "success");
-        });
-    </script>
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const MAX_FILE_BYTES = 12 * 1024 * 1024; // khớp giới hạn 12 MB của bucket forum-media
+            const sb = window.db || window.sb;
+
+            const addPostForm = document.getElementById("addPostForm");
+            const loginGateBox = document.getElementById("loginGateBox");
+            const fileInput = document.getElementById("postAttachments");
+            const dropzone = document.getElementById("uploadDropzone");
+            const previewList = document.getElementById("attachmentPreviewList");
+            const postMessage = document.getElementById("postMessage");
+            const submitPostBtn = document.getElementById("submitPostBtn");
+
+            let currentUser = null;
+            let selectedFiles = [];
+
+            function showPostMsg(text, type = "info") {
+                postMessage.textContent = text;
+                postMessage.className = `status-alert ${type}`;
+                postMessage.hidden = false;
+            }
+
+            function setButtonLoading(btn, isLoading, loadingText) {
+                if (!btn) return;
+                if (isLoading) {
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.textContent = loadingText;
+                } else {
+                    btn.disabled = false;
+                    if (btn.dataset.originalHtml) {
+                        btn.innerHTML = btn.dataset.originalHtml;
+                    }
+                }
+            }
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return `${bytes} B`;
+                if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+                return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+            }
+
+            function getFileIconClass(file) {
+                const name = file.name.toLowerCase();
+                if (file.type.startsWith("audio/")) return "fas fa-file-audio";
+                if (file.type.startsWith("video/")) return "fas fa-file-video";
+                if (name.endsWith(".pdf")) return "fas fa-file-pdf";
+                if (name.endsWith(".xls") || name.endsWith(".xlsx")) return "fas fa-file-excel";
+                if (name.endsWith(".doc") || name.endsWith(".docx")) return "fas fa-file-word";
+                if (name.endsWith(".ppt") || name.endsWith(".pptx")) return "fas fa-file-powerpoint";
+                return "fas fa-file-lines";
+            }
+
+            function toAsciiSlug(text, fallback = "file") {
+                const cleaned = String(text || "")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[đĐ]/g, "d")
+                    .replace(/[^a-zA-Z0-9_-]+/g, "-")
+                    .replace(/-+/g, "-")
+                    .replace(/^-|-$/g, "")
+                    .toLowerCase();
+                return cleaned || fallback;
+            }
+
+            function buildStoragePath(userId, originalName) {
+                const dotIdx = originalName.lastIndexOf(".");
+                const rawBase = dotIdx > 0 ? originalName.slice(0, dotIdx) : originalName;
+                const rawExt = dotIdx > 0 ? originalName.slice(dotIdx + 1) : "";
+                const safeBase = toAsciiSlug(rawBase, "file").slice(0, 60);
+                const safeExt = rawExt.replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 10);
+                const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                return `${userId}/${unique}_${safeBase}${safeExt ? "." + safeExt : ""}`;
+            }
+
+            function syncInputFiles() {
+                const dt = new DataTransfer();
+                selectedFiles.forEach((f) => dt.items.add(f));
+                fileInput.files = dt.files;
+            }
+
+            function clearPreviewUrls() {
+                previewList.querySelectorAll("[data-blob-url]").forEach((el) => {
+                    URL.revokeObjectURL(el.dataset.blobUrl);
+                });
+            }
+
+            function renderPreviews() {
+                clearPreviewUrls();
+                previewList.innerHTML = "";
+
+                selectedFiles.forEach((file, index) => {
+                    const item = document.createElement("div");
+                    item.className = "attachment-item";
+
+                    const mediaWrap = document.createElement("div");
+                    mediaWrap.className = "attachment-media";
+
+                    if (file.type.startsWith("image/")) {
+                        const url = URL.createObjectURL(file);
+                        const img = document.createElement("img");
+                        img.src = url;
+                        img.alt = file.name;
+                        img.dataset.blobUrl = url;
+                        mediaWrap.appendChild(img);
+                    } else if (file.type.startsWith("video/")) {
+                        const url = URL.createObjectURL(file);
+                        const video = document.createElement("video");
+                        video.src = url;
+                        video.controls = true;
+                        video.dataset.blobUrl = url;
+                        mediaWrap.appendChild(video);
+                    } else if (file.type.startsWith("audio/")) {
+                        const url = URL.createObjectURL(file);
+                        const icon = document.createElement("i");
+                        icon.className = "fas fa-file-audio attachment-icon";
+                        const audio = document.createElement("audio");
+                        audio.src = url;
+                        audio.controls = true;
+                        audio.dataset.blobUrl = url;
+                        mediaWrap.append(icon, audio);
+                    } else {
+                        const icon = document.createElement("i");
+                        icon.className = `${getFileIconClass(file)} attachment-icon`;
+                        mediaWrap.appendChild(icon);
+                    }
+
+                    const info = document.createElement("div");
+                    info.className = "attachment-info";
+                    const nameSpan = document.createElement("span");
+                    nameSpan.className = "attachment-name";
+                    nameSpan.textContent = file.name;
+                    const sizeSmall = document.createElement("small");
+                    sizeSmall.textContent = formatBytes(file.size);
+                    info.append(nameSpan, sizeSmall);
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.className = "attachment-remove";
+                    removeBtn.title = "Gỡ file này";
+                    removeBtn.innerHTML = '<i class="fas fa-xmark"></i>';
+                    removeBtn.addEventListener("click", () => {
+                        selectedFiles.splice(index, 1);
+                        syncInputFiles();
+                        renderPreviews();
+                    });
+
+                    item.append(mediaWrap, info, removeBtn);
+                    previewList.appendChild(item);
+                });
+            }
+
+            function addFiles(files) {
+                const incoming = Array.from(files);
+                const rejected = [];
+
+                incoming.forEach((file) => {
+                    if (file.size > MAX_FILE_BYTES) {
+                        rejected.push(`${file.name} (${formatBytes(file.size)})`);
+                    } else {
+                        selectedFiles.push(file);
+                    }
+                });
+
+                syncInputFiles();
+                renderPreviews();
+
+                if (rejected.length > 0) {
+                    showPostMsg(
+                        `Đã bỏ qua ${rejected.length} file vượt quá giới hạn 12 MB: ${rejected.join(", ")}. Video/tài liệu nặng hơn bạn hãy dán link YouTube/Drive vào nội dung bài nhé.`,
+                        "error"
+                    );
+                }
+            }
+
+            if (!sb) {
+                showPostMsg("Không kết nối được Supabase. Hãy kiểm tra file supabase-client.js.", "error");
+                return;
+            }
+
+            // Kiểm tra phiên đăng nhập
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session?.user) {
+                loginGateBox.hidden = false;
+                addPostForm.hidden = true;
+                return;
+            }
+            currentUser = session.user;
+
+            fileInput.addEventListener("change", (e) => {
+                addFiles(e.target.files);
+            });
+
+            ["dragenter", "dragover"].forEach((evt) => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add("drag-over");
+                });
+            });
+
+            ["dragleave", "drop"].forEach((evt) => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove("drag-over");
+                });
+            });
+
+            dropzone.addEventListener("drop", (e) => {
+                if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+            });
+
+            addPostForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                postMessage.hidden = true;
+
+                const title = document.getElementById("postTitle").value.trim();
+                const category = document.getElementById("postCategory").value;
+                const content = document.getElementById("postContent").value.trim();
+
+                if (!title || !content) {
+                    showPostMsg("Vui lòng nhập đầy đủ tiêu đề và nội dung bài viết.", "error");
+                    return;
+                }
+
+                const oversize = selectedFiles.find((f) => f.size > MAX_FILE_BYTES);
+                if (oversize) {
+                    showPostMsg(`File "${oversize.name}" vượt quá giới hạn 12 MB.`, "error");
+                    return;
+                }
+
+                setButtonLoading(submitPostBtn, true, selectedFiles.length ? "Đang tải file & đăng bài..." : "Đang đăng bài...");
+
+                const uploadedPaths = [];
+                const attachments = [];
+
+                try {
+                    for (const file of selectedFiles) {
+                        const storagePath = buildStoragePath(currentUser.id, file.name);
+                        const { error: upErr } = await sb.storage
+                            .from("forum-media")
+                            .upload(storagePath, file, {
+                                upsert: false,
+                                contentType: file.type || "application/octet-stream",
+                                cacheControl: "3600"
+                            });
+
+                        if (upErr) {
+                            throw new Error(`Không tải lên được "${file.name}": ${upErr.message}`);
+                        }
+
+                        uploadedPaths.push(storagePath);
+                        const { data: urlData } = sb.storage.from("forum-media").getPublicUrl(storagePath);
+                        attachments.push({
+                            name: file.name,
+                            path: storagePath,
+                            url: urlData.publicUrl,
+                            type: file.type || "application/octet-stream",
+                            size: file.size
+                        });
+                    }
+
+                    const { error: insertErr } = await sb
+                        .from("posts")
+                        .insert({
+                            user_id: currentUser.id,
+                            title,
+                            category,
+                            content,
+                            attachments
+                        });
+
+                    if (insertErr) {
+                        throw new Error("Không lưu được bài viết: " + insertErr.message);
+                    }
+
+                    addPostForm.reset();
+                    selectedFiles = [];
+                    renderPreviews();
+                    showPostMsg("Đăng bài thành công! Đang chuyển về diễn đàn...", "success");
+                    setTimeout(() => {
+                        window.location.href = "forum.html";
+                    }, 900);
+                } catch (err) {
+                    // Nếu lưu bài lỗi thì dọn các file đã upload để không tốn kho Storage
+                    if (uploadedPaths.length > 0) {
+                        await sb.storage.from("forum-media").remove(uploadedPaths);
+                    }
+                    setButtonLoading(submitPostBtn, false);
+                    showPostMsg(err?.message || "Đã xảy ra lỗi khi đăng bài.", "error");
+                }
+            });
+        });
+    </script>
 </body>
 </html>
