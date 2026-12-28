@@ -27,7 +27,7 @@
                 </button>
             </div>
 
-            <!-- Khu vực báo lỗi / thành công (dùng khi nối Supabase) -->
+            <!-- Khu vực báo lỗi / thành công -->
             <div id="authMessage" class="status-alert" role="alert" hidden></div>
 
             <!-- Form Đăng nhập -->
@@ -49,7 +49,7 @@
 
                 <div class="auth-meta">
                     <label class="checkbox-label">
-                        <input type="checkbox" id="rememberMe"> Ghi nhớ đăng nhập
+                        <input type="checkbox" id="rememberMe" checked> Ghi nhớ đăng nhập
                     </label>
                     <a href="#" id="forgotPasswordLink" class="inline-link">Quên mật khẩu?</a>
                 </div>
@@ -96,80 +96,280 @@
                 </button>
             </form>
 
+            <!-- Form Đặt mật khẩu mới (mở khi bấm link từ email Quên mật khẩu) -->
+            <form id="resetPasswordForm" class="auth-form" hidden>
+                <div class="form-group">
+                    <label for="newPassword">Mật khẩu mới</label>
+                    <div class="password-field">
+                        <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+                        <button type="button" class="toggle-password" data-target="newPassword" aria-label="Hiện/ẩn mật khẩu">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmNewPassword">Nhập lại mật khẩu mới</label>
+                    <div class="password-field">
+                        <input type="password" id="confirmNewPassword" required minlength="6" autocomplete="new-password" placeholder="Nhập lại đúng mật khẩu mới">
+                        <button type="button" class="toggle-password" data-target="confirmNewPassword" aria-label="Hiện/ẩn mật khẩu">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary full-width">
+                    <i class="fas fa-key"></i> Lưu mật khẩu mới
+                </button>
+            </form>
+
             <p class="auth-footer-note center-text">
                 Chưa muốn tạo tài khoản? Bạn vẫn có thể xem web và gửi bình luận khách ở <a href="forum.html" class="inline-link">Forum</a>.
             </p>
         </div>
     </div>
 
-    <script>
-        const authTabBtns = document.querySelectorAll("[data-auth-tab]");
-        const loginForm = document.getElementById("loginForm");
-        const registerForm = document.getElementById("registerForm");
-        const authMessage = document.getElementById("authMessage");
-        const authTitle = document.querySelector(".auth-title");
-
-        function showMessage(text, type = "info") {
-            authMessage.textContent = text;
-            authMessage.className = `status-alert ${type}`;
-            authMessage.hidden = false;
-        }
-
-        function switchAuthTab(targetId) {
-            authTabBtns.forEach((btn) => {
-                btn.classList.toggle("active", btn.dataset.authTab === targetId);
-            });
-            loginForm.hidden = targetId !== "loginForm";
-            registerForm.hidden = targetId !== "registerForm";
-            authTitle.textContent = targetId === "loginForm" ? "Chào mừng trở lại" : "Tạo tài khoản mới";
-            authMessage.hidden = true;
-        }
-
-        authTabBtns.forEach((btn) => {
-            btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
-        });
-
-        if (window.location.hash === "#register") {
-            switchAuthTab("registerForm");
-        }
-
-        // Hiện / ẩn mật khẩu
-        document.querySelectorAll(".toggle-password").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const input = document.getElementById(btn.dataset.target);
-                const icon = btn.querySelector("i");
-                const isHidden = input.type === "password";
-                input.type = isHidden ? "text" : "password";
-                icon.className = isHidden ? "fas fa-eye-slash" : "fas fa-eye";
-            });
-        });
-
-        // Submit tạm (sẽ thay bằng Supabase Auth ở bước nối Backend)
-        loginForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            showMessage("Giao diện đăng nhập đã sẵn sàng. Hãy nối Supabase Auth để đăng nhập thật.", "info");
-        });
-
-        registerForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const pw = document.getElementById("regPassword").value;
-            const confirm = document.getElementById("regConfirm").value;
-            if (pw !== confirm) {
-                showMessage("Mật khẩu nhập lại không khớp. Vui lòng kiểm tra lại.", "error");
-                return;
-            }
-            showMessage("Kiểm tra hợp lệ. Sẵn sàng nối Supabase Auth để tạo tài khoản.", "success");
-        });
-
-        document.getElementById("forgotPasswordLink").addEventListener("click", (e) => {
-            e.preventDefault();
-            showMessage("Tính năng gửi email đặt lại mật khẩu sẽ hoạt động sau khi kết nối Supabase.", "info");
-        });
-    </script>
     <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sb = window.db || window.sb;
+            const authTabsWrap = document.querySelector(".auth-tabs");
+            const authTabBtns = document.querySelectorAll("[data-auth-tab]");
+            const loginForm = document.getElementById("loginForm");
+            const registerForm = document.getElementById("registerForm");
+            const resetPasswordForm = document.getElementById("resetPasswordForm");
+            const authMessage = document.getElementById("authMessage");
+            const authTitle = document.querySelector(".auth-title");
+
+            let isRecoveryMode =
+                window.location.hash.includes("type=recovery") ||
+                new URLSearchParams(window.location.search).get("type") === "recovery";
+
+            function showMessage(text, type = "info") {
+                authMessage.textContent = text;
+                authMessage.className = `status-alert ${type}`;
+                authMessage.hidden = false;
+            }
+
+            function setButtonLoading(btn, isLoading, loadingText) {
+                if (!btn) return;
+                if (isLoading) {
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.textContent = loadingText;
+                } else {
+                    btn.disabled = false;
+                    if (btn.dataset.originalHtml) {
+                        btn.innerHTML = btn.dataset.originalHtml;
+                    }
+                }
+            }
+
+            function translateAuthError(error) {
+                const msg = (error?.message || "").toLowerCase();
+                if (msg.includes("invalid login credentials")) return "Email hoặc mật khẩu chưa đúng.";
+                if (msg.includes("email not confirmed")) return "Email chưa được xác nhận. Bạn kiểm tra hộp thư (kể cả mục Spam) nhé.";
+                if (msg.includes("user already registered")) return "Email này đã được đăng ký rồi. Hãy chuyển sang tab Đăng nhập.";
+                if (msg.includes("password should be at least")) return "Mật khẩu cần tối thiểu 6 ký tự.";
+                if (msg.includes("rate limit") || msg.includes("too many requests")) return "Bạn thao tác quá nhanh, vui lòng chờ ít phút rồi thử lại.";
+                if (msg.includes("same password")) return "Mật khẩu mới không được trùng mật khẩu cũ.";
+                if (msg.includes("invalid email")) return "Địa chỉ email không hợp lệ.";
+                return error?.message || "Đã có lỗi xảy ra. Vui lòng thử lại.";
+            }
+
+            function switchAuthTab(targetId) {
+                authTabsWrap.hidden = false;
+                resetPasswordForm.hidden = true;
+                authTabBtns.forEach((btn) => {
+                    btn.classList.toggle("active", btn.dataset.authTab === targetId);
+                });
+                loginForm.hidden = targetId !== "loginForm";
+                registerForm.hidden = targetId !== "registerForm";
+                authTitle.textContent = targetId === "loginForm" ? "Chào mừng trở lại" : "Tạo tài khoản mới";
+                authMessage.hidden = true;
+            }
+
+            function enterRecoveryMode() {
+                isRecoveryMode = true;
+                authTabsWrap.hidden = true;
+                loginForm.hidden = true;
+                registerForm.hidden = true;
+                resetPasswordForm.hidden = false;
+                authTitle.textContent = "Đặt mật khẩu mới";
+                showMessage("Nhập mật khẩu mới cho tài khoản POONTAGI của bạn.", "info");
+            }
+
+            authTabBtns.forEach((btn) => {
+                btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
+            });
+
+            if (isRecoveryMode) {
+                enterRecoveryMode();
+            } else if (window.location.hash === "#register") {
+                switchAuthTab("registerForm");
+            }
+
+            // Hiện / ẩn mật khẩu
+            document.querySelectorAll(".toggle-password").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    const icon = btn.querySelector("i");
+                    const isHidden = input.type === "password";
+                    input.type = isHidden ? "text" : "password";
+                    icon.className = isHidden ? "fas fa-eye-slash" : "fas fa-eye";
+                });
+            });
+
+            if (!sb) {
+                showMessage("Không kết nối được Supabase. Hãy kiểm tra file supabase-client.js.", "error");
+                return;
+            }
+
+            sb.auth.onAuthStateChange((event) => {
+                if (event === "PASSWORD_RECOVERY") {
+                    enterRecoveryMode();
+                }
+            });
+
+            // Nếu đã đăng nhập và không phải đang đặt lại mật khẩu -> vào thẳng trang cá nhân
+            const { data: { session } } = await sb.auth.getSession();
+            if (session && !isRecoveryMode) {
+                window.location.replace("profile.html");
+                return;
+            }
+
+            // Đăng nhập
+            loginForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const email = document.getElementById("loginEmail").value.trim();
+                const password = document.getElementById("loginPassword").value;
+                const submitBtn = loginForm.querySelector('button[type="submit"]');
+
+                setButtonLoading(submitBtn, true, "Đang đăng nhập...");
+                authMessage.hidden = true;
+
+                const { error } = await sb.auth.signInWithPassword({ email, password });
+
+                if (error) {
+                    setButtonLoading(submitBtn, false);
+                    showMessage(translateAuthError(error), "error");
+                    return;
+                }
+
+                showMessage("Đăng nhập thành công! Đang chuyển hướng...", "success");
+                window.location.href = "profile.html";
+            });
+
+            // Đăng ký
+            registerForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const displayName = document.getElementById("regName").value.trim();
+                const email = document.getElementById("regEmail").value.trim();
+                const password = document.getElementById("regPassword").value;
+                const confirm = document.getElementById("regConfirm").value;
+                const submitBtn = registerForm.querySelector('button[type="submit"]');
+
+                if (!displayName) {
+                    showMessage("Vui lòng nhập tên hiển thị / nickname.", "error");
+                    return;
+                }
+                if (password !== confirm) {
+                    showMessage("Mật khẩu nhập lại không khớp. Vui lòng kiểm tra lại.", "error");
+                    return;
+                }
+
+                setButtonLoading(submitBtn, true, "Đang tạo tài khoản...");
+                authMessage.hidden = true;
+
+                const { data, error } = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { display_name: displayName },
+                        emailRedirectTo: `${window.location.origin}/login.html`
+                    }
+                });
+
+                if (error) {
+                    setButtonLoading(submitBtn, false);
+                    showMessage(translateAuthError(error), "error");
+                    return;
+                }
+
+                // Khi bật Confirm email, đăng ký trùng email có thể trả về identities rỗng
+                if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                    setButtonLoading(submitBtn, false);
+                    showMessage("Email này đã được đăng ký trước đó. Hãy chuyển sang tab Đăng nhập.", "error");
+                    return;
+                }
+
+                if (data.session) {
+                    showMessage("Tạo tài khoản thành công! Đang vào trang cá nhân...", "success");
+                    window.location.href = "profile.html";
+                } else {
+                    setButtonLoading(submitBtn, false);
+                    registerForm.reset();
+                    showMessage("Tạo tài khoản thành công! Vui lòng mở email xác nhận (kiểm tra cả mục Spam) rồi đăng nhập.", "success");
+                }
+            });
+
+            // Quên mật khẩu
+            document.getElementById("forgotPasswordLink").addEventListener("click", async (e) => {
+                e.preventDefault();
+                const emailInput = document.getElementById("loginEmail");
+                const email = emailInput.value.trim();
+
+                if (!email || !emailInput.checkValidity()) {
+                    emailInput.focus();
+                    showMessage("Hãy nhập đúng địa chỉ email vào ô Email phía trên trước khi bấm Quên mật khẩu.", "info");
+                    return;
+                }
+
+                const { error } = await sb.auth.resetPasswordForEmail(email, {
+                    redirectTo: `${window.location.origin}/login.html`
+                });
+
+                if (error) {
+                    showMessage(translateAuthError(error), "error");
+                    return;
+                }
+
+                showMessage("Đã gửi link đặt lại mật khẩu. Bạn kiểm tra hộp thư (kể cả mục Spam) nhé.", "success");
+            });
+
+            // Lưu mật khẩu mới sau khi bấm link reset từ email
+            resetPasswordForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const newPassword = document.getElementById("newPassword").value;
+                const confirmNewPassword = document.getElementById("confirmNewPassword").value;
+                const submitBtn = resetPasswordForm.querySelector('button[type="submit"]');
+
+                if (newPassword !== confirmNewPassword) {
+                    showMessage("Mật khẩu mới nhập lại không khớp.", "error");
+                    return;
+                }
+
+                setButtonLoading(submitBtn, true, "Đang cập nhật...");
+
+                const { error } = await sb.auth.updateUser({ password: newPassword });
+
+                if (error) {
+                    setButtonLoading(submitBtn, false);
+                    showMessage(translateAuthError(error), "error");
+                    return;
+                }
+
+                history.replaceState(null, "", window.location.pathname);
+                showMessage("Đã đổi mật khẩu thành công! Đang chuyển tới trang cá nhân...", "success");
+                setTimeout(() => {
+                    window.location.href = "profile.html";
+                }, 900);
+            });
+        });
+    </script>
 </body>
 </html>
