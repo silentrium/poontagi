@@ -2376,6 +2376,13 @@ footer a:hover {
     }
 }
 
+/* 
+Nếu có ảnh nét hơn thì dùng cái này
+html[data-bg="alt"] body:not(.admin-bg)::before {
+    background: url("poontagi_background.png") center / cover no-repeat;
+}
+*/
+
 /* Nền ảnh riêng + làm mờ che ảnh bể & phủ tối nhẹ cho dễ đọc chữ */
 html[data-bg="alt"] body:not(.admin-bg)::before {
     background:
