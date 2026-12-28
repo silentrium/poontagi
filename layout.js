@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
+// 9. Màn hình chờ poontagi_visit (mọi trang đều có nút bấm; tự trượt sau 3 phút trừ trang crush)
     (() => {
         const IDLE_DELAY = 3 * 60 * 1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
@@ -257,19 +257,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        if (isCrushPage) {
-            const triggerBtn = document.createElement("button");
-            triggerBtn.type = "button";
-            triggerBtn.id = "visit-trigger-btn";
-            triggerBtn.title = "Mở màn hình che";
-            triggerBtn.setAttribute("aria-label", "Mở màn hình chờ poontagi_visit");
-            triggerBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
-            triggerBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                showCurtain(true);
-            });
-            document.body.appendChild(triggerBtn);
-        } else {
+        // Tạo nút che màn hình trên mọi trang có dùng layout.js
+        const triggerBtn = document.createElement("button");
+        triggerBtn.type = "button";
+        triggerBtn.id = "visit-trigger-btn";
+        triggerBtn.title = "Mở màn hình che";
+        triggerBtn.setAttribute("aria-label", "Mở màn hình chờ poontagi_visit");
+        triggerBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        triggerBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            clearTimeout(idleTimer);
+            showCurtain(true);
+        });
+        document.body.appendChild(triggerBtn);
+
+        // Chỉ tự động trượt sau 3 phút ở các trang khác (riêng crush thì không tự trượt)
+        if (!isCrushPage) {
             resetIdleTimer();
         }
     })();
