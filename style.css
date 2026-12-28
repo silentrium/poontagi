@@ -397,7 +397,7 @@ p {
     text-align: center;
     padding: 108px 20px 72px;
     background:
-        url(https://files.catbox.moe/kxpbbr.jpg) center / cover no-repeat,
+        url("https://cdn.jsdelivr.net/gh/silentrium/silentrium-img@main/tmk-chill.jpg") center / cover no-repeat,
         radial-gradient(ellipse 60% 50% at 20% 35%, rgba(166, 86, 178, 0.28), transparent 70%),
         radial-gradient(ellipse 58% 50% at 82% 36%, rgba(84, 110, 204, 0.26), transparent 70%),
         linear-gradient(155deg, #160c26 0%, #0d0919 52%, #0a1026 100%);
