@@ -1,4 +1,4 @@
-// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang 
+// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang
 try {
     if (localStorage.getItem("poontagi_bg") === "alt") {
         document.documentElement.dataset.bg = "alt";
@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
     (() => {
-        const IDLE_DELAY = 3*60*1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
+        const IDLE_DELAY = 3 * 60 * 1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
         const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
