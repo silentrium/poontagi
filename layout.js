@@ -1,4 +1,20 @@
+// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang
+try {
+    if (localStorage.getItem("poontagi_bg") === "alt") {
+        document.documentElement.dataset.bg = "alt";
+    }
+} catch (e) {}
+
 document.addEventListener("DOMContentLoaded", () => {
+    // (Giữ logo nhỏ trên tab trình duyệt nếu trang chưa tự gắn trong <head>)
+    const FAVICON_SRC = "logo.png"; // Đổi đúng tên file logo của bạn nếu cần
+    if (!document.querySelector('link[rel~="icon"]')) {
+        const icon = document.createElement("link");
+        icon.rel = "icon";
+        icon.href = FAVICON_SRC;
+        document.head.appendChild(icon);
+    }
+
     // 1. Tự thêm Font Awesome nếu trang chưa có (để hiện icon)
     if (!document.querySelector('link[href*="font-awesome"]')) {
         const fa = document.createElement("link");
@@ -30,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
         )
         .join("");
 
-    // 3. Chèn Banner / Navbar ở đầu trang (nếu chưa có)
+    // 3. Chèn Banner / Navbar ở đầu trang (chỉ có chữ POONTAGI, không ảnh logo)
     if (!document.getElementById("navbar")) {
         const navbarHTML = `
             <nav id="navbar">
@@ -95,7 +111,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const secretCode = "navasamigod";
     let inputBuffer = "";
     window.addEventListener("keydown", (e) => {
-        // Bỏ qua khi đang gõ trong ô input/textarea
         if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
         inputBuffer += e.key.toLowerCase();
         if (inputBuffer.length > secretCode.length) {
