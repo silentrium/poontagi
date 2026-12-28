@@ -7,13 +7,11 @@
     --cosmic-mid: #1a0c36;
     --cosmic-light: #2b144d;
 
-    /* Tông tinh vân lấy từ ảnh ref (Trái: Tím Orchid/Magenta — Phải: Xanh Sapphire/Periwinkle) */
     --nebula-magenta: #a832c4;
     --nebula-orchid: #d88af0;
     --nebula-sapphire: #2f4ab5;
     --nebula-periwinkle: #85a4ff;
 
-    /* Giữ nguyên toàn bộ tên biến gốc để tương thích mọi trang */
     --nebula-purple: #8f3cc7;
     --nebula-pink: #cf52c9;
     --text-glow: #b7c8ff;
