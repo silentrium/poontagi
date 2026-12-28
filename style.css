@@ -2375,3 +2375,84 @@ footer a:hover {
         transition-duration: 0.01ms !important;
     }
 }
+/* =========================================================
+   NÚT ĐỔI HÌNH NỀN & NỀN PHỤ (CỰC QUANG ĐÊM)
+   ========================================================= */
+.bg-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 15px;
+    margin-top: 10px;
+    border-radius: 99px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: rgba(205, 194, 242, 0.08);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.bg-toggle-btn:hover {
+    color: var(--text-main);
+    background: rgba(205, 194, 242, 0.15);
+    border-color: rgba(205, 194, 242, 0.34);
+}
+
+/* Chấm tròn màu nhỏ bên trong nút */
+.bg-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #c98bd6 0%, #4c6ab8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    transition: background 0.25s ease;
+}
+
+html[data-bg="alt"] .bg-swatch {
+    background: linear-gradient(135deg, #6dc9c9 0%, #4b61b8 100%);
+}
+
+/* Đổi bảng màu kính mờ & chữ phụ khi bật nền Cực Quang Đêm */
+html[data-bg="alt"] {
+    --cosmic-void: #060b12;
+    --cosmic-dark: #0a1420;
+    --glass-bg: rgba(11, 20, 30, 0.68);
+    --glass-border: rgba(164, 214, 224, 0.16);
+    --text-glow: #bce6f2;
+    --accent-cyan: #7ecbd4;
+}
+
+html[data-bg="alt"] #navbar {
+    background: rgba(7, 14, 22, 0.78);
+    border-bottom-color: rgba(164, 214, 224, 0.12);
+}
+
+html[data-bg="alt"] footer {
+    background: rgba(6, 11, 18, 0.86);
+    border-top-color: rgba(164, 214, 224, 0.11);
+}
+
+/* Lớp nền Cực Quang Đêm (không đụng vào trang admin.html) */
+html[data-bg="alt"] body:not(.admin-bg)::before {
+    background:
+        linear-gradient(180deg, rgba(6, 11, 18, 0.45), rgba(6, 11, 18, 0.65)),
+        url("bg-alt.jpg") center / cover no-repeat;
+}
+
+/* Chỉnh màu chòm sao Bọ Cạp tiệp với nền xanh ngọc */
+html[data-bg="alt"] body:not(.admin-bg)::after {
+    filter: hue-rotate(-38deg) saturate(0.85);
+}
+
+/* Đổi luôn lớp phủ ảnh Hero ở trang chủ */
+html[data-bg="alt"] #hero::before {
+    background:
+        radial-gradient(ellipse 55% 45% at 18% 42%, rgba(52, 138, 150, 0.24), transparent 68%),
+        radial-gradient(ellipse 55% 45% at 82% 38%, rgba(68, 92, 178, 0.22), transparent 68%),
+        linear-gradient(180deg, rgba(6, 13, 20, 0.58) 0%, rgba(8, 16, 26, 0.72) 72%, rgba(6, 11, 18, 0.96) 100%);
+}
