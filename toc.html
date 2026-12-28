@@ -5,40 +5,507 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Table of Content - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .toc-page {
+            padding-bottom: 48px;
+        }
+        .toc-hero {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .toc-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: rgba(99, 102, 241, 0.22);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            color: #e0e7ff;
+            margin-bottom: 10px;
+        }
+        .toc-subtitle {
+            max-width: 580px;
+            margin: 8px auto 0;
+            font-size: 0.96rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+
+        /* Thanh tìm kiếm + lọc nhóm */
+        .toc-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+        }
+        .toc-search-wrap {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 0;
+        }
+        .toc-search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+        .toc-search-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px 9px 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(2, 6, 23, 0.55);
+            color: #f8fafc;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+        .toc-search-input::placeholder {
+            color: rgba(203, 213, 225, 0.55);
+        }
+        .toc-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .toc-filter-btn {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .toc-filter-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+        .toc-filter-btn.active {
+            background: rgba(99, 102, 241, 0.45);
+            border-color: rgba(129, 140, 248, 0.72);
+            color: #fff;
+        }
+
+        /* Lưới thẻ mục lục */
+        .toc-page .toc-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)) !important;
+            gap: 16px !important;
+        }
+        .toc-page .toc-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            color: #f1f5f9;
+            overflow: hidden;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+        .toc-page .toc-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: var(--card-accent, #818cf8);
+            opacity: 0.75;
+        }
+        .toc-page .toc-card:hover {
+            transform: translateY(-4px);
+            background: rgba(30, 41, 59, 0.86);
+            border-color: var(--card-accent, rgba(129, 140, 248, 0.65));
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+        }
+        .toc-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .toc-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--card-accent, #a5b4fc);
+            background: var(--card-accent-bg, rgba(99, 102, 241, 0.18));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .toc-num {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+        }
+        .toc-card h3 {
+            margin: 0;
+            font-size: 1.12rem;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+        .toc-card p {
+            margin: 0;
+            font-size: 0.89rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+            flex: 1;
+        }
+        .toc-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+        }
+        .toc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .toc-arrow {
+            color: var(--card-accent, #a5b4fc);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.16s ease;
+        }
+        .toc-page .toc-card:hover .toc-arrow {
+            transform: translateX(3px);
+        }
+
+        .toc-empty {
+            text-align: center;
+            padding: 36px 18px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.62);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            color: #cbd5e1;
+            margin-top: 8px;
+        }
+        .toc-quick-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .toc-controls {
+                padding: 10px;
+            }
+            .toc-page .toc-card {
+                padding: 16px;
+            }
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
-    <div class="container">
-        <h1 class="page-title center-text">Table of Content</h1>
-        <div class="toc-grid">
-            <a href="index.html" class="toc-card">
+    <div class="container toc-page">
+        <div class="toc-hero">
+            <span class="toc-eyebrow"><i class="fas fa-compass"></i> POONTAGI Map</span>
+            <h1 class="page-title center-text" style="margin: 0;">Table of Content</h1>
+            <p class="toc-subtitle">Chọn nhanh bất kỳ góc nào trong vũ trụ POONTAGI — từ hồ sơ cá nhân, hành trình crush, nhật ký kỷ niệm cho tới kho file và diễn đàn.</p>
+        </div>
+
+        <div class="toc-controls">
+            <div class="toc-search-wrap">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="search" id="tocSearch" class="toc-search-input" placeholder="Tìm trang (VD: nhat ky, crush, dich vu, raw...)">
+            </div>
+            <div class="toc-filters" id="tocFilters">
+                <button type="button" class="toc-filter-btn active" data-filter="all">Tất cả</button>
+                <button type="button" class="toc-filter-btn" data-filter="profile">Hồ sơ & Hành trình</button>
+                <button type="button" class="toc-filter-btn" data-filter="resources">Kho & Dịch vụ</button>
+                <button type="button" class="toc-filter-btn" data-filter="community">Cộng đồng</button>
+            </div>
+        </div>
+
+        <div class="toc-grid" id="tocGrid">
+            <a href="index.html" class="toc-card" data-category="profile" style="--card-accent:#818cf8; --card-accent-bg:rgba(99,102,241,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-house"></i></span>
+                    <span class="toc-num">01</span>
+                </div>
                 <h3>Trang chủ</h3>
-                <p>Nơi bắt đầu mọi thứ, bức tranh tổng quan về POONTAGI.</p>
+                <p>Nơi bắt đầu mọi thứ — bức tranh tổng quan, bảng tin cộng đồng trực tiếp và top 3 dịch vụ nổi bật.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">Tổng quan</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
-            <a href="bio.html" class="toc-card">
+
+            <a href="bio.html" class="toc-card" data-category="profile" style="--card-accent:#38bdf8; --card-accent-bg:rgba(56,189,248,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-id-card"></i></span>
+                    <span class="toc-num">02</span>
+                </div>
                 <h3>Tiểu sử</h3>
-                <p>Thông tin cá nhân, học vấn và các cột mốc.</p>
+                <p>Thông tin cá nhân, học vấn, sở thích, mạng xã hội và các cột mốc đáng nhớ của Trần Minh Khôi.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">Hồ sơ</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
-            <a href="crush.html" class="toc-card">
+
+            <a href="crush.html" class="toc-card" data-category="profile" style="--card-accent:#f472b6; --card-accent-bg:rgba(244,114,182,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-heart"></i></span>
+                    <span class="toc-num">03</span>
+                </div>
                 <h3>Crush & Hành trình</h3>
-                <p>Chặng đường theo đuổi người con gái ấy (Đang cập nhật).</p>
+                <p>Trọn bộ Slide thuyết trình, file Word/Docs, Excel/Sheets, Flipbook và bảng tổng hợp qua từng chặng đường.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">PPT · DOC · XLSX</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
-            <a href="raw.html" class="toc-card">
+
+            <a href="diary.html" class="toc-card" data-category="profile" style="--card-accent:#c084fc; --card-accent-bg:rgba(192,132,252,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-book-bookmark"></i></span>
+                    <span class="toc-num">04</span>
+                </div>
+                <h3>Nhật ký</h3>
+                <p>Góc ảnh kỷ niệm kèm dòng suy nghĩ dài, gắn tag và trình xem ảnh phóng to theo từng ngày.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">Kỷ niệm</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+
+            <a href="raw.html" class="toc-card" data-category="resources" style="--card-accent:#fbbf24; --card-accent-bg:rgba(251,191,36,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-folder-open"></i></span>
+                    <span class="toc-num">05</span>
+                </div>
                 <h3>Raw Source</h3>
-                <p>Kho lưu trữ ảnh, file, tài liệu nguyên bản.</p>
+                <p>Kho lưu trữ ảnh, video, tài liệu Office và file nguyên bản theo giao diện cây thư mục Windows Explorer.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge" id="tocRawBadge">Kho file</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
-            <a href="forum.html" class="toc-card">
+
+            <a href="services.html" class="toc-card" data-category="resources" style="--card-accent:#2dd4bf; --card-accent-bg:rgba(45,212,191,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-bell-concierge"></i></span>
+                    <span class="toc-num">06</span>
+                </div>
+                <h3>Dịch vụ</h3>
+                <p>Menu dịch vụ đặc quyền đầy đủ chi tiết — chọn món muốn dùng rồi nhắn Messenger hoặc gửi yêu cầu ngay.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge" id="tocServicesBadge">20 dịch vụ</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+
+            <a href="forum.html" class="toc-card" data-category="community" style="--card-accent:#4ade80; --card-accent-bg:rgba(74,222,128,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-comments"></i></span>
+                    <span class="toc-num">07</span>
+                </div>
                 <h3>Diễn đàn</h3>
-                <p>Khu vực thảo luận, chat chít kiểu old-school.</p>
+                <p>Khu vực đăng bài thảo luận, bình luận và trò chuyện trực tiếp cùng mọi người kiểu old-school.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge" id="tocForumBadge">Thảo luận</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
-            <a href="gopy.html" class="toc-card">
+
+            <a href="gopy.html" class="toc-card" data-category="community" style="--card-accent:#fb7185; --card-accent-bg:rgba(251,113,133,0.18);">
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-envelope-open-text"></i></span>
+                    <span class="toc-num">08</span>
+                </div>
                 <h3>Góp ý</h3>
-                <p>Gửi ý kiến đóng góp cho team admin.</p>
+                <p>Gửi ý kiến đóng góp, báo lỗi hoặc đề xuất nội dung mới thẳng tới team Admin POONTAGI.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">Liên hệ</span>
+                    <span class="toc-arrow">Vào trang <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+
+            <!-- Thẻ quản trị: chỉ hiện khi đúng tài khoản Admin đăng nhập -->
+            <a href="admin.html" id="tocAdminCard" class="toc-card" data-category="resources" style="--card-accent:#f59e0b; --card-accent-bg:rgba(245,158,11,0.18);" hidden>
+                <div class="toc-card-top">
+                    <span class="toc-icon-box"><i class="fas fa-shield-halved"></i></span>
+                    <span class="toc-num">ADMIN</span>
+                </div>
+                <h3>Trang Quản trị</h3>
+                <p>Quản lý Raw Source, nội dung Bio/Dịch vụ, kiểm duyệt góp ý và theo dõi hoạt động hệ thống.</p>
+                <div class="toc-card-footer">
+                    <span class="toc-badge">Chỉ Admin</span>
+                    <span class="toc-arrow">Mở bảng điều khiển <i class="fas fa-arrow-right"></i></span>
+                </div>
             </a>
         </div>
+
+        <div id="tocEmpty" class="toc-empty" hidden>
+            Không tìm thấy trang nào khớp với từ khóa hoặc bộ lọc hiện tại.
+        </div>
+
+        <div class="toc-quick-footer">
+            <a href="index.html" class="btn"><i class="fas fa-arrow-left"></i> Về Trang chủ</a>
+            <button type="button" id="tocOpenChatBtn" class="btn btn-primary"><i class="fas fa-comment-dots"></i> Mở Bubble Chat</button>
+        </div>
     </div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sb = window.db || window.sb;
+            const searchInput = document.getElementById("tocSearch");
+            const filterBtns = Array.from(document.querySelectorAll("#tocFilters .toc-filter-btn"));
+            const cards = Array.from(document.querySelectorAll("#tocGrid .toc-card"));
+            const emptyBox = document.getElementById("tocEmpty");
+            const adminCard = document.getElementById("tocAdminCard");
+            const openChatBtn = document.getElementById("tocOpenChatBtn");
+
+            let currentFilter = "all";
+            let isAdmin = false;
+
+            function stripTone(text) {
+                return String(text || "")
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/đ/g, "d");
+            }
+
+            function applyFilters() {
+                const keyword = stripTone(searchInput.value.trim());
+                let visibleCount = 0;
+
+                cards.forEach((card) => {
+                    if (card === adminCard && !isAdmin) {
+                        card.hidden = true;
+                        return;
+                    }
+                    const cat = card.dataset.category;
+                    const matchCat = currentFilter === "all" || cat === currentFilter;
+                    const text = stripTone(card.textContent);
+                    const matchKey = !keyword || text.includes(keyword);
+                    const show = matchCat && matchKey;
+                    card.hidden = !show;
+                    if (show) visibleCount += 1;
+                });
+
+                emptyBox.hidden = visibleCount > 0;
+            }
+
+            filterBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    currentFilter = btn.dataset.filter || "all";
+                    filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+                    applyFilters();
+                });
+            });
+
+            searchInput.addEventListener("input", applyFilters);
+
+            openChatBtn.addEventListener("click", () => {
+                const fab = document.querySelector(".ptg-chat-fab");
+                const panel = document.querySelector(".ptg-chat-panel");
+                if (fab) {
+                    if (!panel || panel.hidden) fab.click();
+                } else {
+                    window.location.href = "forum.html";
+                }
+            });
+
+            applyFilters();
+
+            if (!sb) return;
+
+            // Tải nhẹ các con số thực tế (lỗi hay chưa có dữ liệu thì giữ nguyên nhãn mặc định)
+            const [rawRes, postsRes, svcRes, sessionRes] = await Promise.all([
+                sb.from("raw_files").select("mime_type, storage_path"),
+                sb.from("posts").select("id", { count: "exact", head: true }),
+                sb.from("site_content").select("value").eq("key", "services").maybeSingle(),
+                sb.auth.getSession()
+            ]);
+
+            if (!rawRes.error && Array.isArray(rawRes.data)) {
+                const fileCount = rawRes.data.filter(
+                    (r) =>
+                        r.mime_type !== "application/x-directory" &&
+                        !String(r.storage_path || "").startsWith("__folder__:")
+                ).length;
+                document.getElementById("tocRawBadge").textContent = `${fileCount} tệp tin`;
+            }
+
+            if (!postsRes.error && typeof postsRes.count === "number") {
+                document.getElementById("tocForumBadge").textContent = `${postsRes.count} bài viết`;
+            }
+
+            if (!svcRes.error && svcRes.data?.value) {
+                const val = svcRes.data.value;
+                const items = Array.isArray(val) ? val : (Array.isArray(val.items) ? val.items : []);
+                if (items.length > 0) {
+                    document.getElementById("tocServicesBadge").textContent = `${items.length} dịch vụ`;
+                }
+            }
+
+            try {
+                const user = sessionRes?.data?.session?.user;
+                if (user) {
+                    const { data: roleRow } = await sb
+                        .from("user_roles")
+                        .select("role")
+                        .eq("user_id", user.id)
+                        .maybeSingle();
+                    if (roleRow?.role === "admin") {
+                        isAdmin = true;
+                        applyFilters();
+                    }
+                }
+            } catch {
+                // Khách chưa đăng nhập -> giữ ẩn thẻ Admin
+            }
+        });
+    </script>
 </body>
 </html>
