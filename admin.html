@@ -6,57 +6,1204 @@
     <title>Admin Dashboard - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .admin-gate {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .admin-gate-card {
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            padding: 32px 28px;
+            border-radius: 16px;
+            background: rgba(18, 22, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #eef2ff;
+        }
+        .admin-gate-card h1 { margin: 0 0 10px; font-size: 1.5rem; }
+        .admin-gate-card p { margin: 0 0 20px; color: #c7d2fe; line-height: 1.5; }
+        .admin-gate-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+        .admin-sidebar ul li a.active {
+            background: rgba(255, 255, 255, 0.14);
+            font-weight: 600;
+        }
+        .admin-header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .admin-status {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(30, 41, 59, 0.78);
+            color: #e2e8f0;
+        }
+        .admin-status.success { border-color: #22c55e; background: rgba(20, 83, 45, 0.45); color: #dcfce7; }
+        .admin-status.error { border-color: #ef4444; background: rgba(127, 29, 29, 0.45); color: #fee2e2; }
+        .admin-status.info { border-color: #38bdf8; background: rgba(12, 74, 110, 0.45); color: #e0f2fe; }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .admin-stat-box {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .admin-stat-box strong {
+            display: block;
+            font-size: 1.55rem;
+            margin-bottom: 4px;
+        }
+        .admin-stat-box span {
+            font-size: 0.88rem;
+            opacity: 0.82;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .admin-input, .admin-textarea {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.94rem;
+            font-family: inherit;
+        }
+        .admin-input::placeholder, .admin-textarea::placeholder { color: rgba(226, 232, 240, 0.55); }
+        .admin-input.grow { flex: 1; min-width: 200px; }
+        .admin-textarea { width: 100%; min-height: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table td, .admin-table th {
+            vertical-align: top;
+            word-break: break-word;
+        }
+        .pre-wrap { white-space: pre-wrap; max-width: 420px; }
+        .btn-sm { padding: 6px 10px; font-size: 0.84rem; }
+        .btn-danger-outline {
+            background: rgba(220, 38, 38, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.6);
+            color: #fecaca;
+        }
+        .btn-danger-outline:hover { background: rgba(220, 38, 38, 0.35); }
+        .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .admin-note { font-size: 0.88rem; opacity: 0.8; margin: 8px 0 0; line-height: 1.45; }
+        .empty-cell { text-align: center; opacity: 0.75; padding: 18px !important; }
+    </style>
 </head>
 <body class="admin-bg">
-    <div class="admin-layout">
-        <!-- Sidebar -->
-        <div class="admin-sidebar">
-            <h2>Admin Panel</h2>
-            <ul>
-                <li><a href="#manage-content"><i class="fas fa-edit"></i> Sửa nội dung web</a></li>
-                <li><a href="#manage-files"><i class="fas fa-folder"></i> Quản lý Raw Source</a></li>
-                <li><a href="#manage-feedback"><i class="fas fa-envelope"></i> Xem Góp ý</a></li>
-                <li><a href="#manage-forum"><i class="fas fa-comments"></i> Thống kê Forum</a></li>
-            </ul>
-            <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
-        </div>
 
-        <!-- Nội dung chính -->
-        <div class="admin-content">
-            <div class="admin-header">
-                <h1>Tổng quan hệ thống</h1>
-                <!-- Nút Export XLSX giả lập -->
-                <button class="btn export-btn"><i class="fas fa-file-excel"></i> Export All to XLSX</button>
-            </div>
-
-            <!-- Các Module (Sẽ dùng JS ẩn/hiện) -->
-            <div class="admin-card">
-                <h3>Dữ liệu Góp Ý (Feedback)</h3>
-                <table class="admin-table">
-                    <tr>
-                        <th>Ngày</th>
-                        <th>Tên</th>
-                        <th>Email</th>
-                        <th>Nội dung</th>
-                    </tr>
-                    <tr>
-                        <td>25/12/2026</td>
-                        <td>Bạn Dấu Tên</td>
-                        <td>None</td>
-                        <td>Nhạc nền trang chủ hơi to admin ơi.</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="admin-card">
-                <h3>Quản lý File Explorer (Raw Source)</h3>
-                <button class="btn"><i class="fas fa-upload"></i> Upload File Mới</button>
-                <button class="btn"><i class="fas fa-folder-plus"></i> Tạo Folder</button>
+    <!-- Màn hình khóa cho tới khi xác minh đúng quyền Admin -->
+    <div id="adminGate" class="admin-gate">
+        <div class="admin-gate-card">
+            <h1 id="adminGateTitle"><i class="fas fa-shield-halved"></i> Đang xác minh quyền...</h1>
+            <p id="adminGateDesc">Vui lòng chờ giây lát để hệ thống kiểm tra tài khoản quản trị của bạn.</p>
+            <div id="adminGateActions" class="admin-gate-actions" hidden>
+                <a href="index.html" class="btn"><i class="fas fa-home"></i> Về trang chủ</a>
+                <a href="profile.html" class="btn"><i class="fas fa-user"></i> Hồ sơ</a>
             </div>
         </div>
     </div>
+
+    <div id="adminLayout" class="admin-layout" hidden>
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <h2>Admin Panel</h2>
+            <ul>
+                <li><a href="#manage-feedback" data-section="manage-feedback" class="active"><i class="fas fa-envelope"></i> Xem Góp ý</a></li>
+                <li><a href="#manage-files" data-section="manage-files"><i class="fas fa-folder"></i> Quản lý Raw Source</a></li>
+                <li><a href="#manage-content" data-section="manage-content"><i class="fas fa-edit"></i> Sửa nội dung web</a></li>
+                <li><a href="#manage-forum" data-section="manage-forum"><i class="fas fa-comments"></i> Thống kê Forum</a></li>
+            </ul>
+            <a href="profile.html" class="back-home"><i class="fas fa-user"></i> Trang cá nhân</a>
+            <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
+        </aside>
+
+        <!-- Nội dung chính -->
+        <main class="admin-content">
+            <div class="admin-header">
+                <h1>Tổng quan hệ thống</h1>
+                <div class="admin-header-actions">
+                    <button type="button" id="refreshAllBtn" class="btn">
+                        <i class="fas fa-rotate"></i> Tải lại dữ liệu
+                    </button>
+                    <button type="button" id="exportAllBtn" class="btn export-btn">
+                        <i class="fas fa-file-excel"></i> Export All to XLSX
+                    </button>
+                </div>
+            </div>
+
+            <div id="adminStatusMsg" class="admin-status" role="status" hidden></div>
+
+            <!-- Thống kê nhanh -->
+            <section class="admin-stats-grid" aria-label="Thống kê nhanh">
+                <div class="admin-stat-box">
+                    <strong id="statFeedbackCount">0</strong>
+                    <span>Góp ý</span>
+                </div>
+                <div class="admin-stat-box">
+                    <strong id="statPostsCount">0</strong>
+                    <span>Bài viết Forum</span>
+                </div>
+                <div class="admin-stat-box">
+                    <strong id="statCommentsCount">0</strong>
+                    <span>Bình luận</span>
+                </div>
+                <div class="admin-stat-box">
+                    <strong id="statMessagesCount">0</strong>
+                    <span>Tin nhắn (2 tháng)</span>
+                </div>
+                <div class="admin-stat-box">
+                    <strong id="statFilesCount">0</strong>
+                    <span>File Raw Source (<span id="statFilesSize">0 MB</span>)</span>
+                </div>
+            </section>
+
+            <!-- Module 1: Xem Góp Ý -->
+            <section id="manage-feedback" class="admin-card admin-section">
+                <h3><i class="fas fa-envelope"></i> Dữ liệu Góp Ý (Feedback)</h3>
+                <div class="admin-toolbar">
+                    <input type="search" id="feedbackSearch" class="admin-input grow" placeholder="Tìm theo tên, email hoặc nội dung góp ý...">
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Tên</th>
+                                <th>Email</th>
+                                <th>Nội dung</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody">
+                            <tr><td colspan="5" class="empty-cell">Đang tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 2: Quản lý Raw Source -->
+            <section id="manage-files" class="admin-card admin-section" hidden>
+                <div class="admin-toolbar" style="justify-content: space-between;">
+                    <h3 style="margin: 0;"><i class="fas fa-folder-open"></i> Quản lý File Explorer (Raw Source)</h3>
+                    <a href="raw.html" class="btn btn-sm" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-arrow-up-right-from-square"></i> Mở trang Raw Source
+                    </a>
+                </div>
+
+                <div class="admin-toolbar">
+                    <input type="text" id="rawUploadFolder" class="admin-input" list="rawFolderSuggestions" value="/" placeholder="Thư mục đích, VD: /tai-lieu/">
+                    <datalist id="rawFolderSuggestions"></datalist>
+                    <button type="button" id="rawUploadBtn" class="btn">
+                        <i class="fas fa-upload"></i> Upload File Mới
+                    </button>
+                    <input type="file" id="rawFileInput" hidden>
+                </div>
+
+                <div class="admin-toolbar">
+                    <input type="text" id="rawNewFolderName" class="admin-input grow" placeholder="Tên thư mục mới (VD: /anh-su-kien/ hoặc /tai-lieu/slide/)">
+                    <button type="button" id="rawCreateFolderBtn" class="btn">
+                        <i class="fas fa-folder-plus"></i> Tạo Folder
+                    </button>
+                </div>
+
+                <p class="admin-note" id="rawTotalSizeInfo">
+                    Đang tính dung lượng kho Raw Source... (Giới hạn tải lên mặc định: 25 MB/file. Cả 3 bucket trên gói Free dùng chung tổng 1 GB.)
+                </p>
+
+                <div class="table-scroll" style="margin-top: 14px;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Thư mục</th>
+                                <th>Tên file / Folder</th>
+                                <th>Loại</th>
+                                <th>Dung lượng</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rawFilesTableBody">
+                            <tr><td colspan="6" class="empty-cell">Chưa có file nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 3: Sửa nội dung web (site_content) -->
+            <section id="manage-content" class="admin-card admin-section" hidden>
+                <h3><i class="fas fa-edit"></i> Sửa nội dung động (site_content)</h3>
+                <p class="admin-note" style="margin-bottom: 12px;">
+                    Chọn nhanh một mục bên dưới hoặc nhập khóa (<code>key</code>) bất kỳ cùng dữ liệu dạng JSON hợp lệ.
+                </p>
+                <div id="siteContentPresets" class="preset-row">
+                    <button type="button" class="btn btn-sm" data-preset="hero">hero</button>
+                    <button type="button" class="btn btn-sm" data-preset="bio">bio</button>
+                    <button type="button" class="btn btn-sm" data-preset="quote">quote</button>
+                    <button type="button" class="btn btn-sm" data-preset="crush">crush</button>
+                    <button type="button" class="btn btn-sm" data-preset="services">services</button>
+                </div>
+
+                <form id="siteContentForm">
+                    <div class="admin-toolbar">
+                        <input type="text" id="siteContentKey" class="admin-input grow" required maxlength="80" placeholder="Nhập key (VD: hero, bio, quote)">
+                        <button type="submit" id="siteContentSaveBtn" class="btn">
+                            <i class="fas fa-floppy-disk"></i> Lưu nội dung
+                        </button>
+                        <button type="button" id="siteContentResetBtn" class="btn btn-sm">Làm trống</button>
+                    </div>
+                    <textarea id="siteContentJson" class="admin-textarea" required placeholder='{\n  "title": "Xin chào"\n}'></textarea>
+                </form>
+
+                <div class="table-scroll" style="margin-top: 16px;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>Dữ liệu JSON</th>
+                                <th>Cập nhật lúc</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="siteContentTableBody">
+                            <tr><td colspan="4" class="empty-cell">Chưa có nội dung nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 4: Thống kê & Quản lý Forum -->
+            <section id="manage-forum" class="admin-card admin-section" hidden>
+                <h3><i class="fas fa-newspaper"></i> Bài viết Forum gần đây</h3>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Tác giả</th>
+                                <th>Chuyên mục</th>
+                                <th>Tiêu đề</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumPostsTableBody">
+                            <tr><td colspan="5" class="empty-cell">Chưa có bài viết nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 24px;"><i class="fas fa-comment-dots"></i> Bình luận gần đây (kèm email khách ẩn)</h3>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Người bình luận</th>
+                                <th>Email khách</th>
+                                <th>Nội dung</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumCommentsTableBody">
+                            <tr><td colspan="5" class="empty-cell">Chưa có bình luận nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 24px;"><i class="fas fa-comments"></i> Tin nhắn Shoutbox / Chat (2 tháng gần nhất)</h3>
+                <p class="admin-note" style="margin-bottom: 10px;">
+                    Nhớ bấm <strong>Export All to XLSX</strong> định kỳ nếu bạn muốn lưu trữ tin nhắn trước khi lịch tự xóa 2 tháng dọn dẹp.
+                </p>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Kênh</th>
+                                <th>Người gửi</th>
+                                <th>Nội dung</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumMessagesTableBody">
+                            <tr><td colspan="5" class="empty-cell">Chưa có tin nhắn nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SheetJS dùng để xuất file backup Excel .xlsx phía trình duyệt -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const MAX_RAW_UPLOAD_BYTES = 25 * 1024 * 1024; // khớp gợi ý 25 MB của bucket raw-source (điều chỉnh nếu bạn đặt khác)
+            const FOLDER_MIME = "application/x-directory";
+            const FOLDER_PREFIX = "__folder__:";
+
+            const sb = window.db || window.sb;
+            const adminGate = document.getElementById("adminGate");
+            const adminGateTitle = document.getElementById("adminGateTitle");
+            const adminGateDesc = document.getElementById("adminGateDesc");
+            const adminGateActions = document.getElementById("adminGateActions");
+            const adminLayout = document.getElementById("adminLayout");
+            const adminStatusMsg = document.getElementById("adminStatusMsg");
+
+            const state = {
+                feedback: [],
+                posts: [],
+                comments: [],
+                commentContacts: [],
+                messages: [],
+                rawFiles: [],
+                siteContent: [],
+                profiles: [],
+                roles: [],
+                profileMap: new Map(),
+                contactMap: new Map(),
+                roleMap: new Map()
+            };
+
+            function showGateError(title, desc) {
+                adminGateTitle.textContent = title;
+                adminGateDesc.textContent = desc;
+                adminGateActions.hidden = false;
+            }
+
+            function showStatus(text, type = "info") {
+                adminStatusMsg.textContent = text;
+                adminStatusMsg.className = `admin-status ${type}`;
+                adminStatusMsg.hidden = false;
+            }
+
+            function formatDateTime(iso) {
+                if (!iso) return "—";
+                return new Date(iso).toLocaleString("vi-VN");
+            }
+
+            function formatBytes(bytes) {
+                const value = Number(bytes) || 0;
+                if (value < 1024) return `${value} B`;
+                if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+                return `${(value / 1024 / 1024).toFixed(2)} MB`;
+            }
+
+            function normalizeFolderPath(rawInput) {
+                const cleaned = String(rawInput || "/").trim().replace(/\\/g, "/");
+                const rawParts = cleaned.split("/").filter(Boolean);
+                for (const part of rawParts) {
+                    if (part === "." || part === "..") {
+                        throw new Error("Đường dẫn thư mục không được chứa '.' hoặc '..'.");
+                    }
+                }
+                return rawParts.length ? `/${rawParts.join("/")}/` : "/";
+            }
+
+            function toAsciiSlug(text, fallback = "item") {
+                const result = String(text || "")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[đĐ]/g, "d")
+                    .replace(/[^a-zA-Z0-9_-]+/g, "-")
+                    .replace(/-+/g, "-")
+                    .replace(/^-|-$/g, "")
+                    .toLowerCase();
+                return result || fallback;
+            }
+
+            function buildSafeStoragePath(folderPath, originalFileName) {
+                const folderParts = folderPath
+                    .split("/")
+                    .filter(Boolean)
+                    .map((p) => toAsciiSlug(p, "folder"));
+                const folderPrefix = folderParts.length ? folderParts.join("/") : "root";
+
+                const dotIdx = originalFileName.lastIndexOf(".");
+                const rawBase = dotIdx > 0 ? originalFileName.slice(0, dotIdx) : originalFileName;
+                const rawExt = dotIdx > 0 ? originalFileName.slice(dotIdx + 1) : "";
+
+                const safeBase = toAsciiSlug(rawBase, "file").slice(0, 60);
+                const safeExt = rawExt.replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 10);
+                const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+                return `${folderPrefix}/${unique}_${safeBase}${safeExt ? "." + safeExt : ""}`;
+            }
+
+            function isFolderRow(row) {
+                return row.mime_type === FOLDER_MIME || String(row.storage_path || "").startsWith(FOLDER_PREFIX);
+            }
+
+            function createCell(text, className = "") {
+                const td = document.createElement("td");
+                if (className) td.className = className;
+                td.textContent = text;
+                return td;
+            }
+
+            function renderEmptyRow(tbody, colSpan, text) {
+                tbody.innerHTML = "";
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = colSpan;
+                td.className = "empty-cell";
+                td.textContent = text;
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            function isSafeHttpUrl(url) {
+                try {
+                    const u = new URL(url);
+                    return u.protocol === "http:" || u.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            // === 1. Kiểm tra đăng nhập & quyền Admin ===
+            if (!sb) {
+                showGateError("Lỗi kết nối Supabase", "Không tìm thấy cấu hình trong supabase-client.js.");
+                return;
+            }
+
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session?.user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const { data: myRole, error: roleError } = await sb
+                .from("user_roles")
+                .select("role")
+                .eq("user_id", session.user.id)
+                .maybeSingle();
+
+            if (roleError) {
+                showGateError("Không kiểm tra được quyền", roleError.message);
+                return;
+            }
+
+            if (myRole?.role !== "admin") {
+                showGateError(
+                    "Không có quyền truy cập",
+                    "Trang này chỉ dành cho tài khoản Admin của POONTAGI."
+                );
+                return;
+            }
+
+            // Đã xác thực Admin -> mở Dashboard
+            adminGate.hidden = true;
+            adminLayout.hidden = false;
+
+            // === 2. Chuyển tab Sidebar ===
+            const navLinks = document.querySelectorAll(".admin-sidebar a[data-section]");
+            const sections = document.querySelectorAll(".admin-section");
+
+            function switchSection(sectionId) {
+                const exists = Array.from(sections).some((s) => s.id === sectionId);
+                const targetId = exists ? sectionId : "manage-feedback";
+
+                navLinks.forEach((a) => a.classList.toggle("active", a.dataset.section === targetId));
+                sections.forEach((s) => { s.hidden = s.id !== targetId; });
+
+                history.replaceState(null, "", `#${targetId}`);
+            }
+
+            navLinks.forEach((link) => {
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    switchSection(link.dataset.section);
+                });
+            });
+
+            switchSection(window.location.hash.replace("#", "") || "manage-feedback");
+
+            // === 3. Tải toàn bộ dữ liệu ===
+            async function loadAllData(silent = false) {
+                if (!silent) showStatus("Đang đồng bộ dữ liệu từ Supabase...", "info");
+
+                const [
+                    feedbackRes,
+                    postsRes,
+                    commentsRes,
+                    contactsRes,
+                    messagesRes,
+                    rawFilesRes,
+                    siteContentRes,
+                    profilesRes,
+                    rolesRes
+                ] = await Promise.all([
+                    sb.from("feedback").select("id, sender_name, email, content, created_at").order("created_at", { ascending: false }).limit(500),
+                    sb.from("posts").select("id, user_id, title, category, content, created_at, updated_at").order("created_at", { ascending: false }).limit(300),
+                    sb.from("comments").select("id, post_id, user_id, guest_name, content, created_at").order("created_at", { ascending: false }).limit(500),
+                    sb.from("comment_contacts").select("comment_id, guest_email").limit(500),
+                    sb.from("messages").select("id, channel, user_id, sender_name, content, created_at").order("created_at", { ascending: false }).limit(500),
+                    sb.from("raw_files").select("id, folder_path, file_name, storage_path, mime_type, file_size, created_at").order("folder_path", { ascending: true }).order("file_name", { ascending: true }),
+                    sb.from("site_content").select("key, value, updated_at").order("key", { ascending: true }),
+                    sb.from("profiles").select("id, display_name, bio, social_url, created_at").limit(500),
+                    sb.from("user_roles").select("user_id, role").limit(500)
+                ]);
+
+                const firstErr = [
+                    feedbackRes, postsRes, commentsRes, contactsRes,
+                    messagesRes, rawFilesRes, siteContentRes, profilesRes, rolesRes
+                ].find((r) => r.error)?.error;
+
+                state.feedback = feedbackRes.data || [];
+                state.posts = postsRes.data || [];
+                state.comments = commentsRes.data || [];
+                state.commentContacts = contactsRes.data || [];
+                state.messages = messagesRes.data || [];
+                state.rawFiles = rawFilesRes.data || [];
+                state.siteContent = siteContentRes.data || [];
+                state.profiles = profilesRes.data || [];
+                state.roles = rolesRes.data || [];
+
+                state.profileMap = new Map(state.profiles.map((p) => [p.id, p.display_name || "Member"]));
+                state.contactMap = new Map(state.commentContacts.map((c) => [c.comment_id, c.guest_email || ""]));
+                state.roleMap = new Map(state.roles.map((r) => [r.user_id, r.role || "member"]));
+
+                renderStats();
+                renderFeedback();
+                renderRawFiles();
+                renderSiteContent();
+                renderForum();
+
+                if (firstErr) {
+                    showStatus("Một số mục chưa tải được đầy đủ: " + firstErr.message, "error");
+                } else if (!silent) {
+                    showStatus("Đã tải xong toàn bộ dữ liệu quản trị.", "success");
+                }
+            }
+
+            function renderStats() {
+                const realFiles = state.rawFiles.filter((f) => !isFolderRow(f));
+                const totalBytes = realFiles.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
+
+                document.getElementById("statFeedbackCount").textContent = state.feedback.length;
+                document.getElementById("statPostsCount").textContent = state.posts.length;
+                document.getElementById("statCommentsCount").textContent = state.comments.length;
+                document.getElementById("statMessagesCount").textContent = state.messages.length;
+                document.getElementById("statFilesCount").textContent = realFiles.length;
+                document.getElementById("statFilesSize").textContent = `${(totalBytes / 1024 / 1024).toFixed(2)} MB`;
+            }
+
+            // === 4. Render Góp ý ===
+            const feedbackSearch = document.getElementById("feedbackSearch");
+            const feedbackTableBody = document.getElementById("feedbackTableBody");
+
+            function renderFeedback() {
+                const keyword = feedbackSearch.value.trim().toLowerCase();
+                const rows = state.feedback.filter((item) => {
+                    if (!keyword) return true;
+                    return [item.sender_name, item.email, item.content]
+                        .some((v) => String(v || "").toLowerCase().includes(keyword));
+                });
+
+                if (!rows.length) {
+                    renderEmptyRow(feedbackTableBody, 5, keyword ? "Không tìm thấy góp ý phù hợp." : "Chưa có góp ý nào.");
+                    return;
+                }
+
+                feedbackTableBody.innerHTML = "";
+                rows.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    tr.appendChild(createCell(formatDateTime(row.created_at)));
+                    tr.appendChild(createCell(row.sender_name || "Ẩn danh"));
+                    tr.appendChild(createCell(row.email || "—"));
+                    tr.appendChild(createCell(row.content || "", "pre-wrap"));
+
+                    const actionTd = document.createElement("td");
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger-outline";
+                    delBtn.textContent = "Xóa";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Xóa góp ý của "${row.sender_name}"?`)) return;
+                        delBtn.disabled = true;
+                        const { error } = await sb.from("feedback").delete().eq("id", row.id);
+                        if (error) {
+                            delBtn.disabled = false;
+                            showStatus("Xóa góp ý thất bại: " + error.message, "error");
+                            return;
+                        }
+                        showStatus("Đã xóa góp ý.", "success");
+                        await loadAllData(true);
+                    });
+                    actionTd.appendChild(delBtn);
+                    tr.appendChild(actionTd);
+                    feedbackTableBody.appendChild(tr);
+                });
+            }
+
+            feedbackSearch.addEventListener("input", renderFeedback);
+
+            // === 5. Render & Quản lý Raw Source ===
+            const rawFilesTableBody = document.getElementById("rawFilesTableBody");
+            const rawFolderSuggestions = document.getElementById("rawFolderSuggestions");
+            const rawUploadFolder = document.getElementById("rawUploadFolder");
+            const rawUploadBtn = document.getElementById("rawUploadBtn");
+            const rawFileInput = document.getElementById("rawFileInput");
+            const rawNewFolderName = document.getElementById("rawNewFolderName");
+            const rawCreateFolderBtn = document.getElementById("rawCreateFolderBtn");
+            const rawTotalSizeInfo = document.getElementById("rawTotalSizeInfo");
+
+            function renderRawFiles() {
+                const folders = new Set(["/"]);
+                let totalBytes = 0;
+                let fileCount = 0;
+
+                state.rawFiles.forEach((row) => {
+                    if (row.folder_path) folders.add(row.folder_path);
+                    if (!isFolderRow(row)) {
+                        fileCount += 1;
+                        totalBytes += Number(row.file_size) || 0;
+                    }
+                });
+
+                rawFolderSuggestions.innerHTML = "";
+                Array.from(folders).sort().forEach((f) => {
+                    const opt = document.createElement("option");
+                    opt.value = f;
+                    rawFolderSuggestions.appendChild(opt);
+                });
+
+                rawTotalSizeInfo.textContent =
+                    `Hiện có ${fileCount} file trong Raw Source (~${(totalBytes / 1024 / 1024).toFixed(2)} MB). ` +
+                    `Giới hạn tải lên hiện đặt: ${(MAX_RAW_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MB/file (gói Free dùng chung tổng 1 GB cho cả 3 bucket).`;
+
+                if (!state.rawFiles.length) {
+                    renderEmptyRow(rawFilesTableBody, 6, "Chưa có file hoặc thư mục nào trong Raw Source.");
+                    return;
+                }
+
+                rawFilesTableBody.innerHTML = "";
+                state.rawFiles.forEach((row) => {
+                    const isFolder = isFolderRow(row);
+                    const tr = document.createElement("tr");
+                    tr.appendChild(createCell(row.folder_path || "/"));
+                    tr.appendChild(createCell(isFolder ? `📁 [Folder] ${row.file_name}` : row.file_name));
+                    tr.appendChild(createCell(isFolder ? "Thư mục" : (row.mime_type || "file")));
+                    tr.appendChild(createCell(isFolder ? "—" : formatBytes(row.file_size)));
+                    tr.appendChild(createCell(formatDateTime(row.created_at)));
+
+                    const actionTd = document.createElement("td");
+                    const wrap = document.createElement("div");
+                    wrap.className = "row-actions";
+
+                    if (!isFolder) {
+                        const { data: urlData } = sb.storage.from("raw-source").getPublicUrl(row.storage_path);
+                        if (urlData?.publicUrl && isSafeHttpUrl(urlData.publicUrl)) {
+                            const openLink = document.createElement("a");
+                            openLink.href = urlData.publicUrl;
+                            openLink.target = "_blank";
+                            openLink.rel = "noopener noreferrer";
+                            openLink.className = "btn btn-sm";
+                            openLink.textContent = "Mở";
+                            wrap.appendChild(openLink);
+                        }
+                    }
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger-outline";
+                    delBtn.textContent = "Xóa";
+                    delBtn.addEventListener("click", async () => {
+                        if (isFolder) {
+                            const hasChildren = state.rawFiles.some(
+                                (other) =>
+                                    other.id !== row.id &&
+                                    (other.folder_path === row.folder_path ||
+                                        String(other.folder_path || "").startsWith(row.folder_path))
+                            );
+                            if (hasChildren) {
+                                showStatus("Thư mục này vẫn còn file hoặc thư mục con. Hãy xóa bên trong trước nhé.", "error");
+                                return;
+                            }
+                            if (!confirm(`Xóa thư mục rỗng "${row.folder_path}"?`)) return;
+                        } else {
+                            if (!confirm(`Xóa vĩnh viễn file "${row.file_name}" khỏi Raw Source?`)) return;
+                        }
+
+                        delBtn.disabled = true;
+                        try {
+                            if (!isFolder) {
+                                const { error: storageErr } = await sb.storage
+                                    .from("raw-source")
+                                    .remove([row.storage_path]);
+                                if (storageErr) {
+                                    throw new Error("Không xóa được file trên Storage: " + storageErr.message);
+                                }
+                            }
+                            const { error: dbErr } = await sb.from("raw_files").delete().eq("id", row.id);
+                            if (dbErr) throw new Error("Không xóa được bản ghi DB: " + dbErr.message);
+
+                            showStatus(isFolder ? "Đã xóa thư mục." : "Đã xóa file khỏi Raw Source.", "success");
+                            await loadAllData(true);
+                        } catch (err) {
+                            delBtn.disabled = false;
+                            showStatus(err.message || "Có lỗi khi xóa.", "error");
+                        }
+                    });
+                    wrap.appendChild(delBtn);
+
+                    actionTd.appendChild(wrap);
+                    tr.appendChild(actionTd);
+                    rawFilesTableBody.appendChild(tr);
+                });
+            }
+
+            rawCreateFolderBtn.addEventListener("click", async () => {
+                try {
+                    const folderPath = normalizeFolderPath(rawNewFolderName.value);
+                    if (folderPath === "/") {
+                        showStatus("Hãy nhập tên thư mục cụ thể (ví dụ: /tai-lieu/).", "error");
+                        return;
+                    }
+                    const parts = folderPath.split("/").filter(Boolean);
+                    const folderName = parts[parts.length - 1];
+                    const markerPath = `${FOLDER_PREFIX}${folderPath}`;
+
+                    if (state.rawFiles.some((r) => r.storage_path === markerPath)) {
+                        showStatus(`Thư mục "${folderPath}" đã tồn tại rồi.`, "info");
+                        return;
+                    }
+
+                    rawCreateFolderBtn.disabled = true;
+                    const { error } = await sb.from("raw_files").insert({
+                        folder_path: folderPath,
+                        file_name: folderName,
+                        storage_path: markerPath,
+                        mime_type: FOLDER_MIME,
+                        file_size: 0
+                    });
+
+                    if (error) throw error;
+
+                    rawNewFolderName.value = "";
+                    rawUploadFolder.value = folderPath;
+                    showStatus(`Đã tạo thư mục ảo "${folderPath}".`, "success");
+                    await loadAllData(true);
+                } catch (err) {
+                    showStatus("Tạo thư mục thất bại: " + (err?.message || "Lỗi không xác định"), "error");
+                } finally {
+                    rawCreateFolderBtn.disabled = false;
+                }
+            });
+
+            rawUploadBtn.addEventListener("click", () => {
+                rawFileInput.value = "";
+                rawFileInput.click();
+            });
+
+            rawFileInput.addEventListener("change", async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                if (file.size > MAX_RAW_UPLOAD_BYTES) {
+                    showStatus(
+                        `File "${file.name}" (${formatBytes(file.size)}) vượt mức giới hạn ${(MAX_RAW_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MB. Với video/zip nặng hơn, hãy đăng lên Drive/YouTube rồi lưu link.`,
+                        "error"
+                    );
+                    return;
+                }
+
+                let folderPath;
+                try {
+                    folderPath = normalizeFolderPath(rawUploadFolder.value);
+                } catch (err) {
+                    showStatus(err.message, "error");
+                    return;
+                }
+
+                const storagePath = buildSafeStoragePath(folderPath, file.name);
+                rawUploadBtn.disabled = true;
+                showStatus(`Đang tải lên "${file.name}" vào ${folderPath}...`, "info");
+
+                try {
+                    const { error: uploadErr } = await sb.storage
+                        .from("raw-source")
+                        .upload(storagePath, file, {
+                            upsert: false,
+                            contentType: file.type || "application/octet-stream",
+                            cacheControl: "3600"
+                        });
+
+                    if (uploadErr) {
+                        throw new Error("Upload Storage lỗi: " + uploadErr.message);
+                    }
+
+                    const { error: dbErr } = await sb.from("raw_files").insert({
+                        folder_path: folderPath,
+                        file_name: file.name,
+                        storage_path: storagePath,
+                        mime_type: file.type || "application/octet-stream",
+                        file_size: file.size
+                    });
+
+                    if (dbErr) {
+                        // Rollback xóa file trên Storage để không sinh file mồ côi
+                        await sb.storage.from("raw-source").remove([storagePath]);
+                        throw new Error("Lưu metadata DB lỗi: " + dbErr.message);
+                    }
+
+                    showStatus(`Đã upload "${file.name}" thành công!`, "success");
+                    await loadAllData(true);
+                } catch (err) {
+                    showStatus(err.message || "Tải file thất bại.", "error");
+                } finally {
+                    rawUploadBtn.disabled = false;
+                    rawFileInput.value = "";
+                }
+            });
+
+            // === 6. Render & Quản lý site_content ===
+            const siteContentForm = document.getElementById("siteContentForm");
+            const siteContentKey = document.getElementById("siteContentKey");
+            const siteContentJson = document.getElementById("siteContentJson");
+            const siteContentSaveBtn = document.getElementById("siteContentSaveBtn");
+            const siteContentResetBtn = document.getElementById("siteContentResetBtn");
+            const siteContentTableBody = document.getElementById("siteContentTableBody");
+
+            function renderSiteContent() {
+                if (!state.siteContent.length) {
+                    renderEmptyRow(siteContentTableBody, 4, "Chưa có khóa nội dung động nào.");
+                    return;
+                }
+
+                siteContentTableBody.innerHTML = "";
+                state.siteContent.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    tr.appendChild(createCell(row.key));
+                    const preview = JSON.stringify(row.value || {});
+                    tr.appendChild(createCell(preview.length > 140 ? preview.slice(0, 140) + "..." : preview));
+                    tr.appendChild(createCell(formatDateTime(row.updated_at)));
+
+                    const actionTd = document.createElement("td");
+                    const wrap = document.createElement("div");
+                    wrap.className = "row-actions";
+
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "btn btn-sm";
+                    editBtn.textContent = "Sửa";
+                    editBtn.addEventListener("click", () => {
+                        siteContentKey.value = row.key;
+                        siteContentJson.value = JSON.stringify(row.value || {}, null, 2);
+                        siteContentKey.focus();
+                    });
+                    wrap.appendChild(editBtn);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger-outline";
+                    delBtn.textContent = "Xóa";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Xóa key "${row.key}" khỏi site_content?`)) return;
+                        delBtn.disabled = true;
+                        const { error } = await sb.from("site_content").delete().eq("key", row.key);
+                        if (error) {
+                            delBtn.disabled = false;
+                            showStatus("Xóa key thất bại: " + error.message, "error");
+                            return;
+                        }
+                        showStatus(`Đã xóa key "${row.key}".`, "success");
+                        await loadAllData(true);
+                    });
+                    wrap.appendChild(delBtn);
+
+                    actionTd.appendChild(wrap);
+                    tr.appendChild(actionTd);
+                    siteContentTableBody.appendChild(tr);
+                });
+            }
+
+            document.querySelectorAll("#siteContentPresets [data-preset]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const preset = btn.dataset.preset;
+                    const existing = state.siteContent.find((r) => r.key === preset);
+                    siteContentKey.value = preset;
+                    siteContentJson.value = existing
+                        ? JSON.stringify(existing.value || {}, null, 2)
+                        : JSON.stringify({ title: "", description: "" }, null, 2);
+                });
+            });
+
+            siteContentResetBtn.addEventListener("click", () => {
+                siteContentKey.value = "";
+                siteContentJson.value = "";
+            });
+
+            siteContentForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const key = siteContentKey.value.trim();
+                if (!key) {
+                    showStatus("Vui lòng nhập key.", "error");
+                    return;
+                }
+                let parsed;
+                try {
+                    parsed = JSON.parse(siteContentJson.value.trim() || "{}");
+                } catch (err) {
+                    showStatus("JSON chưa đúng cú pháp: " + err.message, "error");
+                    return;
+                }
+
+                siteContentSaveBtn.disabled = true;
+                const { error } = await sb.from("site_content").upsert(
+                    {
+                        key,
+                        value: parsed,
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: "key" }
+                );
+                siteContentSaveBtn.disabled = false;
+
+                if (error) {
+                    showStatus("Lưu nội dung thất bại: " + error.message, "error");
+                    return;
+                }
+                showStatus(`Đã lưu nội dung cho key "${key}".`, "success");
+                await loadAllData(true);
+            });
+
+            // === 7. Render Thống kê & Quản lý Forum ===
+            const forumPostsTableBody = document.getElementById("forumPostsTableBody");
+            const forumCommentsTableBody = document.getElementById("forumCommentsTableBody");
+            const forumMessagesTableBody = document.getElementById("forumMessagesTableBody");
+
+            function renderForum() {
+                // Bài viết
+                if (!state.posts.length) {
+                    renderEmptyRow(forumPostsTableBody, 5, "Chưa có bài viết nào.");
+                } else {
+                    forumPostsTableBody.innerHTML = "";
+                    state.posts.slice(0, 50).forEach((post) => {
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(post.created_at)));
+                        tr.appendChild(createCell(state.profileMap.get(post.user_id) || "Member"));
+                        tr.appendChild(createCell(post.category || "Thảo luận"));
+                        tr.appendChild(createCell(post.title || ""));
+
+                        const actionTd = document.createElement("td");
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm(`Xóa bài viết "${post.title}" (và toàn bộ bình luận đi kèm)?`)) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("posts").delete().eq("id", post.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa bài viết thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa bài viết.", "success");
+                            await loadAllData(true);
+                        });
+                        actionTd.appendChild(delBtn);
+                        tr.appendChild(actionTd);
+                        forumPostsTableBody.appendChild(tr);
+                    });
+                }
+
+                // Bình luận
+                if (!state.comments.length) {
+                    renderEmptyRow(forumCommentsTableBody, 5, "Chưa có bình luận nào.");
+                } else {
+                    forumCommentsTableBody.innerHTML = "";
+                    state.comments.slice(0, 50).forEach((cmt) => {
+                        const author = cmt.user_id
+                            ? (state.profileMap.get(cmt.user_id) || "Member")
+                            : (cmt.guest_name ? `${cmt.guest_name} (Khách)` : "Khách");
+                        const guestEmail = state.contactMap.get(cmt.id) || "—";
+
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(cmt.created_at)));
+                        tr.appendChild(createCell(author));
+                        tr.appendChild(createCell(guestEmail));
+                        tr.appendChild(createCell(cmt.content || "", "pre-wrap"));
+
+                        const actionTd = document.createElement("td");
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm("Xóa bình luận này?")) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("comments").delete().eq("id", cmt.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa bình luận thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa bình luận.", "success");
+                            await loadAllData(true);
+                        });
+                        actionTd.appendChild(delBtn);
+                        tr.appendChild(actionTd);
+                        forumCommentsTableBody.appendChild(tr);
+                    });
+                }
+
+                // Tin nhắn
+                if (!state.messages.length) {
+                    renderEmptyRow(forumMessagesTableBody, 5, "Chưa có tin nhắn nào trong 2 tháng gần nhất.");
+                } else {
+                    forumMessagesTableBody.innerHTML = "";
+                    state.messages.slice(0, 80).forEach((msg) => {
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(msg.created_at)));
+                        tr.appendChild(createCell(msg.channel || "community"));
+                        tr.appendChild(createCell(msg.sender_name || "Ẩn danh"));
+                        tr.appendChild(createCell(msg.content || "", "pre-wrap"));
+
+                        const actionTd = document.createElement("td");
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm("Xóa tin nhắn này?")) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("messages").delete().eq("id", msg.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa tin nhắn thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa tin nhắn.", "success");
+                            await loadAllData(true);
+                        });
+                        actionTd.appendChild(delBtn);
+                        tr.appendChild(actionTd);
+                        forumMessagesTableBody.appendChild(tr);
+                    });
+                }
+            }
+
+            // === 8. Xuất Excel (XLSX) toàn bộ dữ liệu ===
+            document.getElementById("exportAllBtn").addEventListener("click", () => {
+                if (typeof XLSX === "undefined") {
+                    showStatus("Không tải được thư viện xuất Excel (SheetJS). Hãy kiểm tra kết nối mạng.", "error");
+                    return;
+                }
+
+                const wb = XLSX.utils.book_new();
+
+                const feedbackSheet = state.feedback.map((r) => ({
+                    ID: r.id,
+                    Ngay_gui: formatDateTime(r.created_at),
+                    Ten: r.sender_name || "",
+                    Email: r.email || "",
+                    Noi_dung: r.content || ""
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(feedbackSheet), "Gop_Y");
+
+                const postsSheet = state.posts.map((p) => ({
+                    ID: p.id,
+                    Ngay_dang: formatDateTime(p.created_at),
+                    Tac_gia: state.profileMap.get(p.user_id) || "Member",
+                    Chuyen_muc: p.category || "",
+                    Tieu_de: p.title || "",
+                    Noi_dung: p.content || ""
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(postsSheet), "Bai_Viet");
+
+                const commentsSheet = state.comments.map((c) => ({
+                    ID: c.id,
+                    Post_ID: c.post_id,
+                    Ngay_tao: formatDateTime(c.created_at),
+                    Nguoi_gui: c.user_id ? (state.profileMap.get(c.user_id) || "Member") : (c.guest_name || "Khách"),
+                    Email_khach: state.contactMap.get(c.id) || "",
+                    Noi_dung: c.content || ""
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(commentsSheet), "Binh_Luan");
+
+                const messagesSheet = state.messages.map((m) => ({
+                    ID: m.id,
+                    Ngay_gui: formatDateTime(m.created_at),
+                    Kenh: m.channel || "",
+                    Nguoi_gui: m.sender_name || "",
+                    Noi_dung: m.content || ""
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(messagesSheet), "Tin_Nhan");
+
+                const rawSheet = state.rawFiles.map((f) => ({
+                    ID: f.id,
+                    Thu_muc: f.folder_path || "/",
+                    Ten: f.file_name || "",
+                    Loai: isFolderRow(f) ? "Folder" : (f.mime_type || ""),
+                    Kich_thuoc_Bytes: Number(f.file_size) || 0,
+                    Storage_Path: f.storage_path || "",
+                    Ngay_tao: formatDateTime(f.created_at)
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawSheet), "Raw_Source");
+
+                const memberSheet = state.profiles.map((p) => ({
+                    User_ID: p.id,
+                    Ten_hien_thi: p.display_name || "",
+                    Role: state.roleMap.get(p.id) || "member",
+                    Bio: p.bio || "",
+                    Social: p.social_url || "",
+                    Ngay_tham_gia: formatDateTime(p.created_at)
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(memberSheet), "Thanh_Vien");
+
+                const contentSheet = state.siteContent.map((s) => ({
+                    Key: s.key,
+                    Value_JSON: JSON.stringify(s.value || {}),
+                    Cap_nhat: formatDateTime(s.updated_at)
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contentSheet), "Site_Content");
+
+                const today = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(wb, `poontagi-backup-${today}.xlsx`);
+                showStatus(`Đã xuất file poontagi-backup-${today}.xlsx thành công!`, "success");
+            });
+
+            document.getElementById("refreshAllBtn").addEventListener("click", () => loadAllData(false));
+
+            await loadAllData(false);
+        });
+    </script>
 </body>
 </html>
