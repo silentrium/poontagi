@@ -6,48 +6,1604 @@
     <title>Raw Source - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .explorer-window {
+            display: flex;
+            flex-direction: column;
+            min-height: 70vh;
+            overflow: hidden;
+            padding: 0;
+        }
+        .explorer-window.explorer-maximized {
+            position: fixed;
+            inset: 14px;
+            width: auto;
+            max-width: none;
+            height: auto;
+            min-height: 0;
+            margin: 0;
+            z-index: 2000;
+        }
+        .explorer-window.explorer-minimized {
+            min-height: 0;
+        }
+        .explorer-window.explorer-minimized .explorer-toolbar,
+        .explorer-window.explorer-minimized .window-body,
+        .explorer-window.explorer-minimized .explorer-statusbar {
+            display: none;
+        }
+
+        .window-controls span {
+            cursor: pointer;
+            user-select: none;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .window-controls span:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .window-controls span[data-win-action="close"]:hover {
+            background: rgba(239, 68, 68, 0.75);
+        }
+
+        .explorer-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.55);
+        }
+        .explorer-nav-btns {
+            display: flex;
+            gap: 4px;
+        }
+        .exp-icon-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+        .exp-icon-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.18);
+        }
+        .exp-icon-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .exp-icon-btn.active {
+            background: rgba(99, 102, 241, 0.42);
+            border-color: rgba(129, 140, 248, 0.7);
+        }
+
+        .explorer-address-bar {
+            flex: 1 1 220px;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 4px;
+            padding: 4px 10px;
+            min-height: 32px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+        .crumb-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 2px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+        .crumb-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+        .crumb-sep {
+            color: #64748b;
+            font-size: 0.76rem;
+        }
+
+        .explorer-search {
+            flex: 0 1 200px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+        .explorer-search::placeholder { color: rgba(203, 213, 225, 0.6); }
+
+        .window-body {
+            flex: 1;
+            display: flex;
+            min-height: 380px;
+        }
+        .explorer-window .sidebar {
+            width: 210px;
+            flex-shrink: 0;
+            padding: 10px;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            overflow-y: auto;
+        }
+        .explorer-window .sidebar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .explorer-window .sidebar li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+        .explorer-window .sidebar li:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .explorer-window .sidebar li.active {
+            background: rgba(99, 102, 241, 0.35);
+            color: #fff;
+            font-weight: 600;
+        }
+        .sidebar-divider-label {
+            margin: 12px 8px 4px;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.65;
+        }
+
+        .explorer-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .explorer-window .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+            gap: 12px;
+            align-content: start;
+        }
+        .explorer-window .file-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 7px;
+            padding: 12px 8px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-align: center;
+            user-select: none;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+        .explorer-window .file-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .explorer-window .file-item.selected {
+            background: rgba(99, 102, 241, 0.32);
+            border-color: rgba(129, 140, 248, 0.78);
+        }
+        .explorer-window .file-item i {
+            font-size: 2.1rem;
+        }
+        .explorer-window .file-item.folder i { color: #fbbf24; }
+        .explorer-window .file-item .fa-file-excel { color: #4ade80; }
+        .explorer-window .file-item .fa-file-word { color: #60a5fa; }
+        .explorer-window .file-item .fa-file-powerpoint { color: #fb923c; }
+        .explorer-window .file-item .fa-file-pdf { color: #f87171; }
+        .explorer-window .file-item .fa-file-image { color: #38bdf8; }
+        .explorer-window .file-item .fa-file-video { color: #c084fc; }
+        .explorer-window .file-item .fa-file-audio { color: #f472b6; }
+        .explorer-window .file-item .fa-file-zipper { color: #facc15; }
+
+        .file-item-thumb {
+            width: 64px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .file-item-name {
+            font-size: 0.84rem;
+            line-height: 1.3;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            max-width: 100%;
+        }
+        .file-item-sub {
+            font-size: 0.72rem;
+            opacity: 0.68;
+            word-break: break-word;
+        }
+
+        .explorer-details-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        .explorer-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .explorer-details-table th,
+        .explorer-details-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: left;
+            vertical-align: middle;
+        }
+        .explorer-details-table tr.selected td {
+            background: rgba(99, 102, 241, 0.28);
+        }
+        .explorer-details-table tbody tr {
+            cursor: pointer;
+        }
+        .explorer-details-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .details-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+        }
+
+        .explorer-state-box {
+            margin: auto;
+            text-align: center;
+            padding: 36px 20px;
+            max-width: 420px;
+            opacity: 0.88;
+        }
+        .explorer-state-box i {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            opacity: 0.75;
+            display: block;
+        }
+        .explorer-state-box p {
+            margin: 6px 0 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .explorer-statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.65);
+            color: #cbd5e1;
+        }
+        .statusbar-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Modal xem trước file */
+        .raw-preview-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 22, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 3000;
+        }
+        .raw-preview-dialog {
+            width: 100%;
+            max-width: 980px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+        .raw-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            flex-wrap: wrap;
+        }
+        .raw-preview-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.96rem;
+        }
+        .raw-preview-title span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .raw-preview-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .raw-preview-body {
+            flex: 1;
+            min-height: 240px;
+            max-height: 70vh;
+            overflow: auto;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 6, 23, 0.65);
+        }
+        .raw-preview-body img {
+            max-width: 100%;
+            max-height: 64vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .raw-preview-body video {
+            max-width: 100%;
+            max-height: 64vh;
+            border-radius: 8px;
+            background: #000;
+        }
+        .raw-preview-audio-wrap {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            padding: 24px 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .raw-preview-audio-wrap i {
+            font-size: 3rem;
+            color: #f472b6;
+            margin-bottom: 14px;
+            display: block;
+        }
+        .raw-preview-audio-wrap audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .raw-preview-iframe {
+            width: 100%;
+            height: 64vh;
+            border: none;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .raw-preview-text {
+            width: 100%;
+            max-height: 64vh;
+            margin: 0;
+            padding: 14px;
+            overflow: auto;
+            background: #0b1120;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            align-self: stretch;
+        }
+        .raw-preview-fallback {
+            text-align: center;
+            padding: 24px;
+            max-width: 440px;
+        }
+        .raw-preview-fallback i {
+            font-size: 3.4rem;
+            margin-bottom: 12px;
+            display: block;
+            opacity: 0.85;
+        }
+        .raw-preview-meta {
+            padding: 9px 16px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .window-body {
+                flex-direction: column;
+            }
+            .explorer-window .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+                max-height: 165px;
+            }
+            .explorer-window .sidebar ul {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .explorer-window .sidebar li {
+                padding: 6px 9px;
+                font-size: 0.82rem;
+            }
+            .sidebar-divider-label {
+                width: 100%;
+                margin: 6px 4px 2px;
+            }
+            .explorer-search {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
-    <div class="container explorer-window">
+    <div class="container explorer-window" id="explorerWindow">
         <div class="window-header">
             <span><i class="fas fa-folder-open"></i> POONTAGI / Raw Source</span>
             <div class="window-controls">
-                <span>_</span><span>☐</span><span>X</span>
+                <span data-win-action="min" title="Thu gọn">_</span>
+                <span data-win-action="max" title="Phóng to / Khôi phục">☐</span>
+                <span data-win-action="close" title="Đóng / Quay lại">X</span>
             </div>
         </div>
+
+        <!-- Thanh công cụ kiểu Windows Explorer -->
+        <div class="explorer-toolbar">
+            <div class="explorer-nav-btns">
+                <button type="button" class="exp-icon-btn" id="btnBack" title="Quay lại" disabled>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <button type="button" class="exp-icon-btn" id="btnForward" title="Tiến tới" disabled>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="button" class="exp-icon-btn" id="btnUp" title="Lên thư mục cha" disabled>
+                    <i class="fas fa-arrow-up"></i>
+                </button>
+                <button type="button" class="exp-icon-btn" id="btnRefresh" title="Tải lại">
+                    <i class="fas fa-rotate"></i>
+                </button>
+            </div>
+
+            <div class="explorer-address-bar" id="addressBar" aria-label="Đường dẫn thư mục"></div>
+
+            <input type="search" class="explorer-search" id="searchInput" placeholder="Tìm file hoặc folder...">
+
+            <div class="explorer-nav-btns">
+                <button type="button" class="exp-icon-btn active" id="btnViewGrid" title="Xem dạng lưới">
+                    <i class="fas fa-grip"></i>
+                </button>
+                <button type="button" class="exp-icon-btn" id="btnViewDetails" title="Xem chi tiết">
+                    <i class="fas fa-list"></i>
+                </button>
+                <a href="admin.html#manage-files" id="adminManageBtn" class="exp-icon-btn" title="Quản lý Raw Source trong Admin" hidden>
+                    <i class="fas fa-upload"></i> <span>Quản lý</span>
+                </a>
+            </div>
+        </div>
+
         <div class="window-body">
-            <div class="sidebar">
-                <ul>
-                    <li><i class="fas fa-desktop"></i> Desktop</li>
-                    <li><i class="fas fa-images"></i> Pictures</li>
-                    <li><i class="fas fa-file-word"></i> Documents</li>
+            <aside class="sidebar">
+                <ul id="sidebarQuickList">
+                    <li data-nav-mode="folder" data-path="/" class="active"><i class="fas fa-desktop"></i> Desktop</li>
+                    <li data-nav-mode="pictures"><i class="fas fa-images"></i> Pictures</li>
+                    <li data-nav-mode="documents"><i class="fas fa-file-word"></i> Documents</li>
+                    <li data-nav-mode="media"><i class="fas fa-film"></i> Media</li>
                 </ul>
+                <div class="sidebar-divider-label" id="sidebarFoldersLabel" hidden>Thư mục</div>
+                <ul id="sidebarFolderList"></ul>
+            </aside>
+
+            <main class="explorer-main" id="explorerMain">
+                <div id="explorerState" class="explorer-state-box">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <strong id="explorerStateTitle">Đang tải kho Raw Source...</strong>
+                    <p id="explorerStateDesc">Vui lòng chờ giây lát.</p>
+                </div>
+
+                <div class="content-grid" id="contentGrid" hidden></div>
+
+                <div class="explorer-details-wrap" id="detailsWrap" hidden>
+                    <table class="explorer-details-table">
+                        <thead>
+                            <tr>
+                                <th>Tên</th>
+                                <th>Vị trí</th>
+                                <th>Loại</th>
+                                <th>Kích thước</th>
+                                <th>Ngày tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsTableBody"></tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <footer class="explorer-statusbar">
+            <span id="statusText">Sẵn sàng.</span>
+            <div class="statusbar-actions" id="statusActions" hidden>
+                <button type="button" class="exp-icon-btn" id="statusOpenBtn">
+                    <i class="fas fa-arrow-up-right-from-square"></i> Mở
+                </button>
+                <button type="button" class="exp-icon-btn" id="statusCopyBtn" hidden>
+                    <i class="fas fa-link"></i> Copy link
+                </button>
+                <a href="#" class="exp-icon-btn" id="statusDownloadBtn" hidden target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-download"></i> Tải xuống
+                </a>
             </div>
-            <div class="content-grid">
-                <!-- Folder -->
-                <div class="file-item folder">
-                    <i class="fas fa-folder"></i>
-                    <span>Ảnh dìm</span>
+        </footer>
+    </div>
+
+    <!-- Modal xem trước file -->
+    <div class="raw-preview-backdrop" id="previewModal" hidden>
+        <div class="raw-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+            <div class="raw-preview-header">
+                <div class="raw-preview-title">
+                    <i id="previewIcon" class="fas fa-file"></i>
+                    <span id="previewTitle">Tên file</span>
                 </div>
-                <!-- Files -->
-                <div class="file-item file">
-                    <i class="fas fa-file-excel"></i>
-                    <span>ThongKe.xlsx</span>
-                </div>
-                <div class="file-item file">
-                    <i class="fas fa-file-powerpoint"></i>
-                    <span>KeHoachTanCrush.pptx</span>
-                </div>
-                <div class="file-item file">
-                    <i class="fas fa-image"></i>
-                    <span>Screenshot.png</span>
+                <div class="raw-preview-actions">
+                    <button type="button" class="exp-icon-btn" id="previewSwitchViewerBtn" hidden>
+                        <i class="fas fa-right-left"></i> Đổi trình xem
+                    </button>
+                    <a href="#" class="exp-icon-btn" id="previewOpenNewBtn" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-up-right-from-square"></i> Mở tab mới
+                    </a>
+                    <a href="#" class="exp-icon-btn" id="previewDownloadBtn" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-download"></i> Tải xuống
+                    </a>
+                    <button type="button" class="exp-icon-btn" id="previewCloseBtn" aria-label="Đóng xem trước">
+                        <i class="fas fa-xmark"></i>
+                    </button>
                 </div>
             </div>
+            <div class="raw-preview-body" id="previewBody"></div>
+            <div class="raw-preview-meta" id="previewMeta"></div>
         </div>
     </div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const FOLDER_MIME = "application/x-directory";
+            const FOLDER_PREFIX = "__folder__:";
+            const MAX_TEXT_PREVIEW_BYTES = 200 * 1024;
+
+            const sb = window.db || window.sb;
+            const explorerWindow = document.getElementById("explorerWindow");
+            const explorerMain = document.getElementById("explorerMain");
+            const addressBar = document.getElementById("addressBar");
+            const searchInput = document.getElementById("searchInput");
+            const btnBack = document.getElementById("btnBack");
+            const btnForward = document.getElementById("btnForward");
+            const btnUp = document.getElementById("btnUp");
+            const btnRefresh = document.getElementById("btnRefresh");
+            const btnViewGrid = document.getElementById("btnViewGrid");
+            const btnViewDetails = document.getElementById("btnViewDetails");
+            const adminManageBtn = document.getElementById("adminManageBtn");
+
+            const sidebarQuickList = document.getElementById("sidebarQuickList");
+            const sidebarFoldersLabel = document.getElementById("sidebarFoldersLabel");
+            const sidebarFolderList = document.getElementById("sidebarFolderList");
+
+            const explorerState = document.getElementById("explorerState");
+            const explorerStateTitle = document.getElementById("explorerStateTitle");
+            const explorerStateDesc = document.getElementById("explorerStateDesc");
+            const contentGrid = document.getElementById("contentGrid");
+            const detailsWrap = document.getElementById("detailsWrap");
+            const detailsTableBody = document.getElementById("detailsTableBody");
+
+            const statusText = document.getElementById("statusText");
+            const statusActions = document.getElementById("statusActions");
+            const statusOpenBtn = document.getElementById("statusOpenBtn");
+            const statusCopyBtn = document.getElementById("statusCopyBtn");
+            const statusDownloadBtn = document.getElementById("statusDownloadBtn");
+
+            const previewModal = document.getElementById("previewModal");
+            const previewIcon = document.getElementById("previewIcon");
+            const previewTitle = document.getElementById("previewTitle");
+            const previewSwitchViewerBtn = document.getElementById("previewSwitchViewerBtn");
+            const previewOpenNewBtn = document.getElementById("previewOpenNewBtn");
+            const previewDownloadBtn = document.getElementById("previewDownloadBtn");
+            const previewCloseBtn = document.getElementById("previewCloseBtn");
+            const previewBody = document.getElementById("previewBody");
+            const previewMeta = document.getElementById("previewMeta");
+
+            const isTouchDevice = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+            let allRows = [];
+            let folderLabelMap = new Map();
+            let currentNav = { mode: "folder", path: "/" }; // mode: "folder" | "pictures" | "documents" | "media"
+            let historyStack = [{ mode: "folder", path: "/" }];
+            let historyIndex = 0;
+            let viewMode = "grid"; // "grid" | "details"
+            let renderedItems = [];
+            let selectedKey = null;
+            let isAdmin = false;
+
+            // Trạng thái trình xem Office đang mở trong modal
+            let currentPreviewFile = null;
+            let currentOfficeViewer = "microsoft"; // "microsoft" | "google"
+
+            function normalizeFolderPath(raw) {
+                const cleaned = String(raw || "/").trim().replace(/\\/g, "/");
+                const parts = cleaned.split("/").filter((p) => p && p !== "." && p !== "..");
+                return parts.length ? `/${parts.join("/")}/` : "/";
+            }
+
+            function getParentFolderPath(path) {
+                const norm = normalizeFolderPath(path);
+                if (norm === "/") return "/";
+                const parts = norm.split("/").filter(Boolean);
+                parts.pop();
+                return parts.length ? `/${parts.join("/")}/` : "/";
+            }
+
+            function isFolderRow(row) {
+                return row.mime_type === FOLDER_MIME || String(row.storage_path || "").startsWith(FOLDER_PREFIX);
+            }
+
+            function getExt(name) {
+                const str = String(name || "").toLowerCase();
+                const dot = str.lastIndexOf(".");
+                return dot >= 0 ? str.slice(dot + 1) : "";
+            }
+
+            function getFileCategory(row) {
+                const mime = String(row.mime_type || "").toLowerCase();
+                const ext = getExt(row.file_name);
+
+                if (mime.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"].includes(ext)) {
+                    return "image";
+                }
+                if (mime.startsWith("video/") || ["mp4", "webm", "mov", "m4v", "mkv"].includes(ext)) {
+                    return "video";
+                }
+                if (mime.startsWith("audio/") || ["mp3", "wav", "ogg", "m4a", "flac", "aac"].includes(ext)) {
+                    return "audio";
+                }
+                if (mime === "application/pdf" || ext === "pdf") {
+                    return "pdf";
+                }
+                if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
+                    return "office";
+                }
+                if (
+                    mime.startsWith("text/") ||
+                    mime === "application/json" ||
+                    ["txt", "md", "csv", "json", "log", "xml", "yaml", "yml"].includes(ext)
+                ) {
+                    return "text";
+                }
+                if (["zip", "rar", "7z", "tar", "gz"].includes(ext)) {
+                    return "archive";
+                }
+                return "other";
+            }
+
+            function getIconClassForFile(row) {
+                const cat = getFileCategory(row);
+                const ext = getExt(row.file_name);
+                if (cat === "image") return "fas fa-file-image";
+                if (cat === "video") return "fas fa-file-video";
+                if (cat === "audio") return "fas fa-file-audio";
+                if (cat === "pdf") return "fas fa-file-pdf";
+                if (cat === "archive") return "fas fa-file-zipper";
+                if (ext === "xls" || ext === "xlsx" || ext === "csv") return "fas fa-file-excel";
+                if (ext === "doc" || ext === "docx") return "fas fa-file-word";
+                if (ext === "ppt" || ext === "pptx") return "fas fa-file-powerpoint";
+                if (cat === "text") return "fas fa-file-lines";
+                return "fas fa-file";
+            }
+
+            function getFriendlyType(row) {
+                const cat = getFileCategory(row);
+                const ext = getExt(row.file_name).toUpperCase();
+                if (cat === "image") return ext ? `Ảnh (${ext})` : "Hình ảnh";
+                if (cat === "video") return ext ? `Video (${ext})` : "Video";
+                if (cat === "audio") return ext ? `Âm thanh (${ext})` : "Âm thanh";
+                if (cat === "pdf") return "Tài liệu PDF";
+                if (cat === "office") return ext ? `Office (${ext})` : "Tài liệu Office";
+                if (cat === "text") return ext ? `Văn bản (${ext})` : "Văn bản";
+                if (cat === "archive") return ext ? `File nén (${ext})` : "File nén";
+                return ext || "Tệp tin";
+            }
+
+            function formatBytes(bytes) {
+                const v = Number(bytes) || 0;
+                if (v < 1024) return `${v} B`;
+                if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`;
+                return `${(v / 1024 / 1024).toFixed(2)} MB`;
+            }
+
+            function formatDateTime(iso) {
+                if (!iso) return "—";
+                return new Date(iso).toLocaleString("vi-VN");
+            }
+
+            function isSafeHttpUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function getPublicUrls(row) {
+                const openRes = sb.storage.from("raw-source").getPublicUrl(row.storage_path);
+                const dlRes = sb.storage.from("raw-source").getPublicUrl(row.storage_path, {
+                    download: row.file_name || true
+                });
+                const openUrl = openRes?.data?.publicUrl || "";
+                const downloadUrl = dlRes?.data?.publicUrl || openUrl;
+                return {
+                    openUrl: isSafeHttpUrl(openUrl) ? openUrl : "",
+                    downloadUrl: isSafeHttpUrl(downloadUrl) ? downloadUrl : ""
+                };
+            }
+
+            function showState(iconClass, title, desc = "") {
+                explorerState.innerHTML = "";
+                const icon = document.createElement("i");
+                icon.className = iconClass;
+                const strong = document.createElement("strong");
+                strong.textContent = title;
+                const p = document.createElement("p");
+                p.textContent = desc;
+                explorerState.append(icon, strong);
+                if (desc) explorerState.appendChild(p);
+
+                explorerState.hidden = false;
+                contentGrid.hidden = true;
+                detailsWrap.hidden = true;
+            }
+
+            function buildFolderIndex() {
+                folderLabelMap = new Map();
+                const knownPaths = new Set();
+
+                allRows.forEach((row) => {
+                    const norm = normalizeFolderPath(row.folder_path);
+                    if (isFolderRow(row) && norm !== "/") {
+                        folderLabelMap.set(norm, row.file_name || norm.split("/").filter(Boolean).pop());
+                    }
+                    if (norm !== "/") {
+                        const parts = norm.split("/").filter(Boolean);
+                        let acc = "/";
+                        parts.forEach((seg) => {
+                            acc += `${seg}/`;
+                            knownPaths.add(acc);
+                            if (!folderLabelMap.has(acc)) {
+                                folderLabelMap.set(acc, seg);
+                            }
+                        });
+                    }
+                });
+
+                // Render danh sách thư mục cấp 1 ở Sidebar
+                const topFolders = Array.from(knownPaths)
+                    .filter((p) => p.split("/").filter(Boolean).length === 1)
+                    .sort();
+
+                sidebarFolderList.innerHTML = "";
+                if (topFolders.length === 0) {
+                    sidebarFoldersLabel.hidden = true;
+                    return;
+                }
+
+                sidebarFoldersLabel.hidden = false;
+                topFolders.forEach((path) => {
+                    const li = document.createElement("li");
+                    li.dataset.navMode = "folder";
+                    li.dataset.path = path;
+                    const icon = document.createElement("i");
+                    icon.className = "fas fa-folder";
+                    icon.style.color = "#fbbf24";
+                    const span = document.createElement("span");
+                    span.textContent = folderLabelMap.get(path) || path;
+                    li.append(icon, span);
+                    li.addEventListener("click", () => navigate({ mode: "folder", path }));
+                    sidebarFolderList.appendChild(li);
+                });
+            }
+
+            function computeItems() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                const items = [];
+
+                if (keyword) {
+                    // Tìm toàn bộ file & thư mục theo từ khóa
+                    const matchedFolders = new Set();
+                    Array.from(folderLabelMap.entries()).forEach(([path, label]) => {
+                        if (label.toLowerCase().includes(keyword) || path.toLowerCase().includes(keyword)) {
+                            matchedFolders.add(path);
+                        }
+                    });
+                    Array.from(matchedFolders).sort().forEach((path) => {
+                        items.push({
+                            key: `folder:${path}`,
+                            kind: "folder",
+                            name: folderLabelMap.get(path) || path,
+                            path,
+                            location: getParentFolderPath(path),
+                            typeLabel: "Thư mục",
+                            size: 0,
+                            created_at: null
+                        });
+                    });
+
+                    allRows.forEach((row) => {
+                        if (isFolderRow(row)) return;
+                        if (
+                            String(row.file_name || "").toLowerCase().includes(keyword) ||
+                            String(row.folder_path || "").toLowerCase().includes(keyword)
+                        ) {
+                            items.push({
+                                key: `file:${row.id}`,
+                                kind: "file",
+                                name: row.file_name,
+                                location: normalizeFolderPath(row.folder_path),
+                                typeLabel: getFriendlyType(row),
+                                size: Number(row.file_size) || 0,
+                                created_at: row.created_at,
+                                row
+                            });
+                        }
+                    });
+                    return items;
+                }
+
+                if (currentNav.mode === "folder") {
+                    const currentPath = normalizeFolderPath(currentNav.path);
+                    const childFolderPaths = new Set();
+
+                    folderLabelMap.forEach((_, fp) => {
+                        if (fp !== currentPath && fp.startsWith(currentPath)) {
+                            const rest = fp.slice(currentPath.length);
+                            const nextSeg = rest.split("/").filter(Boolean)[0];
+                            if (nextSeg) {
+                                childFolderPaths.add(`${currentPath}${nextSeg}/`);
+                            }
+                        }
+                    });
+
+                    Array.from(childFolderPaths).sort().forEach((path) => {
+                        const marker = allRows.find(
+                            (r) => isFolderRow(r) && normalizeFolderPath(r.folder_path) === path
+                        );
+                        items.push({
+                            key: `folder:${path}`,
+                            kind: "folder",
+                            name: folderLabelMap.get(path) || path,
+                            path,
+                            location: currentPath,
+                            typeLabel: "Thư mục",
+                            size: 0,
+                            created_at: marker?.created_at || null
+                        });
+                    });
+
+                    allRows
+                        .filter((r) => !isFolderRow(r) && normalizeFolderPath(r.folder_path) === currentPath)
+                        .forEach((row) => {
+                            items.push({
+                                key: `file:${row.id}`,
+                                kind: "file",
+                                name: row.file_name,
+                                location: currentPath,
+                                typeLabel: getFriendlyType(row),
+                                size: Number(row.file_size) || 0,
+                                created_at: row.created_at,
+                                row
+                            });
+                        });
+
+                    return items;
+                }
+
+                // Các chế độ lọc nhanh từ Sidebar
+                allRows.forEach((row) => {
+                    if (isFolderRow(row)) return;
+                    const cat = getFileCategory(row);
+                    const match =
+                        (currentNav.mode === "pictures" && cat === "image") ||
+                        (currentNav.mode === "media" && (cat === "video" || cat === "audio")) ||
+                        (currentNav.mode === "documents" && ["pdf", "office", "text", "archive"].includes(cat));
+                    if (!match) return;
+
+                    items.push({
+                        key: `file:${row.id}`,
+                        kind: "file",
+                        name: row.file_name,
+                        location: normalizeFolderPath(row.folder_path),
+                        typeLabel: getFriendlyType(row),
+                        size: Number(row.file_size) || 0,
+                        created_at: row.created_at,
+                        row
+                    });
+                });
+                return items;
+            }
+
+            function renderAddressBar() {
+                addressBar.innerHTML = "";
+                const keyword = searchInput.value.trim();
+
+                if (keyword) {
+                    const span = document.createElement("span");
+                    span.textContent = `🔍 Kết quả tìm kiếm cho "${keyword}"`;
+                    addressBar.appendChild(span);
+                    return;
+                }
+
+                const modeLabels = {
+                    pictures: "Pictures (Tất cả ảnh)",
+                    documents: "Documents (Tài liệu)",
+                    media: "Media (Video & Audio)"
+                };
+
+                const rootBtn = document.createElement("button");
+                rootBtn.type = "button";
+                rootBtn.className = "crumb-btn";
+                rootBtn.innerHTML = '<i class="fas fa-desktop"></i> Raw Source';
+                rootBtn.addEventListener("click", () => navigate({ mode: "folder", path: "/" }));
+                addressBar.appendChild(rootBtn);
+
+                if (currentNav.mode !== "folder") {
+                    const sep = document.createElement("span");
+                    sep.className = "crumb-sep";
+                    sep.textContent = "›";
+                    const cur = document.createElement("span");
+                    cur.textContent = modeLabels[currentNav.mode] || currentNav.mode;
+                    addressBar.append(sep, cur);
+                    return;
+                }
+
+                const parts = normalizeFolderPath(currentNav.path).split("/").filter(Boolean);
+                let acc = "/";
+                parts.forEach((seg) => {
+                    acc += `${seg}/`;
+                    const targetPath = acc;
+                    const sep = document.createElement("span");
+                    sep.className = "crumb-sep";
+                    sep.textContent = "›";
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "crumb-btn";
+                    btn.textContent = folderLabelMap.get(targetPath) || seg;
+                    btn.addEventListener("click", () => navigate({ mode: "folder", path: targetPath }));
+                    addressBar.append(sep, btn);
+                });
+            }
+
+            function syncSidebarActive() {
+                const keyword = searchInput.value.trim();
+                document.querySelectorAll("#sidebarQuickList li, #sidebarFolderList li").forEach((li) => {
+                    if (keyword) {
+                        li.classList.remove("active");
+                        return;
+                    }
+                    const m = li.dataset.navMode;
+                    const p = li.dataset.path ? normalizeFolderPath(li.dataset.path) : "/";
+                    const active =
+                        (currentNav.mode === m && m !== "folder") ||
+                        (currentNav.mode === "folder" && m === "folder" && normalizeFolderPath(currentNav.path) === p);
+                    li.classList.toggle("active", active);
+                });
+            }
+
+            function syncNavButtons() {
+                btnBack.disabled = historyIndex <= 0;
+                btnForward.disabled = historyIndex >= historyStack.length - 1;
+                btnUp.disabled = !(currentNav.mode === "folder" && normalizeFolderPath(currentNav.path) !== "/");
+            }
+
+            function updateStatusBar() {
+                const totalBytes = renderedItems
+                    .filter((i) => i.kind === "file")
+                    .reduce((sum, i) => sum + i.size, 0);
+                const selectedItem = renderedItems.find((i) => i.key === selectedKey);
+
+                if (!selectedItem) {
+                    statusActions.hidden = true;
+                    const hint = isTouchDevice ? "Chạm vào file hoặc folder để mở." : "Double-click để mở.";
+                    statusText.textContent = `${renderedItems.length} mục` +
+                        (totalBytes > 0 ? ` · ${formatBytes(totalBytes)}` : "") +
+                        ` · ${hint}`;
+                    return;
+                }
+
+                statusActions.hidden = false;
+                if (selectedItem.kind === "folder") {
+                    statusText.textContent = `Thư mục: ${selectedItem.name} (${selectedItem.path})`;
+                    statusCopyBtn.hidden = true;
+                    statusDownloadBtn.hidden = true;
+                } else {
+                    const { downloadUrl } = getPublicUrls(selectedItem.row);
+                    statusText.textContent = `${selectedItem.name} · ${selectedItem.typeLabel} · ${formatBytes(selectedItem.size)}`;
+                    statusCopyBtn.hidden = false;
+                    statusDownloadBtn.hidden = !downloadUrl;
+                    if (downloadUrl) statusDownloadBtn.href = downloadUrl;
+                }
+            }
+
+            function selectItem(key) {
+                selectedKey = key;
+                contentGrid.querySelectorAll(".file-item").forEach((el) => {
+                    el.classList.toggle("selected", el.dataset.key === key);
+                });
+                detailsTableBody.querySelectorAll("tr").forEach((el) => {
+                    el.classList.toggle("selected", el.dataset.key === key);
+                });
+                updateStatusBar();
+            }
+
+            function renderCurrentView() {
+                renderedItems = computeItems();
+                if (selectedKey && !renderedItems.some((i) => i.key === selectedKey)) {
+                    selectedKey = null;
+                }
+
+                renderAddressBar();
+                syncSidebarActive();
+                syncNavButtons();
+                updateStatusBar();
+
+                const showLocation = Boolean(searchInput.value.trim()) || currentNav.mode !== "folder";
+
+                if (renderedItems.length === 0) {
+                    const isEmptyAll = allRows.length === 0;
+                    const desc = isEmptyAll
+                        ? (isAdmin
+                            ? "Kho chưa có file nào. Bấm nút Quản lý phía trên để upload file đầu tiên."
+                            : "Admin chưa tải file nào lên kho Raw Source.")
+                        : "Không có mục nào khớp với thư mục hoặc bộ lọc hiện tại.";
+                    showState(
+                        isEmptyAll ? "fas fa-box-open" : "fas fa-folder-open",
+                        isEmptyAll ? "Kho Raw Source đang trống" : "Thư mục trống",
+                        desc
+                    );
+                    return;
+                }
+
+                explorerState.hidden = true;
+
+                if (viewMode === "grid") {
+                    contentGrid.hidden = false;
+                    detailsWrap.hidden = true;
+                    contentGrid.innerHTML = "";
+
+                    renderedItems.forEach((item) => {
+                        const card = document.createElement("div");
+                        card.className = `file-item ${item.kind === "folder" ? "folder" : "file"}`;
+                        card.dataset.key = item.key;
+                        if (item.key === selectedKey) card.classList.add("selected");
+
+                        if (item.kind === "folder") {
+                            const icon = document.createElement("i");
+                            icon.className = "fas fa-folder";
+                            card.appendChild(icon);
+                        } else if (getFileCategory(item.row) === "image") {
+                            const { openUrl } = getPublicUrls(item.row);
+                            if (openUrl) {
+                                const img = document.createElement("img");
+                                img.className = "file-item-thumb";
+                                img.src = openUrl;
+                                img.alt = item.name;
+                                img.loading = "lazy";
+                                img.onerror = () => {
+                                    const fallbackIcon = document.createElement("i");
+                                    fallbackIcon.className = getIconClassForFile(item.row);
+                                    img.replaceWith(fallbackIcon);
+                                };
+                                card.appendChild(img);
+                            } else {
+                                const icon = document.createElement("i");
+                                icon.className = getIconClassForFile(item.row);
+                                card.appendChild(icon);
+                            }
+                        } else {
+                            const icon = document.createElement("i");
+                            icon.className = getIconClassForFile(item.row);
+                            card.appendChild(icon);
+                        }
+
+                        const nameSpan = document.createElement("span");
+                        nameSpan.className = "file-item-name";
+                        nameSpan.textContent = item.name;
+                        nameSpan.title = item.name;
+                        card.appendChild(nameSpan);
+
+                        if (showLocation) {
+                            const sub = document.createElement("small");
+                            sub.className = "file-item-sub";
+                            sub.textContent = item.location;
+                            card.appendChild(sub);
+                        }
+
+                        card.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            selectItem(item.key);
+                            if (isTouchDevice) openItem(item);
+                        });
+                        card.addEventListener("dblclick", (e) => {
+                            e.stopPropagation();
+                            openItem(item);
+                        });
+
+                        contentGrid.appendChild(card);
+                    });
+                } else {
+                    contentGrid.hidden = true;
+                    detailsWrap.hidden = false;
+                    detailsTableBody.innerHTML = "";
+
+                    renderedItems.forEach((item) => {
+                        const tr = document.createElement("tr");
+                        tr.dataset.key = item.key;
+                        if (item.key === selectedKey) tr.classList.add("selected");
+
+                        const tdName = document.createElement("td");
+                        const nameWrap = document.createElement("div");
+                        nameWrap.className = "details-name-cell";
+                        const icon = document.createElement("i");
+                        icon.className = item.kind === "folder" ? "fas fa-folder" : getIconClassForFile(item.row);
+                        if (item.kind === "folder") icon.style.color = "#fbbf24";
+                        const span = document.createElement("span");
+                        span.textContent = item.name;
+                        nameWrap.append(icon, span);
+                        tdName.appendChild(nameWrap);
+
+                        const tdLoc = document.createElement("td");
+                        tdLoc.textContent = item.location;
+                        const tdType = document.createElement("td");
+                        tdType.textContent = item.typeLabel;
+                        const tdSize = document.createElement("td");
+                        tdSize.textContent = item.kind === "folder" ? "—" : formatBytes(item.size);
+                        const tdDate = document.createElement("td");
+                        tdDate.textContent = formatDateTime(item.created_at);
+
+                        tr.append(tdName, tdLoc, tdType, tdSize, tdDate);
+
+                        tr.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            selectItem(item.key);
+                            if (isTouchDevice) openItem(item);
+                        });
+                        tr.addEventListener("dblclick", (e) => {
+                            e.stopPropagation();
+                            openItem(item);
+                        });
+
+                        detailsTableBody.appendChild(tr);
+                    });
+                }
+            }
+
+            function navigate(nextNav, pushHistory = true) {
+                const target = {
+                    mode: nextNav.mode || "folder",
+                    path: nextNav.mode === "folder" ? normalizeFolderPath(nextNav.path || "/") : "/"
+                };
+                searchInput.value = "";
+                currentNav = target;
+                selectedKey = null;
+
+                if (pushHistory) {
+                    historyStack = historyStack.slice(0, historyIndex + 1);
+                    historyStack.push(target);
+                    historyIndex = historyStack.length - 1;
+                }
+
+                if (target.mode === "folder") {
+                    history.replaceState(null, "", target.path === "/" ? window.location.pathname : `#${target.path}`);
+                } else {
+                    history.replaceState(null, "", window.location.pathname);
+                }
+
+                renderCurrentView();
+            }
+
+            function openItem(item) {
+                if (!item) return;
+                if (item.kind === "folder") {
+                    navigate({ mode: "folder", path: item.path });
+                } else {
+                    openFilePreview(item.row);
+                }
+            }
+
+            async function renderPreviewContent(row) {
+                previewBody.innerHTML = "";
+                const { openUrl, downloadUrl } = getPublicUrls(row);
+                if (!openUrl) {
+                    const box = document.createElement("div");
+                    box.className = "raw-preview-fallback";
+                    box.textContent = "Không tạo được đường dẫn hợp lệ cho file này.";
+                    previewBody.appendChild(box);
+                    return;
+                }
+
+                const cat = getFileCategory(row);
+                previewSwitchViewerBtn.hidden = cat !== "office";
+
+                if (cat === "image") {
+                    const img = document.createElement("img");
+                    img.src = openUrl;
+                    img.alt = row.file_name;
+                    previewBody.appendChild(img);
+                    return;
+                }
+
+                if (cat === "video") {
+                    const video = document.createElement("video");
+                    video.src = openUrl;
+                    video.controls = true;
+                    video.autoplay = false;
+                    video.preload = "metadata";
+                    previewBody.appendChild(video);
+                    return;
+                }
+
+                if (cat === "audio") {
+                    const wrap = document.createElement("div");
+                    wrap.className = "raw-preview-audio-wrap";
+                    const icon = document.createElement("i");
+                    icon.className = "fas fa-file-audio";
+                    const title = document.createElement("div");
+                    title.textContent = row.file_name;
+                    const audio = document.createElement("audio");
+                    audio.src = openUrl;
+                    audio.controls = true;
+                    wrap.append(icon, title, audio);
+                    previewBody.appendChild(wrap);
+                    return;
+                }
+
+                if (cat === "pdf") {
+                    const iframe = document.createElement("iframe");
+                    iframe.className = "raw-preview-iframe";
+                    iframe.src = openUrl;
+                    iframe.title = row.file_name;
+                    previewBody.appendChild(iframe);
+                    return;
+                }
+
+                if (cat === "office") {
+                    const viewerUrl = currentOfficeViewer === "microsoft"
+                        ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(openUrl)}`
+                        : `https://docs.google.com/gview?url=${encodeURIComponent(openUrl)}&embedded=true`;
+                    previewSwitchViewerBtn.innerHTML =
+                        currentOfficeViewer === "microsoft"
+                            ? '<i class="fas fa-right-left"></i> Thử Google Viewer'
+                            : '<i class="fas fa-right-left"></i> Thử Microsoft Viewer';
+
+                    const iframe = document.createElement("iframe");
+                    iframe.className = "raw-preview-iframe";
+                    iframe.src = viewerUrl;
+                    iframe.title = row.file_name;
+                    iframe.referrerPolicy = "no-referrer";
+                    previewBody.appendChild(iframe);
+                    return;
+                }
+
+                if (cat === "text") {
+                    if ((Number(row.file_size) || 0) <= MAX_TEXT_PREVIEW_BYTES) {
+                        const pre = document.createElement("pre");
+                        pre.className = "raw-preview-text";
+                        pre.textContent = "Đang tải nội dung văn bản...";
+                        previewBody.appendChild(pre);
+                        try {
+                            const res = await fetch(openUrl);
+                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                            const text = await res.text();
+                            if (currentPreviewFile && currentPreviewFile.id === row.id) {
+                                pre.textContent = text;
+                            }
+                        } catch (err) {
+                            pre.textContent = "Không tải xem trước được file văn bản: " + (err?.message || "Lỗi mạng") + ". Bạn bấm Mở tab mới hoặc Tải xuống nhé.";
+                        }
+                        return;
+                    }
+                }
+
+                // Fallback cho file nén, file lạ hoặc file văn bản quá nặng
+                const box = document.createElement("div");
+                box.className = "raw-preview-fallback";
+                const icon = document.createElement("i");
+                icon.className = getIconClassForFile(row);
+                const msg = document.createElement("p");
+                msg.textContent = "Loại file này chưa hỗ trợ xem trước trực tiếp trong trình duyệt.";
+                const dlBtn = document.createElement("a");
+                dlBtn.href = downloadUrl || openUrl;
+                dlBtn.target = "_blank";
+                dlBtn.rel = "noopener noreferrer";
+                dlBtn.className = "btn btn-primary";
+                dlBtn.style.marginTop = "12px";
+                dlBtn.innerHTML = '<i class="fas fa-download"></i> Tải file về máy';
+                box.append(icon, msg, dlBtn);
+                previewBody.appendChild(box);
+            }
+
+            function openFilePreview(row) {
+                currentPreviewFile = row;
+                currentOfficeViewer = "microsoft";
+                const { openUrl, downloadUrl } = getPublicUrls(row);
+
+                previewIcon.className = getIconClassForFile(row);
+                previewTitle.textContent = row.file_name;
+                previewOpenNewBtn.href = openUrl || "#";
+                previewDownloadBtn.href = downloadUrl || openUrl || "#";
+
+                previewMeta.innerHTML = "";
+                const items = [
+                    `Thư mục: ${normalizeFolderPath(row.folder_path)}`,
+                    `Loại: ${getFriendlyType(row)}`,
+                    `Kích thước: ${formatBytes(row.file_size)}`,
+                    `Ngày tạo: ${formatDateTime(row.created_at)}`
+                ];
+                items.forEach((txt) => {
+                    const span = document.createElement("span");
+                    span.textContent = txt;
+                    previewMeta.appendChild(span);
+                });
+
+                previewModal.hidden = false;
+                renderPreviewContent(row);
+            }
+
+            function closePreviewModal() {
+                previewModal.hidden = true;
+                currentPreviewFile = null;
+                previewBody.innerHTML = ""; // Dừng video/audio ngay khi đóng modal
+            }
+
+            async function loadRawFiles() {
+                showState("fas fa-spinner fa-spin", "Đang tải kho Raw Source...", "Đang đồng bộ danh sách thư mục và file từ Supabase.");
+                const { data, error } = await sb
+                    .from("raw_files")
+                    .select("id, folder_path, file_name, storage_path, mime_type, file_size, created_at")
+                    .order("folder_path", { ascending: true })
+                    .order("file_name", { ascending: true });
+
+                if (error) {
+                    showState("fas fa-triangle-exclamation", "Không tải được Raw Source", error.message);
+                    statusText.textContent = "Lỗi tải dữ liệu.";
+                    return;
+                }
+
+                allRows = data || [];
+                buildFolderIndex();
+                renderCurrentView();
+            }
+
+            if (!sb) {
+                showState("fas fa-triangle-exclamation", "Chưa kết nối Supabase", "Hãy kiểm tra lại file supabase-client.js.");
+                return;
+            }
+
+            // Kiểm tra ẩn danh nếu là Admin thì hiện nút sang trang quản lý
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session?.user) {
+                    const { data: roleRow } = await sb
+                        .from("user_roles")
+                        .select("role")
+                        .eq("user_id", session.user.id)
+                        .maybeSingle();
+                    isAdmin = roleRow?.role === "admin";
+                    adminManageBtn.hidden = !isAdmin;
+                }
+            } catch {
+                // Khách chưa đăng nhập -> bỏ qua
+            }
+
+            // Nếu URL có hash đường dẫn như raw.html#/tai-lieu/ thì mở đúng thư mục đó
+            const initialHash = decodeURIComponent(window.location.hash || "").replace(/^#/, "");
+            if (initialHash.startsWith("/")) {
+                currentNav = { mode: "folder", path: normalizeFolderPath(initialHash) };
+                historyStack = [{ ...currentNav }];
+                historyIndex = 0;
+            }
+
+            // Gắn sự kiện thanh điều hướng & Sidebar
+            sidebarQuickList.querySelectorAll("li").forEach((li) => {
+                li.addEventListener("click", () => {
+                    navigate({ mode: li.dataset.navMode, path: li.dataset.path || "/" });
+                });
+            });
+
+            btnBack.addEventListener("click", () => {
+                if (historyIndex > 0) {
+                    historyIndex -= 1;
+                    currentNav = { ...historyStack[historyIndex] };
+                    searchInput.value = "";
+                    selectedKey = null;
+                    renderCurrentView();
+                }
+            });
+
+            btnForward.addEventListener("click", () => {
+                if (historyIndex < historyStack.length - 1) {
+                    historyIndex += 1;
+                    currentNav = { ...historyStack[historyIndex] };
+                    searchInput.value = "";
+                    selectedKey = null;
+                    renderCurrentView();
+                }
+            });
+
+            btnUp.addEventListener("click", () => {
+                if (currentNav.mode === "folder") {
+                    const parent = getParentFolderPath(currentNav.path);
+                    if (parent !== normalizeFolderPath(currentNav.path)) {
+                        navigate({ mode: "folder", path: parent });
+                    }
+                }
+            });
+
+            btnRefresh.addEventListener("click", loadRawFiles);
+
+            btnViewGrid.addEventListener("click", () => {
+                viewMode = "grid";
+                btnViewGrid.classList.add("active");
+                btnViewDetails.classList.remove("active");
+                renderCurrentView();
+            });
+
+            btnViewDetails.addEventListener("click", () => {
+                viewMode = "details";
+                btnViewDetails.classList.add("active");
+                btnViewGrid.classList.remove("active");
+                renderCurrentView();
+            });
+
+            searchInput.addEventListener("input", () => {
+                selectedKey = null;
+                renderCurrentView();
+            });
+
+            explorerMain.addEventListener("click", () => {
+                selectItem(null);
+            });
+
+            statusOpenBtn.addEventListener("click", () => {
+                const item = renderedItems.find((i) => i.key === selectedKey);
+                if (item) openItem(item);
+            });
+
+            statusCopyBtn.addEventListener("click", async () => {
+                const item = renderedItems.find((i) => i.key === selectedKey);
+                if (!item || item.kind !== "file") return;
+                const { openUrl } = getPublicUrls(item.row);
+                if (!openUrl) return;
+                try {
+                    await navigator.clipboard.writeText(openUrl);
+                    statusText.textContent = `Đã copy link của "${item.name}"!`;
+                } catch {
+                    statusText.textContent = "Không tự copy được link, hãy bấm Mở tab mới rồi copy từ thanh địa chỉ.";
+                }
+            });
+
+            // Điều khiển 3 nút cửa sổ
+            document.querySelectorAll(".window-controls span[data-win-action]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const action = btn.dataset.winAction;
+                    if (action === "min") {
+                        explorerWindow.classList.remove("explorer-maximized");
+                        explorerWindow.classList.toggle("explorer-minimized");
+                    } else if (action === "max") {
+                        explorerWindow.classList.remove("explorer-minimized");
+                        explorerWindow.classList.toggle("explorer-maximized");
+                    } else if (action === "close") {
+                        if (window.history.length > 1) {
+                            window.history.back();
+                        } else {
+                            window.location.href = "index.html";
+                        }
+                    }
+                });
+            });
+
+            // Sự kiện modal xem trước
+            previewSwitchViewerBtn.addEventListener("click", () => {
+                if (!currentPreviewFile) return;
+                currentOfficeViewer = currentOfficeViewer === "microsoft" ? "google" : "microsoft";
+                renderPreviewContent(currentPreviewFile);
+            });
+            previewCloseBtn.addEventListener("click", closePreviewModal);
+            previewModal.addEventListener("click", (e) => {
+                if (e.target === previewModal) closePreviewModal();
+            });
+
+            // Phím tắt tiện dụng
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    if (!previewModal.hidden) {
+                        closePreviewModal();
+                    } else if (explorerWindow.classList.contains("explorer-maximized")) {
+                        explorerWindow.classList.remove("explorer-maximized");
+                    }
+                    return;
+                }
+                if (!previewModal.hidden) return;
+                if (e.target.matches("input, textarea, select")) return;
+
+                if (e.key === "Enter" && selectedKey) {
+                    const item = renderedItems.find((i) => i.key === selectedKey);
+                    if (item) openItem(item);
+                } else if (e.key === "Backspace" && currentNav.mode === "folder" && normalizeFolderPath(currentNav.path) !== "/") {
+                    e.preventDefault();
+                    navigate({ mode: "folder", path: getParentFolderPath(currentNav.path) });
+                }
+            });
+
+            await loadRawFiles();
+        });
+    </script>
 </body>
 </html>
