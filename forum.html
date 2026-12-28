@@ -5,21 +5,139 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diễn đàn - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .shoutbox-messages {
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .shoutbox-line {
+            margin: 0;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .shoutbox-time {
+            font-size: 0.78rem;
+            opacity: 0.65;
+            margin-left: 6px;
+        }
+        .shoutbox-input {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .shoutbox-input input[type="text"].shout-name {
+            flex: 0 1 170px;
+        }
+        .shoutbox-input input[type="text"].shout-text {
+            flex: 1 1 220px;
+        }
+        .thread-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .thread-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .thread-date {
+            font-size: 0.84rem;
+            opacity: 0.75;
+        }
+        .thread-body {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .thread-attachments {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .thread-att-card {
+            padding: 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .thread-att-card img,
+        .thread-att-card video {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+        .thread-att-card audio {
+            width: 100%;
+            margin-top: 4px;
+        }
+        .thread-att-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: inherit;
+            text-decoration: none;
+            word-break: break-word;
+            font-size: 0.9rem;
+        }
+        .thread-att-link:hover { text-decoration: underline; }
+        .comment {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        .comment-del-btn {
+            background: transparent;
+            border: none;
+            color: #fca5a5;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            padding: 2px 6px;
+        }
+        .comment-del-btn:hover { opacity: 1; }
+        .thread-action-btn {
+            padding: 4px 9px;
+            font-size: 0.8rem;
+        }
+        .forum-empty-note {
+            text-align: center;
+            padding: 24px;
+            opacity: 0.85;
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
     <div class="container forum-wrapper">
         <!-- Shoutbox / Global Chat -->
         <div class="shoutbox">
-            <div class="shoutbox-header">Global Chat (Lưu trữ 6 tháng)</div>
-            <div class="shoutbox-messages">
-                <p><strong>Admin:</strong> Chào mừng anh em vào forum!</p>
-                <p><strong>User123:</strong> Web xịn quá.</p>
+            <div class="shoutbox-header">Global Chat (Lưu trữ 2 tháng)</div>
+            <div id="shoutboxMessages" class="shoutbox-messages">
+                <p class="shoutbox-line">Đang tải tin nhắn...</p>
             </div>
-            <div class="shoutbox-input">
-                <input type="text" placeholder="Nhắn tin vào kênh chung...">
-                <button>Gửi</button>
-            </div>
+            <form id="shoutboxForm" class="shoutbox-input">
+                <input type="text" id="shoutboxGuestName" class="shout-name" maxlength="40" placeholder="Nickname (cho khách)">
+                <input type="text" id="shoutboxText" class="shout-text" maxlength="500" placeholder="Nhắn tin vào kênh chung..." required>
+                <button type="submit" id="shoutboxSendBtn">Gửi</button>
+            </form>
         </div>
+
+        <div id="forumStatus" class="status-alert" role="status" hidden></div>
 
         <div class="forum-actions">
             <a href="add_post.html" class="btn">Thêm Post Mới</a>
@@ -27,33 +145,550 @@
         </div>
 
         <!-- Danh sách bài viết -->
-        <div class="forum-threads">
-            <div class="thread-card">
-                <div class="thread-author">
-                    <img src="https://via.placeholder.com/50" alt="Avatar">
-                    <span>Admin</span>
-                </div>
-                <div class="thread-content">
-                    <h3>Kế hoạch update web tuần tới</h3>
-                    <p>Chào anh em, tuần sau mình sẽ ra mắt trang Dịch vụ nhé...</p>
-                    <div class="comments-section">
-                        <hr>
-                        <div class="comment"><strong>Guest_K:</strong> Hóng quá ad ơi!</div>
-                        <!-- Form comment -->
-                        <form class="guest-comment-form">
-                            <input type="text" placeholder="Tên (Bắt buộc)" required>
-                            <input type="email" placeholder="Email (Optional)">
-                            <input type="text" placeholder="Bình luận..." required>
-                            <button type="submit">Gửi</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <div id="forumThreads" class="forum-threads">
+            <div class="glass-card forum-empty-note">Đang tải danh sách bài viết...</div>
         </div>
     </div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%231f2440'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23c7d2fe'/%3E%3Cpath d='M14 71c3-15 14-23 26-23s23 8 26 23' fill='%23c7d2fe'/%3E%3C/svg%3E";
+            const GUEST_NAME_KEY = "ptg_chat_guest_name";
+
+            const sb = window.db || window.sb;
+            const shoutboxMessages = document.getElementById("shoutboxMessages");
+            const shoutboxForm = document.getElementById("shoutboxForm");
+            const shoutboxGuestName = document.getElementById("shoutboxGuestName");
+            const shoutboxText = document.getElementById("shoutboxText");
+            const shoutboxSendBtn = document.getElementById("shoutboxSendBtn");
+            const forumThreads = document.getElementById("forumThreads");
+            const forumStatus = document.getElementById("forumStatus");
+
+            let currentUser = null;
+            let currentDisplayName = "";
+            let isAdmin = false;
+            const seenShoutIds = new Set();
+            let profileMap = new Map();
+
+            function showForumStatus(text, type = "info") {
+                forumStatus.textContent = text;
+                forumStatus.className = `status-alert ${type}`;
+                forumStatus.hidden = false;
+            }
+
+            function isSafeHttpUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function formatDateTime(iso) {
+                if (!iso) return "";
+                return new Date(iso).toLocaleString("vi-VN");
+            }
+
+            function formatShortTime(iso) {
+                if (!iso) return "";
+                return new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+            }
+
+            function setImgFallback(img, src) {
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.src = DEFAULT_AVATAR;
+                };
+                img.src = src || DEFAULT_AVATAR;
+            }
+
+            // === Shoutbox ===
+            function appendShoutLine(msg) {
+                if (!msg || !msg.id || seenShoutIds.has(msg.id)) return;
+                seenShoutIds.add(msg.id);
+
+                const emptyHint = shoutboxMessages.querySelector("[data-shout-empty]");
+                if (emptyHint) emptyHint.remove();
+
+                const p = document.createElement("p");
+                p.className = "shoutbox-line";
+
+                const strong = document.createElement("strong");
+                strong.textContent = `${msg.sender_name || "Ẩn danh"}: `;
+
+                const body = document.createTextNode(msg.content || "");
+
+                const time = document.createElement("span");
+                time.className = "shoutbox-time";
+                time.textContent = formatShortTime(msg.created_at);
+
+                p.append(strong, body, time);
+                shoutboxMessages.appendChild(p);
+                shoutboxMessages.scrollTop = shoutboxMessages.scrollHeight;
+            }
+
+            async function loadShoutbox() {
+                const { data, error } = await sb
+                    .from("messages")
+                    .select("id, channel, user_id, sender_name, content, created_at")
+                    .eq("channel", "community")
+                    .order("created_at", { ascending: true })
+                    .limit(100);
+
+                shoutboxMessages.innerHTML = "";
+                seenShoutIds.clear();
+
+                if (error) {
+                    const p = document.createElement("p");
+                    p.className = "shoutbox-line";
+                    p.textContent = "Không tải được tin nhắn: " + error.message;
+                    shoutboxMessages.appendChild(p);
+                    return;
+                }
+
+                if (!data || data.length === 0) {
+                    const p = document.createElement("p");
+                    p.className = "shoutbox-line";
+                    p.dataset.shoutEmpty = "1";
+                    p.textContent = "Chưa có tin nhắn nào trong 2 tháng gần nhất. Mở hàng đi bạn!";
+                    shoutboxMessages.appendChild(p);
+                } else {
+                    data.forEach(appendShoutLine);
+                }
+
+                sb.channel("poontagi-forum-shoutbox")
+                    .on(
+                        "postgres_changes",
+                        {
+                            event: "INSERT",
+                            schema: "public",
+                            table: "messages",
+                            filter: "channel=eq.community"
+                        },
+                        (payload) => appendShoutLine(payload.new)
+                    )
+                    .subscribe();
+            }
+
+            // === Render file đính kèm trong bài viết ===
+            function renderAttachments(rawAttachments) {
+                const list = Array.isArray(rawAttachments) ? rawAttachments : [];
+                if (list.length === 0) return null;
+
+                const wrap = document.createElement("div");
+                wrap.className = "thread-attachments";
+
+                list.forEach((att) => {
+                    if (!att) return;
+                    let url = att.url || "";
+                    if (!url && att.path) {
+                        const { data } = sb.storage.from("forum-media").getPublicUrl(att.path);
+                        url = data?.publicUrl || "";
+                    }
+                    if (!url || !isSafeHttpUrl(url)) return;
+
+                    const card = document.createElement("div");
+                    card.className = "thread-att-card";
+                    const mime = String(att.type || "").toLowerCase();
+                    const name = att.name || "Tệp đính kèm";
+
+                    if (mime.startsWith("image/")) {
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        const img = document.createElement("img");
+                        img.src = url;
+                        img.alt = name;
+                        img.loading = "lazy";
+                        link.appendChild(img);
+                        card.appendChild(link);
+                    } else if (mime.startsWith("video/")) {
+                        const video = document.createElement("video");
+                        video.src = url;
+                        video.controls = true;
+                        video.preload = "metadata";
+                        card.appendChild(video);
+                    } else if (mime.startsWith("audio/")) {
+                        const label = document.createElement("small");
+                        label.textContent = name;
+                        const audio = document.createElement("audio");
+                        audio.src = url;
+                        audio.controls = true;
+                        card.append(label, audio);
+                    } else {
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.className = "thread-att-link";
+                        const icon = document.createElement("i");
+                        icon.className = "fas fa-paperclip";
+                        const span = document.createElement("span");
+                        span.textContent = name;
+                        link.append(icon, span);
+                        card.appendChild(link);
+                    }
+
+                    wrap.appendChild(card);
+                });
+
+                return wrap.children.length ? wrap : null;
+            }
+
+            // === Render 1 dòng bình luận ===
+            function createCommentElement(cmt) {
+                const row = document.createElement("div");
+                row.className = "comment";
+
+                const textWrap = document.createElement("div");
+                const strong = document.createElement("strong");
+                const authorName = cmt.user_id
+                    ? (profileMap.get(cmt.user_id)?.display_name || "Member")
+                    : `${cmt.guest_name || "Khách"} (Khách)`;
+                strong.textContent = `${authorName}: `;
+                textWrap.append(strong, document.createTextNode(cmt.content || ""));
+
+                row.appendChild(textWrap);
+
+                const canDelete = currentUser && (isAdmin || cmt.user_id === currentUser.id);
+                if (canDelete) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "comment-del-btn";
+                    delBtn.title = "Xóa bình luận";
+                    delBtn.textContent = "Xóa";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm("Xóa bình luận này?")) return;
+                        delBtn.disabled = true;
+                        const { error } = await sb.from("comments").delete().eq("id", cmt.id);
+                        if (error) {
+                            delBtn.disabled = false;
+                            showForumStatus("Xóa bình luận thất bại: " + error.message, "error");
+                            return;
+                        }
+                        row.remove();
+                    });
+                    row.appendChild(delBtn);
+                }
+
+                return row;
+            }
+
+            // === Tải danh sách bài viết & bình luận ===
+            async function loadForumPosts() {
+                const { data: posts, error: postErr } = await sb
+                    .from("posts")
+                    .select("id, user_id, title, category, content, attachments, created_at")
+                    .order("created_at", { ascending: false })
+                    .limit(100);
+
+                if (postErr) {
+                    showForumStatus("Không tải được bài viết: " + postErr.message, "error");
+                    forumThreads.innerHTML = "";
+                    return;
+                }
+
+                if (!posts || posts.length === 0) {
+                    forumThreads.innerHTML = "";
+                    const empty = document.createElement("div");
+                    empty.className = "glass-card forum-empty-note";
+                    empty.textContent = "Chưa có bài viết nào. Bấm \"Thêm Post Mới\" để mở bát diễn đàn nhé!";
+                    forumThreads.appendChild(empty);
+                    return;
+                }
+
+                const postIds = posts.map((p) => p.id);
+                const { data: comments } = await sb
+                    .from("comments")
+                    .select("id, post_id, user_id, guest_name, content, created_at")
+                    .in("post_id", postIds)
+                    .order("created_at", { ascending: true });
+
+                const allComments = comments || [];
+                const commentsByPost = new Map();
+                allComments.forEach((c) => {
+                    if (!commentsByPost.has(c.post_id)) commentsByPost.set(c.post_id, []);
+                    commentsByPost.get(c.post_id).push(c);
+                });
+
+                // Lấy thông tin hiển thị tác giả & người bình luận qua Map riêng
+                const userIds = new Set();
+                posts.forEach((p) => { if (p.user_id) userIds.add(p.user_id); });
+                allComments.forEach((c) => { if (c.user_id) userIds.add(c.user_id); });
+
+                profileMap = new Map();
+                if (userIds.size > 0) {
+                    const { data: profs } = await sb
+                        .from("profiles")
+                        .select("id, display_name, avatar_url")
+                        .in("id", Array.from(userIds));
+                    (profs || []).forEach((p) => profileMap.set(p.id, p));
+                }
+
+                forumThreads.innerHTML = "";
+
+                posts.forEach((post) => {
+                    const card = document.createElement("article");
+                    card.className = "thread-card";
+                    card.id = `post-${post.id}`;
+
+                    const authorProfile = profileMap.get(post.user_id);
+                    const authorDiv = document.createElement("div");
+                    authorDiv.className = "thread-author";
+                    const avatar = document.createElement("img");
+                    avatar.alt = "Avatar";
+                    setImgFallback(avatar, authorProfile?.avatar_url);
+                    const authorNameSpan = document.createElement("span");
+                    authorNameSpan.textContent = authorProfile?.display_name || "Member";
+                    authorDiv.append(avatar, authorNameSpan);
+
+                    const contentDiv = document.createElement("div");
+                    contentDiv.className = "thread-content";
+
+                    const metaRow = document.createElement("div");
+                    metaRow.className = "thread-meta-row";
+
+                    const metaLeft = document.createElement("div");
+                    metaLeft.className = "thread-meta-left";
+                    const catTag = document.createElement("span");
+                    catTag.className = "tag";
+                    catTag.textContent = post.category || "Thảo luận";
+                    const dateSpan = document.createElement("span");
+                    dateSpan.className = "thread-date";
+                    dateSpan.textContent = formatDateTime(post.created_at);
+                    metaLeft.append(catTag, dateSpan);
+                    metaRow.appendChild(metaLeft);
+
+                    const canManagePost = currentUser && (isAdmin || post.user_id === currentUser.id);
+                    if (canManagePost) {
+                        const actionWrap = document.createElement("div");
+                        actionWrap.style.display = "flex";
+                        actionWrap.style.gap = "6px";
+
+                        if (post.user_id === currentUser.id) {
+                            const editLink = document.createElement("a");
+                            editLink.href = "edit_posts.html";
+                            editLink.className = "btn thread-action-btn";
+                            editLink.textContent = "Sửa";
+                            actionWrap.appendChild(editLink);
+                        }
+
+                        const delPostBtn = document.createElement("button");
+                        delPostBtn.type = "button";
+                        delPostBtn.className = "btn btn-danger thread-action-btn";
+                        delPostBtn.textContent = "Xóa";
+                        delPostBtn.addEventListener("click", async () => {
+                            if (!confirm(`Xóa vĩnh viễn bài "${post.title}"?`)) return;
+                            delPostBtn.disabled = true;
+                            const { error } = await sb.from("posts").delete().eq("id", post.id);
+                            if (error) {
+                                delPostBtn.disabled = false;
+                                showForumStatus("Xóa bài thất bại: " + error.message, "error");
+                                return;
+                            }
+                            const paths = Array.isArray(post.attachments)
+                                ? post.attachments.map((a) => a && a.path).filter(Boolean)
+                                : [];
+                            if (paths.length > 0) {
+                                await sb.storage.from("forum-media").remove(paths);
+                            }
+                            card.remove();
+                            showForumStatus("Đã xóa bài viết.", "success");
+                        });
+                        actionWrap.appendChild(delPostBtn);
+                        metaRow.appendChild(actionWrap);
+                    }
+
+                    const titleEl = document.createElement("h3");
+                    titleEl.textContent = post.title;
+
+                    const bodyEl = document.createElement("p");
+                    bodyEl.className = "thread-body";
+                    bodyEl.textContent = post.content;
+
+                    contentDiv.append(metaRow, titleEl, bodyEl);
+
+                    const attachmentsEl = renderAttachments(post.attachments);
+                    if (attachmentsEl) contentDiv.appendChild(attachmentsEl);
+
+                    // Bình luận
+                    const commentsSection = document.createElement("div");
+                    commentsSection.className = "comments-section";
+                    commentsSection.appendChild(document.createElement("hr"));
+
+                    const commentList = document.createElement("div");
+                    const postComments = commentsByPost.get(post.id) || [];
+                    postComments.forEach((c) => commentList.appendChild(createCommentElement(c)));
+                    commentsSection.appendChild(commentList);
+
+                    // Form bình luận
+                    const cmtForm = document.createElement("form");
+                    cmtForm.className = "guest-comment-form";
+
+                    const guestNameInput = document.createElement("input");
+                    guestNameInput.type = "text";
+                    guestNameInput.placeholder = "Tên (Bắt buộc)";
+                    guestNameInput.maxLength = 40;
+                    guestNameInput.required = !currentUser;
+                    guestNameInput.hidden = Boolean(currentUser);
+                    guestNameInput.value = localStorage.getItem(GUEST_NAME_KEY) || "";
+
+                    const guestEmailInput = document.createElement("input");
+                    guestEmailInput.type = "email";
+                    guestEmailInput.placeholder = "Email (Optional)";
+                    guestEmailInput.maxLength = 120;
+                    guestEmailInput.hidden = Boolean(currentUser);
+
+                    const cmtInput = document.createElement("input");
+                    cmtInput.type = "text";
+                    cmtInput.placeholder = currentUser
+                        ? `Bình luận với tên ${currentDisplayName}...`
+                        : "Bình luận...";
+                    cmtInput.maxLength = 1000;
+                    cmtInput.required = true;
+
+                    const cmtBtn = document.createElement("button");
+                    cmtBtn.type = "submit";
+                    cmtBtn.textContent = "Gửi";
+
+                    cmtForm.append(guestNameInput, guestEmailInput, cmtInput, cmtBtn);
+
+                    cmtForm.addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        const text = cmtInput.value.trim();
+                        if (!text) return;
+
+                        const guestName = guestNameInput.value.trim();
+                        const guestEmail = guestEmailInput.value.trim();
+
+                        if (!currentUser && !guestName) {
+                            guestNameInput.focus();
+                            showForumStatus("Vui lòng nhập tên trước khi bình luận.", "error");
+                            return;
+                        }
+
+                        if (!currentUser) {
+                            localStorage.setItem(GUEST_NAME_KEY, guestName);
+                        }
+
+                        cmtBtn.disabled = true;
+                        const payload = currentUser
+                            ? { post_id: post.id, user_id: currentUser.id, guest_name: null, content: text }
+                            : { post_id: post.id, user_id: null, guest_name: guestName, content: text };
+
+                        const { data: inserted, error: cErr } = await sb
+                            .from("comments")
+                            .insert(payload)
+                            .select("id, post_id, user_id, guest_name, content, created_at")
+                            .single();
+
+                        cmtBtn.disabled = false;
+
+                        if (cErr) {
+                            showForumStatus("Gửi bình luận thất bại: " + cErr.message, "error");
+                            return;
+                        }
+
+                        // Email khách tách riêng vào comment_contacts (không gọi .select() để khớp RLS)
+                        if (!currentUser && guestEmail && inserted?.id) {
+                            await sb.from("comment_contacts").insert({
+                                comment_id: inserted.id,
+                                guest_email: guestEmail
+                            });
+                        }
+
+                        if (currentUser && !profileMap.has(currentUser.id)) {
+                            profileMap.set(currentUser.id, { display_name: currentDisplayName });
+                        }
+
+                        commentList.appendChild(createCommentElement(inserted));
+                        cmtInput.value = "";
+                        guestEmailInput.value = "";
+                    });
+
+                    commentsSection.appendChild(cmtForm);
+                    contentDiv.appendChild(commentsSection);
+                    card.append(authorDiv, contentDiv);
+                    forumThreads.appendChild(card);
+                });
+
+                // Nếu mở từ edit_posts.html có #post-... thì cuộn thẳng tới bài đó
+                if (window.location.hash && window.location.hash.startsWith("#post-")) {
+                    const targetEl = document.getElementById(window.location.hash.slice(1));
+                    if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+
+            if (!sb) {
+                showForumStatus("Không kết nối được Supabase. Hãy kiểm tra file supabase-client.js.", "error");
+                return;
+            }
+
+            // Lấy trạng thái user hiện tại
+            const { data: { session } } = await sb.auth.getSession();
+            currentUser = session?.user || null;
+
+            if (currentUser) {
+                const [profRes, roleRes] = await Promise.all([
+                    sb.from("profiles").select("display_name").eq("id", currentUser.id).maybeSingle(),
+                    sb.from("user_roles").select("role").eq("user_id", currentUser.id).maybeSingle()
+                ]);
+                currentDisplayName = profRes.data?.display_name || currentUser.user_metadata?.display_name || "Member";
+                isAdmin = roleRes.data?.role === "admin";
+                shoutboxGuestName.hidden = true;
+            } else {
+                shoutboxGuestName.hidden = false;
+                shoutboxGuestName.value = localStorage.getItem(GUEST_NAME_KEY) || "";
+            }
+
+            shoutboxForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const content = shoutboxText.value.trim();
+                if (!content) return;
+
+                let senderName = currentDisplayName;
+                if (!currentUser) {
+                    senderName = shoutboxGuestName.value.trim();
+                    if (!senderName) {
+                        shoutboxGuestName.focus();
+                        showForumStatus("Vui lòng nhập nickname trước khi chat.", "error");
+                        return;
+                    }
+                    localStorage.setItem(GUEST_NAME_KEY, senderName);
+                }
+
+                shoutboxSendBtn.disabled = true;
+                const { data: inserted, error } = await sb
+                    .from("messages")
+                    .insert({
+                        channel: "community",
+                        user_id: currentUser ? currentUser.id : null,
+                        sender_name: senderName,
+                        content
+                    })
+                    .select("id, channel, user_id, sender_name, content, created_at")
+                    .single();
+                shoutboxSendBtn.disabled = false;
+
+                if (error) {
+                    showForumStatus("Không gửi được tin nhắn: " + error.message, "error");
+                    return;
+                }
+
+                shoutboxText.value = "";
+                appendShoutLine(inserted);
+            });
+
+            await Promise.all([loadShoutbox(), loadForumPosts()]);
+        });
+    </script>
 </body>
 </html>
