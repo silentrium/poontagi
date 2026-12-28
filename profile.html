@@ -43,7 +43,7 @@
 
                 <button type="button" id="bg-toggle-btn" class="bg-toggle-btn" aria-pressed="false">
                     <span class="bg-swatch" aria-hidden="true"></span>
-                    <span id="bg-toggle-label">Nền: Tinh vân Tím</span>
+                    <span id="bg-toggle-label">Nền: Scorpio</span>
                 </button>
                 
                 <div class="profile-stats">
@@ -426,11 +426,11 @@
         function updateTheme(mode) {
             if (mode === "alt") {
                 document.documentElement.dataset.bg = "alt";
-                label.textContent = "Nền: Cực Quang Đêm";
+                label.textContent = "Nền: Anteres";
                 btn.setAttribute("aria-pressed", "true");
             } else {
                 delete document.documentElement.dataset.bg;
-                label.textContent = "Nền: Tinh vân Tím";
+                label.textContent = "Nền: Scorpio";
                 btn.setAttribute("aria-pressed", "false");
             }
         }
