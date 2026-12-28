@@ -131,3 +131,91 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+// 9. Chức năng ẩn: Màn hình chờ trượt xuống sau 3 phút không thao tác
+    (() => {
+        const IDLE_DELAY = 5000; // 3 phút (đổi thành 5000 để test nhanh 5 giây)
+        const IDLE_IMAGE = "poontagi_visit.png";
+
+        // Tự chèn CSS trượt lên/xuống (khỏi sửa style.css)
+        const style = document.createElement("style");
+        style.textContent = `
+            #idle-curtain {
+                position: fixed;
+                inset: 0;
+                z-index: 99999;
+                background: #080610;
+                transform: translateY(-100%);
+                transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            #idle-curtain.show {
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+            #idle-curtain img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                user-select: none;
+                -webkit-user-drag: none;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Tạo sẵn khung ảnh để trình duyệt tải trước, lúc trượt không bị chớp
+        const curtain = document.createElement("div");
+        curtain.id = "idle-curtain";
+        curtain.setAttribute("aria-hidden", "true");
+        const img = document.createElement("img");
+        img.src = IDLE_IMAGE;
+        img.alt = "";
+        curtain.appendChild(img);
+        document.body.appendChild(curtain);
+
+        let idleTimer = null;
+        let isShown = false;
+        let lastX = null;
+        let lastY = null;
+
+        const showCurtain = () => {
+            isShown = true;
+            curtain.classList.add("show");
+            curtain.setAttribute("aria-hidden", "false");
+        };
+
+        const hideCurtain = () => {
+            isShown = false;
+            curtain.classList.remove("show");
+            curtain.setAttribute("aria-hidden", "true");
+        };
+
+        const resetIdleTimer = (e) => {
+            // Bỏ qua mousemove ảo nếu chuột không thật sự di chuyển
+            if (e && e.type === "mousemove") {
+                if (e.clientX === lastX && e.clientY === lastY) return;
+                lastX = e.clientX;
+                lastY = e.clientY;
+            }
+            if (isShown) hideCurtain();
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(showCurtain, IDLE_DELAY);
+        };
+
+        ["mousemove", "mousedown", "click", "keydown", "scroll", "touchstart"].forEach((evt) => {
+            window.addEventListener(evt, resetIdleTimer, { passive: true });
+        });
+
+        // Click hoặc chạm thẳng vào ảnh cũng kéo lên ngay (không bấm nhầm link phía dưới)
+        curtain.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isShown) hideCurtain();
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(showCurtain, IDLE_DELAY);
+        });
+
+        // Bắt đầu đếm ngược khi vừa mở trang
+        resetIdleTimer();
+    })();
