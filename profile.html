@@ -39,6 +39,11 @@
                 <p id="profileEmail" class="profile-email">...</p>
                 <span id="profileRole" class="role-badge">Member</span>
 
+                <button type="button" id="bg-toggle-btn" class="bg-toggle-btn" aria-pressed="false">
+                    <span class="bg-swatch" aria-hidden="true"></span>
+                    <span id="bg-toggle-label">Nền: Tinh vân Tím</span>
+                </button>
+                
                 <div class="profile-stats">
                     <div class="stat-item">
                         <strong id="statPosts">0</strong>
@@ -408,6 +413,40 @@
                 window.location.href = "login.html";
             });
         });
+    </script>
+    <script>
+    (function () {
+        const KEY = "poontagi_bg";
+        const btn = document.getElementById("bg-toggle-btn");
+        const label = document.getElementById("bg-toggle-label");
+        if (!btn || !label) return;
+
+        function updateTheme(mode) {
+            if (mode === "alt") {
+                document.documentElement.dataset.bg = "alt";
+                label.textContent = "Nền: Cực Quang Đêm";
+                btn.setAttribute("aria-pressed", "true");
+            } else {
+                delete document.documentElement.dataset.bg;
+                label.textContent = "Nền: Tinh vân Tím";
+                btn.setAttribute("aria-pressed", "false");
+            }
+        }
+
+        let current = "default";
+        try {
+            current = localStorage.getItem(KEY) === "alt" ? "alt" : "default";
+        } catch (e) {}
+        updateTheme(current);
+
+        btn.addEventListener("click", () => {
+            current = current === "alt" ? "default" : "alt";
+            updateTheme(current);
+            try {
+                localStorage.setItem(KEY, current);
+            } catch (e) {}
+        });
+    })();
     </script>
 </body>
 </html>
