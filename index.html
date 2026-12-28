@@ -421,36 +421,37 @@
     </section>
 
     <!-- SECTION 2: TÓM TẮT THÔNG TIN CÁ NHÂN -->
+    <!-- SECTION 2: TÓM TẮT THÔNG TIN CÁ NHÂN (Đồng bộ với bio.html qua bio-data.js / site_content) -->
     <section id="bio" class="cosmic-bg section-padding">
         <div class="container bio-layout">
-            <!-- Dây phơi ảnh (thay src bằng link ảnh thật của Khôi) -->
             <div class="photo-string-container">
                 <div class="string"></div>
                 <div class="photo hanging-photo">
                     <img
+                        id="bioPhoto1"
                         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%231e293b'/%3E%3Ccircle cx='100' cy='76' r='34' fill='%23c7d2fe'/%3E%3Cpath d='M36 176c8-36 34-54 64-54s56 18 64 54' fill='%23c7d2fe'/%3E%3Ctext x='100' y='190' text-anchor='middle' fill='%2394a3b8' font-size='13' font-family='sans-serif'%3EKhoi 1%3C/text%3E%3C/svg%3E"
                         alt="Khoi 1"
                     >
                 </div>
                 <div class="photo hanging-photo">
                     <img
+                        id="bioPhoto2"
                         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%231e1b4b'/%3E%3Ccircle cx='100' cy='76' r='34' fill='%23fbcfe8'/%3E%3Cpath d='M36 176c8-36 34-54 64-54s56 18 64 54' fill='%23fbcfe8'/%3E%3Ctext x='100' y='190' text-anchor='middle' fill='%23cbd5e1' font-size='13' font-family='sans-serif'%3EKhoi 2%3C/text%3E%3C/svg%3E"
                         alt="Khoi 2"
                     >
                 </div>
             </div>
-            <!-- Thông tin -->
             <div class="bio-info">
                 <h2>Thông tin cá nhân</h2>
                 <ul>
-                    <li><strong>Họ tên:</strong> Trần Minh Khôi</li>
-                    <li><strong>Ngày sinh:</strong> [Điền ngày]</li>
-                    <li><strong>Trường học:</strong> [Điền trường]</li>
-                    <li><strong>SĐT:</strong> <span class="hide-number">09xx.xxx.xxx (Click to view)</span></li>
+                    <li><strong>Họ tên:</strong> <span id="bioFullName">Trần Minh Khôi</span></li>
+                    <li><strong>Ngày sinh:</strong> <span id="bioBirthday">08/11/2009</span></li>
+                    <li><strong>Trường học:</strong> <span id="bioSchool">[Placeholder: Tên trường cấp 3 / Đại học / Nơi làm việc]</span></li>
+                    <li><strong>SĐT:</strong> <span id="bioPhone" class="hide-number">09xx.xxx.xxx (Click to view)</span></li>
                 </ul>
                 <div class="social-links">
-                    <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
-                    <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+                    <a id="bioFacebookLink" href="#"><i class="fab fa-facebook"></i> Facebook</a>
+                    <a id="bioInstagramLink" href="#"><i class="fab fa-instagram"></i> Instagram</a>
                 </div>
             </div>
         </div>
@@ -643,12 +644,71 @@
             });
 
             // Hiển thị ngay top 3 dự phòng trước khi đồng bộ Supabase
+            function applyBioToIndex(bio) {
+                if (!bio) return;
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val) el.textContent = val;
+                };
+                setText("bioFullName", bio.full_name);
+                setText("bioBirthday", bio.birthday);
+                setText("bioSchool", bio.school);
+
+                const phoneEl = document.getElementById("bioPhone");
+                if (phoneEl) {
+                    phoneEl.dataset.phoneReal = bio.phone_real || "";
+                    if (phoneEl.dataset.revealed === "1") {
+                        if (bio.phone_real) phoneEl.textContent = bio.phone_real;
+                    } else {
+                        phoneEl.textContent = bio.phone_display || "09xx.xxx.xxx (Click to view)";
+                    }
+                }
+
+                const syncSocial = (id, url, label) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    if (url) {
+                        el.href = url;
+                        el.target = "_blank";
+                        el.rel = "noopener noreferrer";
+                        el.title = label;
+                    } else {
+                        el.href = "#";
+                        el.removeAttribute("target");
+                        el.removeAttribute("rel");
+                        el.title = `Chưa cập nhật link ${label}`;
+                    }
+                };
+                syncSocial("bioFacebookLink", bio.facebook_url, "Facebook");
+                syncSocial("bioInstagramLink", bio.instagram_url, "Instagram");
+
+                const fallbacks = window.POONTAGI_BIO_PHOTO_FALLBACKS || [];
+                const applyPhoto = (imgId, photoObj, fallbackSrc, defaultAlt) => {
+                    const img = document.getElementById(imgId);
+                    if (!img) return;
+                    img.alt = photoObj?.alt || defaultAlt;
+                    img.onerror = () => {
+                        img.onerror = null;
+                        if (fallbackSrc) img.src = fallbackSrc;
+                    };
+                    img.src = photoObj?.url || fallbackSrc;
+                };
+                applyPhoto("bioPhoto1", bio.photos?.[0], fallbacks[0] || "", "Khoi 1");
+                applyPhoto("bioPhoto2", bio.photos?.[1], fallbacks[1] || "", "Khoi 2");
+            }
+
+            if (window.POONTAGI_BIO_DEFAULT) {
+                applyBioToIndex(window.POONTAGI_BIO_DEFAULT);
+            }
             renderTopServices(TOP_SERVICES_FALLBACK);
 
             if (!sb) {
                 renderEmptyBox(postsListEl, "Chưa kết nối Supabase — bấm Vào diễn đàn để xem.");
                 renderEmptyBox(chatListEl, "Chưa kết nối Supabase.");
                 return;
+            }
+            if (typeof window.loadPoontagiBio === "function") {
+                window.loadPoontagiBio(sb).then(applyBioToIndex);
             }
 
             // Tải song song: top 3 dịch vụ + thống kê + 3 bài viết + 3 tin nhắn gần nhất
@@ -774,5 +834,7 @@
             }
         });
     </script>
+    <script src="chat-bubble.js"></script>
+    <script src="bio-data.js"></script>
 </body>
 </html>
