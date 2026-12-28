@@ -6,7 +6,7 @@ try {
 } catch (e) {}
 
 // Tự gắn / cập nhật favicon cho mọi trang có gọi layout.js
-const FAVICON_SRC = "poontagi_logo.png"; // đổi đúng tên file ảnh của bạn
+const FAVICON_SRC = "poontagi_logo.png"; // thêm ?v=2 nếu trình duyệt còn lưu icon cũ
 let favicon = document.querySelector('link[rel~="icon"]');
 if (!favicon) {
     favicon = document.createElement("link");
@@ -16,15 +16,6 @@ if (!favicon) {
 favicon.href = FAVICON_SRC;
 
 document.addEventListener("DOMContentLoaded", () => {
-    // (Giữ logo nhỏ trên tab trình duyệt nếu trang chưa tự gắn trong <head>)
-    const FAVICON_SRC = "logo.png"; // Đổi đúng tên file logo của bạn nếu cần
-    if (!document.querySelector('link[rel~="icon"]')) {
-        const icon = document.createElement("link");
-        icon.rel = "icon";
-        icon.href = FAVICON_SRC;
-        document.head.appendChild(icon);
-    }
-
     // 1. Tự thêm Font Awesome nếu trang chưa có (để hiện icon)
     if (!document.querySelector('link[href*="font-awesome"]')) {
         const fa = document.createElement("link");
@@ -130,17 +121,15 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "admin.html";
         }
     });
-});
 
-// 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
+    // 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
     (() => {
-        const IDLE_DELAY = 5000; // 3 phút (đổi thành 5000 nếu muốn test nhanh 5 giây)
+        const IDLE_DELAY = 3 * 60 * 1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
         const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
         const isCrushPage = currentPage === "crush.html" || currentPage === "crush";
 
-        // Tự chèn CSS cho màn hình chờ và nút nhỏ nằm ngay trên #chat-bubble
         const style = document.createElement("style");
         style.textContent = `
             #idle-curtain {
@@ -203,7 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
         document.head.appendChild(style);
 
-        // Tạo sẵn khung ảnh để trình duyệt tải trước, lúc trượt không bị chớp
         const curtain = document.createElement("div");
         curtain.id = "idle-curtain";
         curtain.setAttribute("aria-hidden", "true");
@@ -224,7 +212,6 @@ document.addEventListener("DOMContentLoaded", () => {
             curtain.classList.add("show");
             curtain.setAttribute("aria-hidden", "false");
             if (fromButton) {
-                // Giữ 0.7s tránh màn trượt lên ngay nếu tay lỡ nhích chuột lúc vừa bấm nút
                 ignoreMoveUntil = Date.now() + 700;
             }
         };
@@ -240,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
             if (isShown && e && e.type === "touchstart") {
-                return; // Để sự kiện click xử lý đóng màn, tránh chạm xuyên xuống link bên dưới
+                return;
             }
             if (e && e.type === "mousemove") {
                 if (e.clientX === lastX && e.clientY === lastY) return;
@@ -261,7 +248,6 @@ document.addEventListener("DOMContentLoaded", () => {
             window.addEventListener(evt, resetIdleTimer, { passive: true });
         });
 
-        // Click hoặc chạm thẳng vào ảnh cũng kéo lên ngay
         curtain.addEventListener("click", (e) => {
             e.stopPropagation();
             if (isShown) hideCurtain();
@@ -287,3 +273,4 @@ document.addEventListener("DOMContentLoaded", () => {
             resetIdleTimer();
         }
     })();
+});
