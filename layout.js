@@ -132,16 +132,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// 9. Chức năng ẩn: Màn hình chờ trượt xuống sau 3 phút không thao tác
+// 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
     (() => {
-        // Bỏ màn hình chờ ở trang crush (muốn bỏ thêm trang nào thì điền thêm vào ngoặc vuông)
-        const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
-        const SKIP_IDLE_PAGES = ["crush.html", "crush"];
-        if (SKIP_IDLE_PAGES.includes(currentPage)) return;
-        const IDLE_DELAY = 3*60*1000; // 3 phút (đổi thành 5000 để test nhanh 5 giây)
+        const IDLE_DELAY = 5000; // 3 phút (đổi thành 5000 nếu muốn test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
-        // Tự chèn CSS trượt lên/xuống (khỏi sửa style.css)
+        const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
+        const isCrushPage = currentPage === "crush.html" || currentPage === "crush";
+
+        // Tự chèn CSS cho màn hình chờ và nút nhỏ nằm ngay trên #chat-bubble
         const style = document.createElement("style");
         style.textContent = `
             #idle-curtain {
@@ -166,6 +165,41 @@ document.addEventListener("DOMContentLoaded", () => {
                 user-select: none;
                 -webkit-user-drag: none;
             }
+            #visit-trigger-btn {
+                position: fixed;
+                bottom: 90px;
+                right: 32px;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                border: 1px solid rgba(205, 194, 242, 0.28);
+                background: rgba(18, 14, 31, 0.78);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                color: #e6e1f2;
+                font-size: 15px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                z-index: 1000;
+                box-shadow: 0 8px 20px -6px rgba(4, 2, 10, 0.68);
+                transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+            }
+            #visit-trigger-btn:hover {
+                transform: translateY(-2px) scale(1.06);
+                background: rgba(109, 85, 184, 0.88);
+                border-color: rgba(205, 194, 242, 0.55);
+            }
+            @media (max-width: 768px) {
+                #visit-trigger-btn {
+                    bottom: 78px;
+                    right: 26px;
+                    width: 36px;
+                    height: 36px;
+                    font-size: 14px;
+                }
+            }
         `;
         document.head.appendChild(style);
 
@@ -181,13 +215,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let idleTimer = null;
         let isShown = false;
+        let ignoreMoveUntil = 0;
         let lastX = null;
         let lastY = null;
 
-        const showCurtain = () => {
+        const showCurtain = (fromButton = false) => {
             isShown = true;
             curtain.classList.add("show");
             curtain.setAttribute("aria-hidden", "false");
+            if (fromButton) {
+                // Giữ 0.7s tránh màn trượt lên ngay nếu tay lỡ nhích chuột lúc vừa bấm nút
+                ignoreMoveUntil = Date.now() + 700;
+            }
         };
 
         const hideCurtain = () => {
@@ -197,29 +236,54 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         const resetIdleTimer = (e) => {
-            // Bỏ qua mousemove ảo nếu chuột không thật sự di chuyển
+            if (e && e.target && e.target.closest && e.target.closest("#visit-trigger-btn")) {
+                return;
+            }
+            if (isShown && e && e.type === "touchstart") {
+                return; // Để sự kiện click xử lý đóng màn, tránh chạm xuyên xuống link bên dưới
+            }
             if (e && e.type === "mousemove") {
                 if (e.clientX === lastX && e.clientY === lastY) return;
                 lastX = e.clientX;
                 lastY = e.clientY;
+                if (Date.now() < ignoreMoveUntil) return;
             }
+
             if (isShown) hideCurtain();
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(showCurtain, IDLE_DELAY);
+
+            if (!isCrushPage) {
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => showCurtain(false), IDLE_DELAY);
+            }
         };
 
         ["mousemove", "mousedown", "click", "keydown", "scroll", "touchstart"].forEach((evt) => {
             window.addEventListener(evt, resetIdleTimer, { passive: true });
         });
 
-        // Click hoặc chạm thẳng vào ảnh cũng kéo lên ngay (không bấm nhầm link phía dưới)
+        // Click hoặc chạm thẳng vào ảnh cũng kéo lên ngay
         curtain.addEventListener("click", (e) => {
             e.stopPropagation();
             if (isShown) hideCurtain();
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(showCurtain, IDLE_DELAY);
+            if (!isCrushPage) {
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => showCurtain(false), IDLE_DELAY);
+            }
         });
 
-        // Bắt đầu đếm ngược khi vừa mở trang
-        resetIdleTimer();
+        if (isCrushPage) {
+            const triggerBtn = document.createElement("button");
+            triggerBtn.type = "button";
+            triggerBtn.id = "visit-trigger-btn";
+            triggerBtn.title = "Mở màn hình che";
+            triggerBtn.setAttribute("aria-label", "Mở màn hình chờ poontagi_visit");
+            triggerBtn.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            triggerBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                showCurtain(true);
+            });
+            document.body.appendChild(triggerBtn);
+        } else {
+            resetIdleTimer();
+        }
     })();
