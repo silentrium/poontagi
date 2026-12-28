@@ -5,29 +5,144 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Góp ý - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body class="cosmic-bg padding-top">
     <div class="container feedback-container">
         <h1 class="page-title center-text">Góp ý cho Admin</h1>
+
+        <div id="feedbackMessage" class="status-alert" role="status" hidden></div>
+
         <form class="retro-form" id="feedbackForm">
             <div class="form-group">
-                <label>Tên / Nickname (Bắt buộc):</label>
-                <input type="text" required placeholder="Nhập tên của bạn">
+                <label for="feedbackName">Tên / Nickname (Bắt buộc):</label>
+                <input type="text" id="feedbackName" name="sender_name" required maxlength="80" placeholder="Nhập tên của bạn">
             </div>
             <div class="form-group">
-                <label>Email (Optional):</label>
-                <input type="email" placeholder="example@mail.com">
+                <label for="feedbackEmail">Email (Optional):</label>
+                <input type="email" id="feedbackEmail" name="email" maxlength="120" placeholder="example@mail.com">
             </div>
             <div class="form-group">
-                <label>Nội dung góp ý:</label>
-                <textarea rows="6" required placeholder="Bạn muốn tụi mình thay đổi điều gì?"></textarea>
+                <label for="feedbackContent">Nội dung góp ý:</label>
+                <textarea id="feedbackContent" name="content" rows="6" required maxlength="2000" placeholder="Bạn muốn tụi mình thay đổi điều gì?"></textarea>
             </div>
-            <button type="submit" class="btn submit-btn">Gửi Góp Ý</button>
+            <button type="submit" id="feedbackSubmitBtn" class="btn submit-btn">
+                <i class="fas fa-paper-plane"></i> Gửi Góp Ý
+            </button>
         </form>
     </div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sb = window.db || window.sb;
+            const form = document.getElementById("feedbackForm");
+            const nameInput = document.getElementById("feedbackName");
+            const emailInput = document.getElementById("feedbackEmail");
+            const contentInput = document.getElementById("feedbackContent");
+            const submitBtn = document.getElementById("feedbackSubmitBtn");
+            const messageBox = document.getElementById("feedbackMessage");
+
+            function showMsg(text, type = "info") {
+                messageBox.textContent = text;
+                messageBox.className = `status-alert ${type}`;
+                messageBox.hidden = false;
+            }
+
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    submitBtn.dataset.originalHtml = submitBtn.innerHTML;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Đang gửi góp ý...";
+                } else {
+                    submitBtn.disabled = false;
+                    if (submitBtn.dataset.originalHtml) {
+                        submitBtn.innerHTML = submitBtn.dataset.originalHtml;
+                    }
+                }
+            }
+
+            if (!sb) {
+                showMsg("Không kết nối được Supabase. Hãy kiểm tra file supabase-client.js.", "error");
+                return;
+            }
+
+            // Tự điền sẵn tên & email nếu thành viên đã đăng nhập (chỉ điền khi ô đang trống)
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session?.user) {
+                    if (!emailInput.value && session.user.email) {
+                        emailInput.value = session.user.email;
+                    }
+                    if (!nameInput.value) {
+                        const { data: profile } = await sb
+                            .from("profiles")
+                            .select("display_name")
+                            .eq("id", session.user.id)
+                            .maybeSingle();
+
+                        const displayName = profile?.display_name || session.user.user_metadata?.display_name || "";
+                        if (displayName) {
+                            nameInput.value = displayName;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn("Không tự điền được thông tin tài khoản:", err);
+            }
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                messageBox.hidden = true;
+
+                const senderName = nameInput.value.trim();
+                const email = emailInput.value.trim();
+                const content = contentInput.value.trim();
+
+                if (!senderName) {
+                    nameInput.focus();
+                    showMsg("Vui lòng nhập tên hoặc nickname của bạn.", "error");
+                    return;
+                }
+                if (email && !emailInput.checkValidity()) {
+                    emailInput.focus();
+                    showMsg("Địa chỉ email chưa đúng định dạng.", "error");
+                    return;
+                }
+                if (!content) {
+                    contentInput.focus();
+                    showMsg("Vui lòng nhập nội dung góp ý.", "error");
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    // Lưu ý: KHÔNG gọi .select() sau .insert() vì khách/member không có quyền đọc bảng feedback
+                    const { error } = await sb
+                        .from("feedback")
+                        .insert({
+                            sender_name: senderName,
+                            email: email || null,
+                            content
+                        });
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    contentInput.value = "";
+                    showMsg("Cảm ơn bạn! Góp ý đã được gửi thành công tới Admin.", "success");
+                } catch (err) {
+                    showMsg("Gửi góp ý thất bại: " + (err?.message || "Vui lòng thử lại sau."), "error");
+                } finally {
+                    setLoading(false);
+                }
+            });
+        });
+    </script>
 </body>
 </html>
