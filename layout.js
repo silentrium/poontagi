@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // 9. Chức năng ẩn: Màn hình chờ trượt xuống sau 3 phút không thao tác
     (() => {
-        const IDLE_DELAY = 5000; // 3 phút (đổi thành 5000 để test nhanh 5 giây)
+        const IDLE_DELAY = 3*60*1000; // 3 phút (đổi thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
         // Tự chèn CSS trượt lên/xuống (khỏi sửa style.css)
