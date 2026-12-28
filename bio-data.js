@@ -16,7 +16,7 @@
         full_name: "Trần Minh Khôi",
         birthday: "08/11/2009",
         tagline: "TAO KHÔNG TIN ĐÂU",
-        avatar_url: "https://files.catbox.moe/h99jpp.jpg",
+        avatar_url: "https://cdn.jsdelivr.net/gh/silentrium/silentrium-img@main/tmk-clown.jpg",
         school: "[Placeholder: Tên trường cấp 3 / Đại học / Nơi làm việc]",
         hobbies: "[Placeholder: Sở thích 1, Sở thích 2, Sở thích 3...]",
         phone_display: "09xx.xxx.xxx (Click to view)",
