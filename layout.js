@@ -156,13 +156,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             #visit-trigger-btn {
                 position: fixed;
-                bottom: 90px;
-                right: 32px;
+                bottom: 32px;
+                right: 94px;
                 width: 40px;
                 height: 40px;
                 border-radius: 50%;
                 border: 1px solid rgba(205, 194, 242, 0.28);
-                background: rgba(18, 14, 31, 0.78);
+                background: rgba(18, 14, 31, 0.85);
                 backdrop-filter: blur(10px);
                 -webkit-backdrop-filter: blur(10px);
                 color: #e6e1f2;
@@ -171,19 +171,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
-                z-index: 1000;
+                z-index: 1001;
                 box-shadow: 0 8px 20px -6px rgba(4, 2, 10, 0.68);
                 transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
             }
             #visit-trigger-btn:hover {
                 transform: translateY(-2px) scale(1.06);
-                background: rgba(109, 85, 184, 0.88);
+                background: rgba(109, 85, 184, 0.90);
                 border-color: rgba(205, 194, 242, 0.55);
             }
             @media (max-width: 768px) {
                 #visit-trigger-btn {
-                    bottom: 78px;
-                    right: 26px;
+                    bottom: 26px;
+                    right: 80px;
                     width: 36px;
                     height: 36px;
                     font-size: 14px;
