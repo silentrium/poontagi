@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 9. Màn hình chờ poontagi_visit (tự trượt sau 3 phút ở trang khác; riêng crush bấm nút nhỏ trên chat bubble)
     (() => {
-        const IDLE_DELAY = 5000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
+        const IDLE_DELAY = 3*60*1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
         const IDLE_IMAGE = "poontagi_visit.png";
 
         const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
