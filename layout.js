@@ -5,6 +5,16 @@ try {
     }
 } catch (e) {}
 
+// Tự gắn / cập nhật favicon cho mọi trang có gọi layout.js
+const FAVICON_SRC = "poontagi_logo.png"; // đổi đúng tên file ảnh của bạn
+let favicon = document.querySelector('link[rel~="icon"]');
+if (!favicon) {
+    favicon = document.createElement("link");
+    favicon.rel = "icon";
+    document.head.appendChild(favicon);
+}
+favicon.href = FAVICON_SRC;
+
 document.addEventListener("DOMContentLoaded", () => {
     // (Giữ logo nhỏ trên tab trình duyệt nếu trang chưa tự gắn trong <head>)
     const FAVICON_SRC = "logo.png"; // Đổi đúng tên file logo của bạn nếu cần
