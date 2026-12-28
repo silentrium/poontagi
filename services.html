@@ -5,38 +5,773 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dịch Vụ - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .services-subtitle {
+            margin: 0 auto 24px;
+            max-width: 640px;
+            opacity: 0.88;
+            line-height: 1.55;
+        }
+
+        .services-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .services-search-wrap {
+            position: relative;
+            flex: 1 1 260px;
+            max-width: 420px;
+        }
+        .services-search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        .services-search-input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.94rem;
+            font-family: inherit;
+        }
+        .services-search-input::placeholder {
+            color: rgba(203, 213, 225, 0.6);
+        }
+        .services-count {
+            font-size: 0.9rem;
+            opacity: 0.82;
+        }
+
+        /* Menu table */
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .services-table th,
+        .services-table td {
+            vertical-align: middle;
+            text-align: left;
+            padding: 14px 12px;
+        }
+        .services-table tbody tr {
+            transition: background 0.14s ease;
+        }
+        .services-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .col-stt { width: 72px; text-align: center !important; }
+        .col-name { width: 24%; min-width: 170px; }
+        .col-desc { min-width: 240px; line-height: 1.5; }
+        .col-price { width: 120px; text-align: center !important; }
+        .col-action { width: 150px; text-align: center !important; }
+
+        .service-stt-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            height: 28px;
+            padding: 0 8px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            background: rgba(99, 102, 241, 0.25);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            color: #e0e7ff;
+        }
+        .service-name-text {
+            font-weight: 700;
+            font-size: 0.98rem;
+            line-height: 1.4;
+        }
+        .service-desc-text {
+            font-size: 0.92rem;
+            opacity: 0.9;
+            white-space: pre-wrap;
+        }
+        .service-price-pill {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            background: rgba(236, 72, 153, 0.2);
+            border: 1px solid rgba(244, 114, 182, 0.48);
+            color: #fce7f3;
+            white-space: nowrap;
+        }
+        .service-contact-btn {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .services-empty-cell {
+            text-align: center !important;
+            padding: 28px 16px !important;
+            opacity: 0.78;
+        }
+
+        /* Popup liên hệ */
+        .svc-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 22, 0.8);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 3000;
+        }
+        .svc-modal-box {
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            padding: 22px;
+            background: rgba(15, 23, 42, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f1f5f9;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+        .svc-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .svc-modal-header h2 {
+            margin: 4px 0 0;
+            font-size: 1.2rem;
+            line-height: 1.35;
+        }
+        .svc-modal-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #f8fafc;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .svc-modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .svc-modal-desc {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin: 0 0 14px;
+            white-space: pre-wrap;
+        }
+
+        .svc-template-box {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            margin-bottom: 14px;
+        }
+        .svc-template-label {
+            display: block;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .svc-template-text {
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            margin: 0 0 8px;
+            word-break: break-word;
+        }
+        .svc-channel-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .svc-msgr-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            background: #0084ff;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+        }
+        .svc-msgr-btn:hover { background: #006edb; }
+        .svc-copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .svc-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        .svc-hint {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin: 8px 0 0;
+            line-height: 1.45;
+        }
+
+        .svc-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 12px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .svc-divider::before,
+        .svc-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .svc-form .form-group {
+            margin-bottom: 12px;
+        }
+        .svc-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+        .svc-form input,
+        .svc-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(30, 41, 59, 0.82);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 0.92rem;
+        }
+        .svc-modal-status {
+            margin: 0 0 12px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+        .svc-modal-status.success {
+            background: rgba(20, 83, 45, 0.55);
+            border: 1px solid #22c55e;
+            color: #dcfce7;
+        }
+        .svc-modal-status.error {
+            background: rgba(127, 29, 29, 0.55);
+            border: 1px solid #ef4444;
+            color: #fee2e2;
+        }
+        .svc-modal-status.info {
+            background: rgba(12, 74, 110, 0.55);
+            border: 1px solid #38bdf8;
+            color: #e0f2fe;
+        }
+
+        /* Responsive dạng thẻ menu gọn đẹp trên điện thoại */
+        @media (max-width: 720px) {
+            .services-table thead {
+                display: none;
+            }
+            .services-table,
+            .services-table tbody,
+            .services-table tr,
+            .services-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .services-table tr {
+                margin-bottom: 14px;
+                padding: 12px 14px;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(15, 23, 42, 0.45);
+            }
+            .services-table td {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 7px 0;
+                text-align: right !important;
+                min-width: 0;
+            }
+            .services-table td::before {
+                content: attr(data-label);
+                font-size: 0.8rem;
+                font-weight: 600;
+                opacity: 0.72;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            .services-table td.services-empty-cell {
+                display: block;
+                text-align: center !important;
+            }
+            .services-table td.services-empty-cell::before {
+                content: none;
+            }
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
-    <!-- Navbar (Copy từ index.html) -->
-
     <div class="container services-page">
-        <h1 class="page-title center-text">Dịch Vụ Đặc Quyền</h1>
-        <p class="center-text" style="margin-bottom: 30px;">Các dịch vụ đặc biệt dành riêng cho thành viên POONTAGI.</p>
-        
+        <h1 class="page-title center-text">Menu Dịch Vụ POONTAGI</h1>
+        <p class="center-text services-subtitle">
+            Thích món nào cứ bấm nút <strong>Liên hệ</strong> ở dòng đó để nhắn qua Messenger hoặc gửi yêu cầu trực tiếp tới Admin. Chi phí sẽ được trao đổi cụ thể theo từng yêu cầu.
+        </p>
+
+        <div class="services-toolbar">
+            <div class="services-search-wrap">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="search" id="serviceSearch" class="services-search-input" placeholder="Tìm theo số thứ tự, tên hoặc chi tiết dịch vụ...">
+            </div>
+            <span id="servicesCount" class="services-count">Hiển thị 20 / 20 dịch vụ</span>
+        </div>
+
         <div class="table-wrapper">
-            <table class="data-table">
+            <table class="data-table services-table">
                 <thead>
                     <tr>
-                        <th>Tên Dịch Vụ</th>
-                        <th>Mô tả chi tiết</th>
-                        <th>Chi phí / Yêu cầu</th>
-                        <th>Thao tác</th>
+                        <th class="col-stt">STT</th>
+                        <th class="col-name">Tên dịch vụ</th>
+                        <th class="col-desc">Chi tiết dịch vụ</th>
+                        <th class="col-price">Chi phí</th>
+                        <th class="col-action">Thao tác</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>[Dịch vụ 1]</strong></td>
-                        <td>[Mô tả ngắn gọn về dịch vụ này hoạt động ra sao]</td>
-                        <td>Free</td>
-                        <td><a href="#" class="btn">Sử dụng ngay</a></td>
-                    </tr>
-                </tbody>
+                <tbody id="servicesTableBody"></tbody>
             </table>
         </div>
     </div>
+
+    <!-- Modal liên hệ đặt dịch vụ -->
+    <div id="serviceModal" class="svc-modal-backdrop" hidden>
+        <div class="svc-modal-box" role="dialog" aria-modal="true" aria-labelledby="modalServiceName">
+            <div class="svc-modal-header">
+                <div>
+                    <span id="modalServiceStt" class="service-stt-badge">#01</span>
+                    <h2 id="modalServiceName">Tên dịch vụ</h2>
+                </div>
+                <button type="button" id="closeServiceModal" class="svc-modal-close" aria-label="Đóng">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <p id="modalServiceDesc" class="svc-modal-desc"></p>
+
+            <div class="svc-template-box">
+                <span class="svc-template-label">Lời nhắn mẫu (bấm copy rồi dán vào Messenger nếu muốn):</span>
+                <p id="modalTemplateText" class="svc-template-text"></p>
+                <div class="svc-channel-row">
+                    <a id="modalMessengerBtn" href="#" target="_blank" rel="noopener noreferrer" class="svc-msgr-btn" hidden>
+                        <i class="fab fa-facebook-messenger"></i> Nhắn qua Messenger
+                    </a>
+                    <button type="button" id="modalCopyBtn" class="svc-copy-btn">
+                        <i class="fas fa-copy"></i> Copy lời nhắn
+                    </button>
+                </div>
+                <p id="modalMsgrHint" class="svc-hint"></p>
+            </div>
+
+            <div class="svc-divider">Hoặc gửi yêu cầu ngay trên web</div>
+
+            <div id="modalStatus" class="svc-modal-status" role="status" hidden></div>
+
+            <form id="serviceRequestForm" class="svc-form">
+                <div class="form-group">
+                    <label for="reqSenderName">Tên / Nickname của bạn <span class="required-mark">*</span></label>
+                    <input type="text" id="reqSenderName" required maxlength="80" placeholder="Ví dụ: Minh Anh">
+                </div>
+                <div class="form-group">
+                    <label for="reqSenderEmail">Email (tùy chọn)</label>
+                    <input type="email" id="reqSenderEmail" maxlength="120" placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="reqSenderNote">Link FB / SĐT / Ghi chú yêu cầu <span class="required-mark">*</span></label>
+                    <textarea id="reqSenderNote" rows="3" required maxlength="1500" placeholder="Ghi rõ cách Admin liên hệ lại (link FB, IG, Zalo...) và yêu cầu thêm nếu có."></textarea>
+                </div>
+                <button type="submit" id="reqSubmitBtn" class="btn btn-primary full-width">
+                    <i class="fas fa-paper-plane"></i> Gửi yêu cầu tới Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        // Điền link Messenger của bạn vào đây (VD: "https://m.me/ten_page_hoac_username")
+        // Để chuỗi rỗng "" nếu tạm thời chỉ muốn khách gửi yêu cầu qua form trên web.
+        const DEFAULT_MESSENGER_URL = "";
+
+        // Menu 20 dịch vụ (chỉnh thẳng name & desc ở đây, chi phí luôn hiển thị "Liên hệ")
+        const DEFAULT_SERVICES = [
+            { name: "[Dịch vụ 01]", desc: "[Mô tả chi tiết dịch vụ 01 tại đây]" },
+            { name: "[Dịch vụ 02]", desc: "[Mô tả chi tiết dịch vụ 02 tại đây]" },
+            { name: "[Dịch vụ 03]", desc: "[Mô tả chi tiết dịch vụ 03 tại đây]" },
+            { name: "[Dịch vụ 04]", desc: "[Mô tả chi tiết dịch vụ 04 tại đây]" },
+            { name: "[Dịch vụ 05]", desc: "[Mô tả chi tiết dịch vụ 05 tại đây]" },
+            { name: "[Dịch vụ 06]", desc: "[Mô tả chi tiết dịch vụ 06 tại đây]" },
+            { name: "[Dịch vụ 07]", desc: "[Mô tả chi tiết dịch vụ 07 tại đây]" },
+            { name: "[Dịch vụ 08]", desc: "[Mô tả chi tiết dịch vụ 08 tại đây]" },
+            { name: "[Dịch vụ 09]", desc: "[Mô tả chi tiết dịch vụ 09 tại đây]" },
+            { name: "[Dịch vụ 10]", desc: "[Mô tả chi tiết dịch vụ 10 tại đây]" },
+            { name: "[Dịch vụ 11]", desc: "[Mô tả chi tiết dịch vụ 11 tại đây]" },
+            { name: "[Dịch vụ 12]", desc: "[Mô tả chi tiết dịch vụ 12 tại đây]" },
+            { name: "[Dịch vụ 13]", desc: "[Mô tả chi tiết dịch vụ 13 tại đây]" },
+            { name: "[Dịch vụ 14]", desc: "[Mô tả chi tiết dịch vụ 14 tại đây]" },
+            { name: "[Dịch vụ 15]", desc: "[Mô tả chi tiết dịch vụ 15 tại đây]" },
+            { name: "[Dịch vụ 16]", desc: "[Mô tả chi tiết dịch vụ 16 tại đây]" },
+            { name: "[Dịch vụ 17]", desc: "[Mô tả chi tiết dịch vụ 17 tại đây]" },
+            { name: "[Dịch vụ 18]", desc: "[Mô tả chi tiết dịch vụ 18 tại đây]" },
+            { name: "[Dịch vụ 19]", desc: "[Mô tả chi tiết dịch vụ 19 tại đây]" },
+            { name: "[Dịch vụ 20]", desc: "[Mô tả chi tiết dịch vụ 20 tại đây]" }
+        ];
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sb = window.db || window.sb;
+            const tableBody = document.getElementById("servicesTableBody");
+            const searchInput = document.getElementById("serviceSearch");
+            const countLabel = document.getElementById("servicesCount");
+
+            const modal = document.getElementById("serviceModal");
+            const closeBtn = document.getElementById("closeServiceModal");
+            const modalStt = document.getElementById("modalServiceStt");
+            const modalName = document.getElementById("modalServiceName");
+            const modalDesc = document.getElementById("modalServiceDesc");
+            const modalTemplate = document.getElementById("modalTemplateText");
+            const modalMsgrBtn = document.getElementById("modalMessengerBtn");
+            const modalCopyBtn = document.getElementById("modalCopyBtn");
+            const modalMsgrHint = document.getElementById("modalMsgrHint");
+            const modalStatus = document.getElementById("modalStatus");
+
+            const reqForm = document.getElementById("serviceRequestForm");
+            const reqName = document.getElementById("reqSenderName");
+            const reqEmail = document.getElementById("reqSenderEmail");
+            const reqNote = document.getElementById("reqSenderNote");
+            const reqSubmitBtn = document.getElementById("reqSubmitBtn");
+
+            let services = DEFAULT_SERVICES.map((item, idx) => ({
+                stt: idx + 1,
+                name: item.name,
+                desc: item.desc
+            }));
+            let activeMessengerUrl = DEFAULT_MESSENGER_URL;
+            let selectedService = null;
+
+            function isSafeHttpUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function padStt(num) {
+                return String(num).padStart(2, "0");
+            }
+
+            function showModalStatus(text, type = "info") {
+                modalStatus.textContent = text;
+                modalStatus.className = `svc-modal-status ${type}`;
+                modalStatus.hidden = false;
+            }
+
+            function buildTemplateMessage(svc) {
+                return `Chào Admin POONTAGI, mình muốn liên hệ dịch vụ #${padStt(svc.stt)}: ${svc.name}`;
+            }
+
+            async function copyText(text) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            function renderTable() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                const filtered = services.filter((svc) => {
+                    if (!keyword) return true;
+                    return (
+                        padStt(svc.stt).includes(keyword) ||
+                        String(svc.stt).includes(keyword) ||
+                        svc.name.toLowerCase().includes(keyword) ||
+                        svc.desc.toLowerCase().includes(keyword)
+                    );
+                });
+
+                countLabel.textContent = `Hiển thị ${filtered.length} / ${services.length} dịch vụ`;
+                tableBody.innerHTML = "";
+
+                if (!filtered.length) {
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.colSpan = 5;
+                    td.className = "services-empty-cell";
+                    td.textContent = "Không tìm thấy dịch vụ nào khớp từ khóa.";
+                    tr.appendChild(td);
+                    tableBody.appendChild(tr);
+                    return;
+                }
+
+                filtered.forEach((svc) => {
+                    const tr = document.createElement("tr");
+
+                    const tdStt = document.createElement("td");
+                    tdStt.className = "col-stt";
+                    tdStt.dataset.label = "STT";
+                    const sttBadge = document.createElement("span");
+                    sttBadge.className = "service-stt-badge";
+                    sttBadge.textContent = padStt(svc.stt);
+                    tdStt.appendChild(sttBadge);
+
+                    const tdName = document.createElement("td");
+                    tdName.className = "col-name";
+                    tdName.dataset.label = "Tên dịch vụ";
+                    const nameSpan = document.createElement("span");
+                    nameSpan.className = "service-name-text";
+                    nameSpan.textContent = svc.name;
+                    tdName.appendChild(nameSpan);
+
+                    const tdDesc = document.createElement("td");
+                    tdDesc.className = "col-desc";
+                    tdDesc.dataset.label = "Chi tiết";
+                    const descSpan = document.createElement("span");
+                    descSpan.className = "service-desc-text";
+                    descSpan.textContent = svc.desc;
+                    tdDesc.appendChild(descSpan);
+
+                    const tdPrice = document.createElement("td");
+                    tdPrice.className = "col-price";
+                    tdPrice.dataset.label = "Chi phí";
+                    const priceSpan = document.createElement("span");
+                    priceSpan.className = "service-price-pill";
+                    priceSpan.textContent = "Liên hệ";
+                    tdPrice.appendChild(priceSpan);
+
+                    const tdAction = document.createElement("td");
+                    tdAction.className = "col-action";
+                    tdAction.dataset.label = "Thao tác";
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "btn btn-primary service-contact-btn";
+                    btn.innerHTML = '<i class="fas fa-comments"></i> Liên hệ';
+                    btn.addEventListener("click", () => openModal(svc));
+                    tdAction.appendChild(btn);
+
+                    tr.append(tdStt, tdName, tdDesc, tdPrice, tdAction);
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            function openModal(svc) {
+                selectedService = svc;
+                modalStt.textContent = `#${padStt(svc.stt)}`;
+                modalName.textContent = svc.name;
+                modalDesc.textContent = svc.desc;
+                modalTemplate.textContent = buildTemplateMessage(svc);
+                modalStatus.hidden = true;
+
+                if (activeMessengerUrl && isSafeHttpUrl(activeMessengerUrl)) {
+                    modalMsgrBtn.href = activeMessengerUrl;
+                    modalMsgrBtn.hidden = false;
+                    modalMsgrHint.textContent =
+                        "Mẹo: bấm Nhắn qua Messenger sẽ tự copy lời nhắn mẫu, bạn chỉ cần dán (Ctrl+V / giữ để Dán) vào khung chat.";
+                } else {
+                    modalMsgrBtn.hidden = true;
+                    modalMsgrHint.textContent =
+                        "Admin chưa gắn link Messenger — bạn có thể copy lời nhắn mẫu hoặc gửi yêu cầu trực tiếp ở form bên dưới.";
+                }
+
+                modal.hidden = false;
+            }
+
+            function closeModal() {
+                modal.hidden = true;
+                selectedService = null;
+            }
+
+            closeBtn.addEventListener("click", closeModal);
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) closeModal();
+            });
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !modal.hidden) closeModal();
+            });
+
+            modalCopyBtn.addEventListener("click", async () => {
+                if (!selectedService) return;
+                const ok = await copyText(buildTemplateMessage(selectedService));
+                if (ok) {
+                    showModalStatus("Đã copy lời nhắn mẫu! Bạn có thể dán vào Messenger.", "success");
+                } else {
+                    showModalStatus("Không tự copy được, bạn bôi đen dòng lời nhắn mẫu phía trên rồi copy thủ công nhé.", "info");
+                }
+            });
+
+            modalMsgrBtn.addEventListener("click", () => {
+                if (!selectedService) return;
+                copyText(buildTemplateMessage(selectedService));
+            });
+
+            searchInput.addEventListener("input", renderTable);
+
+            // Render 20 placeholder ngay lập tức trước khi kiểm tra Supabase
+            renderTable();
+
+            if (!sb) return;
+
+            // Tùy chọn: nếu trong admin.html -> site_content có key "services", tự ghi đè danh sách mới
+            try {
+                const { data: row } = await sb
+                    .from("site_content")
+                    .select("value")
+                    .eq("key", "services")
+                    .maybeSingle();
+
+                const val = row?.value;
+                const rawItems = Array.isArray(val)
+                    ? val
+                    : (val && Array.isArray(val.items) ? val.items : null);
+
+                if (val && typeof val.messenger_url === "string" && isSafeHttpUrl(val.messenger_url.trim())) {
+                    activeMessengerUrl = val.messenger_url.trim();
+                }
+
+                if (rawItems && rawItems.length > 0) {
+                    services = rawItems
+                        .filter((item) => item && typeof item.name === "string" && item.name.trim())
+                        .map((item, idx) => ({
+                            stt: idx + 1,
+                            name: item.name.trim(),
+                            desc: String(item.desc || item.description || "").trim()
+                        }));
+                    renderTable();
+                }
+            } catch {
+                // Giữ nguyên danh sách DEFAULT_SERVICES
+            }
+
+            // Tự điền tên/email nếu đang đăng nhập
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session?.user) {
+                    if (!reqEmail.value && session.user.email) {
+                        reqEmail.value = session.user.email;
+                    }
+                    if (!reqName.value) {
+                        const { data: profile } = await sb
+                            .from("profiles")
+                            .select("display_name")
+                            .eq("id", session.user.id)
+                            .maybeSingle();
+                        const dName = profile?.display_name || session.user.user_metadata?.display_name || "";
+                        if (dName) reqName.value = dName;
+                    }
+                }
+            } catch {
+                // Bỏ qua nếu chưa đăng nhập
+            }
+
+            // Gửi yêu cầu dịch vụ thẳng về bảng feedback (Admin xem tại admin.html -> Xem Góp ý)
+            reqForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!selectedService) return;
+
+                const senderName = reqName.value.trim();
+                const email = reqEmail.value.trim();
+                const note = reqNote.value.trim();
+
+                if (!senderName) {
+                    reqName.focus();
+                    showModalStatus("Vui lòng nhập tên hoặc nickname.", "error");
+                    return;
+                }
+                if (email && !reqEmail.checkValidity()) {
+                    reqEmail.focus();
+                    showModalStatus("Email chưa đúng định dạng.", "error");
+                    return;
+                }
+                if (!note) {
+                    reqNote.focus();
+                    showModalStatus("Vui lòng ghi thông tin liên hệ lại (link FB/IG/SĐT) hoặc ghi chú yêu cầu.", "error");
+                    return;
+                }
+
+                const fullContent =
+                    `[Yêu cầu Dịch vụ #${padStt(selectedService.stt)}] ${selectedService.name}\n` +
+                    `Chi phí: Liên hệ\n` +
+                    `Thông tin liên hệ & ghi chú:\n${note}`;
+
+                reqSubmitBtn.disabled = true;
+                reqSubmitBtn.textContent = "Đang gửi yêu cầu...";
+
+                try {
+                    // Không gọi .select() sau .insert() để khớp quyền RLS của bảng feedback
+                    const { error } = await sb.from("feedback").insert({
+                        sender_name: senderName,
+                        email: email || null,
+                        content: fullContent
+                    });
+                    if (error) throw error;
+
+                    reqNote.value = "";
+                    showModalStatus("Đã gửi yêu cầu thành công! Admin sẽ xem trong mục Góp ý và liên hệ lại bạn sớm.", "success");
+                } catch (err) {
+                    showModalStatus("Gửi yêu cầu thất bại: " + (err?.message || "Vui lòng thử lại sau."), "error");
+                } finally {
+                    reqSubmitBtn.disabled = false;
+                    reqSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Gửi yêu cầu tới Admin';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
