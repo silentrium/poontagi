@@ -23,15 +23,20 @@
             <!-- Cột trái: Thẻ Avatar & thông tin nhanh -->
             <aside class="glass-card profile-sidebar center-text">
                 <div class="avatar-upload-wrap">
-                    <img id="profileAvatarPreview" src="https://via.placeholder.com/160" alt="Avatar người dùng" class="main-avatar profile-avatar">
+                    <img
+                        id="profileAvatarPreview"
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' fill='%231f2440'/%3E%3Ccircle cx='80' cy='60' r='28' fill='%23c7d2fe'/%3E%3Cpath d='M28 142c6-30 28-46 52-46s46 16 52 46' fill='%23c7d2fe'/%3E%3C/svg%3E"
+                        alt="Avatar người dùng"
+                        class="main-avatar profile-avatar"
+                    >
                     <label for="avatarFileInput" class="avatar-edit-btn" title="Đổi ảnh đại diện">
                         <i class="fas fa-camera"></i>
                     </label>
                     <input type="file" id="avatarFileInput" accept="image/*" hidden>
                 </div>
 
-                <h2 id="profileDisplayName" class="profile-name">Khách POONTAGI</h2>
-                <p id="profileEmail" class="profile-email">Chưa đăng nhập</p>
+                <h2 id="profileDisplayName" class="profile-name">Đang tải...</h2>
+                <p id="profileEmail" class="profile-email">...</p>
                 <span id="profileRole" class="role-badge">Member</span>
 
                 <div class="profile-stats">
@@ -52,8 +57,11 @@
                     <a href="edit_posts.html" class="btn full-width">
                         <i class="fas fa-pen-to-square"></i> Quản lý bài viết
                     </a>
-                    <a href="login.html" class="btn btn-subtle full-width">
-                        <i class="fas fa-right-to-bracket"></i> Chuyển / Đăng nhập tài khoản
+                    <a href="admin.html" id="adminPanelLink" class="btn full-width" hidden>
+                        <i class="fas fa-shield-halved"></i> Trang quản trị
+                    </a>
+                    <a href="forum.html" class="btn btn-subtle full-width">
+                        <i class="fas fa-comments"></i> Về diễn đàn
                     </a>
                 </div>
             </aside>
@@ -64,7 +72,7 @@
                 <form id="profileForm">
                     <div class="form-group">
                         <label for="editDisplayName">Tên hiển thị / Nickname</label>
-                        <input type="text" id="editDisplayName" maxlength="40" placeholder="Nhập nickname bạn muốn hiển thị">
+                        <input type="text" id="editDisplayName" required maxlength="40" placeholder="Nhập nickname bạn muốn hiển thị">
                     </div>
 
                     <div class="form-group">
@@ -78,7 +86,7 @@
                     </div>
 
                     <div class="form-actions-row">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" id="saveProfileBtn" class="btn btn-primary">
                             <i class="fas fa-floppy-disk"></i> Lưu thay đổi
                         </button>
                         <a href="forum.html" class="btn">Về diễn đàn</a>
@@ -90,59 +98,316 @@
                 <div class="account-meta-box">
                     <h3><i class="fas fa-circle-info"></i> Thông tin tài khoản</h3>
                     <ul class="meta-list">
-                        <li><strong>Trạng thái:</strong> <span id="accountStatus">Bản xem trước (chưa nối Supabase)</span></li>
+                        <li><strong>Trạng thái:</strong> <span id="accountStatus">Đang kiểm tra...</span></li>
                         <li><strong>Ngày tham gia:</strong> <span id="accountJoinDate">—</span></li>
-                        <li><strong>Quyền truy cập:</strong> <span id="accountPerm">Xem web, đăng bài & bình luận</span></li>
+                        <li><strong>Quyền truy cập:</strong> <span id="accountPerm">—</span></li>
                     </ul>
                 </div>
             </section>
         </div>
     </div>
 
-    <script>
-        const avatarInput = document.getElementById("avatarFileInput");
-        const avatarPreview = document.getElementById("profileAvatarPreview");
-        const profileMessage = document.getElementById("profileMessage");
-        let lastAvatarUrl = null;
-
-        function showProfileMsg(text, type = "info") {
-            profileMessage.textContent = text;
-            profileMessage.className = `status-alert ${type}`;
-            profileMessage.hidden = false;
-        }
-
-        avatarInput.addEventListener("change", (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            if (!file.type.startsWith("image/")) {
-                showProfileMsg("Vui lòng chọn file ảnh hợp lệ.", "error");
-                return;
-            }
-            if (lastAvatarUrl) URL.revokeObjectURL(lastAvatarUrl);
-            lastAvatarUrl = URL.createObjectURL(file);
-            avatarPreview.src = lastAvatarUrl;
-            showProfileMsg("Đã xem trước ảnh đại diện mới. Bấm \"Lưu thay đổi\" sau khi nối Supabase Storage.", "info");
-        });
-
-        document.getElementById("profileForm").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const newName = document.getElementById("editDisplayName").value.trim();
-            if (newName) {
-                document.getElementById("profileDisplayName").textContent = newName;
-            }
-            showProfileMsg("Đã cập nhật giao diện tạm thời. Khi nối bảng profiles trên Supabase, dữ liệu sẽ được lưu vĩnh viễn.", "success");
-        });
-
-        document.getElementById("logoutBtn").addEventListener("click", () => {
-            if (confirm("Bạn muốn quay về trang đăng nhập?")) {
-                window.location.href = "login.html";
-            }
-        });
-    </script>
     <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' fill='%231f2440'/%3E%3Ccircle cx='80' cy='60' r='28' fill='%23c7d2fe'/%3E%3Cpath d='M28 142c6-30 28-46 52-46s46 16 52 46' fill='%23c7d2fe'/%3E%3C/svg%3E";
+            const MAX_AVATAR_BYTES = 3 * 1024 * 1024; // khớp giới hạn 3 MB của bucket avatars
+            const MAX_RAW_SELECT_BYTES = 15 * 1024 * 1024;
+
+            const sb = window.db || window.sb;
+            const avatarInput = document.getElementById("avatarFileInput");
+            const avatarPreview = document.getElementById("profileAvatarPreview");
+            const profileMessage = document.getElementById("profileMessage");
+            const profileForm = document.getElementById("profileForm");
+            const saveProfileBtn = document.getElementById("saveProfileBtn");
+            const logoutBtn = document.getElementById("logoutBtn");
+
+            let currentUser = null;
+            let currentAvatarUrl = "";
+            let pendingAvatarFile = null;
+            let lastPreviewObjectUrl = null;
+
+            function showProfileMsg(text, type = "info") {
+                profileMessage.textContent = text;
+                profileMessage.className = `status-alert ${type}`;
+                profileMessage.hidden = false;
+            }
+
+            function setButtonLoading(btn, isLoading, loadingText) {
+                if (!btn) return;
+                if (isLoading) {
+                    btn.dataset.originalHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.textContent = loadingText;
+                } else {
+                    btn.disabled = false;
+                    if (btn.dataset.originalHtml) {
+                        btn.innerHTML = btn.dataset.originalHtml;
+                    }
+                }
+            }
+
+            function setAvatarSrc(url) {
+                avatarPreview.onerror = () => {
+                    avatarPreview.onerror = null;
+                    avatarPreview.src = DEFAULT_AVATAR;
+                };
+                avatarPreview.src = url || DEFAULT_AVATAR;
+            }
+
+            function isValidHttpUrl(value) {
+                try {
+                    const parsed = new URL(value);
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            // Nén ảnh avatar về tối đa 512px (WebP/JPEG) để nhẹ và tiết kiệm kho 1 GB
+            async function prepareAvatarUpload(file) {
+                if (file.type === "image/gif") {
+                    if (file.size > MAX_AVATAR_BYTES) {
+                        throw new Error("Ảnh GIF vượt quá 3 MB. Vui lòng chọn GIF nhỏ hơn hoặc ảnh tĩnh.");
+                    }
+                    return { blob: file, ext: "gif", contentType: "image/gif" };
+                }
+
+                const imgUrl = URL.createObjectURL(file);
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.onload = () => resolve(el);
+                        el.onerror = () => reject(new Error("Không đọc được file ảnh này."));
+                        el.src = imgUrl;
+                    });
+
+                    const maxSize = 512;
+                    let width = img.naturalWidth || img.width;
+                    let height = img.naturalHeight || img.height;
+
+                    if (width > maxSize || height > maxSize) {
+                        const ratio = Math.min(maxSize / width, maxSize / height);
+                        width = Math.max(1, Math.round(width * ratio));
+                        height = Math.max(1, Math.round(height * ratio));
+                    }
+
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const toBlob = (type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+                    let blob = await toBlob("image/webp", 0.85);
+                    let ext = "webp";
+                    let contentType = "image/webp";
+
+                    // Safari cũ có thể trả về PNG thay vì WebP -> chuyển sang JPEG cho nhẹ
+                    if (!blob || blob.type !== "image/webp") {
+                        blob = await toBlob("image/jpeg", 0.85);
+                        ext = "jpg";
+                        contentType = "image/jpeg";
+                    }
+
+                    if (!blob) throw new Error("Không thể nén ảnh đại diện.");
+                    if (blob.size > MAX_AVATAR_BYTES) {
+                        throw new Error("Ảnh sau khi nén vẫn lớn hơn 3 MB. Vui lòng chọn ảnh khác.");
+                    }
+
+                    return { blob, ext, contentType };
+                } finally {
+                    URL.revokeObjectURL(imgUrl);
+                }
+            }
+
+            if (!sb) {
+                showProfileMsg("Không kết nối được Supabase. Hãy kiểm tra file supabase-client.js.", "error");
+                return;
+            }
+
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session || !session.user) {
+                window.location.replace("login.html");
+                return;
+            }
+            currentUser = session.user;
+
+            // Tải song song hồ sơ, quyền và thống kê
+            const [profileRes, roleRes, postsRes, commentsRes] = await Promise.all([
+                sb.from("profiles")
+                    .select("display_name, avatar_url, bio, social_url, created_at")
+                    .eq("id", currentUser.id)
+                    .maybeSingle(),
+                sb.from("user_roles")
+                    .select("role")
+                    .eq("user_id", currentUser.id)
+                    .maybeSingle(),
+                sb.from("posts")
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", currentUser.id),
+                sb.from("comments")
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", currentUser.id)
+            ]);
+
+            if (profileRes.error) {
+                showProfileMsg("Không tải được dữ liệu hồ sơ: " + profileRes.error.message, "error");
+            }
+
+            const profile = profileRes.data || {};
+            const isAdmin = roleRes.data?.role === "admin";
+            const displayName = profile.display_name || currentUser.user_metadata?.display_name || "Member";
+            currentAvatarUrl = profile.avatar_url || currentUser.user_metadata?.avatar_url || "";
+
+            setAvatarSrc(currentAvatarUrl);
+            document.getElementById("profileDisplayName").textContent = displayName;
+            document.getElementById("profileEmail").textContent = currentUser.email || "";
+
+            const roleBadge = document.getElementById("profileRole");
+            roleBadge.textContent = isAdmin ? "Admin" : "Member";
+            roleBadge.classList.toggle("admin", isAdmin);
+
+            document.getElementById("adminPanelLink").hidden = !isAdmin;
+            document.getElementById("statPosts").textContent = postsRes.count ?? 0;
+            document.getElementById("statComments").textContent = commentsRes.count ?? 0;
+
+            document.getElementById("editDisplayName").value = displayName;
+            document.getElementById("editBio").value = profile.bio || "";
+            document.getElementById("editSocial").value = profile.social_url || "";
+
+            document.getElementById("accountStatus").textContent = "Đã đăng nhập (đồng bộ Supabase)";
+            const joinSource = profile.created_at || currentUser.created_at;
+            document.getElementById("accountJoinDate").textContent = joinSource
+                ? new Date(joinSource).toLocaleDateString("vi-VN")
+                : "—";
+            document.getElementById("accountPerm").textContent = isAdmin
+                ? "Quản trị viên (toàn quyền nội dung, góp ý & Raw Source)"
+                : "Thành viên (đăng bài, quản lý bài của mình & bình luận)";
+
+            // Xem trước avatar khi chọn file
+            avatarInput.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith("image/")) {
+                    avatarInput.value = "";
+                    showProfileMsg("Vui lòng chọn file ảnh hợp lệ.", "error");
+                    return;
+                }
+                if (file.size > MAX_RAW_SELECT_BYTES) {
+                    avatarInput.value = "";
+                    showProfileMsg("File ảnh gốc quá nặng (> 15 MB). Vui lòng chọn ảnh nhẹ hơn.", "error");
+                    return;
+                }
+
+                pendingAvatarFile = file;
+                if (lastPreviewObjectUrl) URL.revokeObjectURL(lastPreviewObjectUrl);
+                lastPreviewObjectUrl = URL.createObjectURL(file);
+                setAvatarSrc(lastPreviewObjectUrl);
+                showProfileMsg("Đã xem trước ảnh đại diện mới. Bấm \"Lưu thay đổi\" để cập nhật.", "info");
+            });
+
+            // Lưu hồ sơ & upload avatar
+            profileForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const newName = document.getElementById("editDisplayName").value.trim();
+                const newBio = document.getElementById("editBio").value.trim();
+                const newSocial = document.getElementById("editSocial").value.trim();
+
+                if (!newName) {
+                    showProfileMsg("Tên hiển thị không được để trống.", "error");
+                    return;
+                }
+                if (newSocial && !isValidHttpUrl(newSocial)) {
+                    showProfileMsg("Link mạng xã hội phải bắt đầu bằng http:// hoặc https://", "error");
+                    return;
+                }
+
+                setButtonLoading(saveProfileBtn, true, "Đang lưu...");
+
+                try {
+                    let finalAvatarUrl = currentAvatarUrl;
+
+                    if (pendingAvatarFile) {
+                        const { blob, ext, contentType } = await prepareAvatarUpload(pendingAvatarFile);
+                        const storagePath = `${currentUser.id}/avatar.${ext}`;
+
+                        const { error: uploadError } = await sb.storage
+                            .from("avatars")
+                            .upload(storagePath, blob, {
+                                upsert: true,
+                                contentType,
+                                cacheControl: "3600"
+                            });
+
+                        if (uploadError) {
+                            throw new Error("Upload ảnh thất bại: " + uploadError.message);
+                        }
+
+                        const { data: urlData } = sb.storage.from("avatars").getPublicUrl(storagePath);
+                        finalAvatarUrl = `${urlData.publicUrl}?v=${Date.now()}`;
+                    }
+
+                    const { error: updateError } = await sb
+                        .from("profiles")
+                        .update({
+                            display_name: newName,
+                            bio: newBio,
+                            social_url: newSocial,
+                            avatar_url: finalAvatarUrl || null
+                        })
+                        .eq("id", currentUser.id)
+                        .select("id")
+                        .single();
+
+                    if (updateError) {
+                        throw new Error("Không lưu được hồ sơ: " + updateError.message);
+                    }
+
+                    // Đồng bộ thêm user_metadata (không làm gián đoạn nếu bước phụ này lỗi)
+                    await sb.auth.updateUser({
+                        data: {
+                            display_name: newName,
+                            avatar_url: finalAvatarUrl || null
+                        }
+                    });
+
+                    currentAvatarUrl = finalAvatarUrl;
+                    pendingAvatarFile = null;
+                    avatarInput.value = "";
+                    if (lastPreviewObjectUrl) {
+                        URL.revokeObjectURL(lastPreviewObjectUrl);
+                        lastPreviewObjectUrl = null;
+                    }
+
+                    setAvatarSrc(currentAvatarUrl);
+                    document.getElementById("profileDisplayName").textContent = newName;
+
+                    if (typeof window.syncNavbarAuth === "function") {
+                        await window.syncNavbarAuth();
+                    }
+
+                    showProfileMsg("Đã lưu hồ sơ thành công!", "success");
+                } catch (err) {
+                    showProfileMsg(err.message || "Có lỗi xảy ra khi lưu hồ sơ.", "error");
+                } finally {
+                    setButtonLoading(saveProfileBtn, false);
+                }
+            });
+
+            // Đăng xuất
+            logoutBtn.addEventListener("click", async () => {
+                if (!confirm("Bạn có chắc muốn đăng xuất khỏi POONTAGI?")) return;
+                setButtonLoading(logoutBtn, true, "Đang đăng xuất...");
+                await sb.auth.signOut();
+                window.location.href = "login.html";
+            });
+        });
+    </script>
 </body>
 </html>
