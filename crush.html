@@ -6,74 +6,1170 @@
     <title>Hành trình Crush - POONTAGI</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .crush-page {
+            padding-bottom: 40px;
+        }
+        .crush-subtitle {
+            max-width: 680px;
+            margin: 0 auto 24px;
+            opacity: 0.88;
+            line-height: 1.55;
+        }
+
+        /* Thanh Tab chính */
+        .crush-page .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+        .crush-page .tab-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.65);
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+        .crush-page .tab-link:hover {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: rgba(129, 140, 248, 0.55);
+        }
+        .crush-page .tab-link.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(236, 72, 153, 0.78));
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.28);
+        }
+        .crush-page .tab-link.summary-tab.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.8), rgba(56, 189, 248, 0.8));
+        }
+        .tab-count-pill {
+            font-size: 0.74rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        /* Header của mỗi tab Crush */
+        .crush-hero-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+        .crush-hero-info h2 {
+            margin: 0 0 6px;
+            font-size: 1.35rem;
+            color: #f8fafc;
+        }
+        .crush-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            font-size: 0.86rem;
+            color: #cbd5e1;
+        }
+        .crush-meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .crush-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .crush-status-badge.active {
+            background: rgba(236, 72, 153, 0.22);
+            border: 1px solid rgba(244, 114, 182, 0.52);
+            color: #fce7f3;
+        }
+        .crush-status-badge.ended {
+            background: rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: #e2e8f0;
+        }
+        .crush-status-badge.pending {
+            background: rgba(99, 102, 241, 0.22);
+            border: 1px solid rgba(129, 140, 248, 0.5);
+            color: #e0e7ff;
+        }
+
+        .crush-note-line {
+            width: 100%;
+            margin: 6px 0 0;
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        /* Thanh lọc combo PPT / Doc / Excel / Flipbook */
+        .crush-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+        .doc-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.62);
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .doc-filter-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+        .doc-filter-btn.active {
+            background: rgba(99, 102, 241, 0.42);
+            border-color: rgba(129, 140, 248, 0.72);
+            color: #fff;
+        }
+
+        /* Danh sách thẻ tài liệu nhúng */
+        .crush-docs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .crush-doc-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+        }
+        .crush-doc-card[data-doc-type="ppt"] { border-top: 3px solid #fb923c; }
+        .crush-doc-card[data-doc-type="doc"] { border-top: 3px solid #60a5fa; }
+        .crush-doc-card[data-doc-type="xlsx"] { border-top: 3px solid #4ade80; }
+        .crush-doc-card[data-doc-type="flipbook"] { border-top: 3px solid #f472b6; }
+        .crush-doc-card[data-doc-type="pdf"] { border-top: 3px solid #f87171; }
+
+        .crush-doc-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.5);
+        }
+        .crush-doc-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 220px;
+        }
+        .crush-doc-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .crush-doc-card[data-doc-type="ppt"] .crush-doc-icon { color: #fb923c; background: rgba(251, 146, 60, 0.16); }
+        .crush-doc-card[data-doc-type="doc"] .crush-doc-icon { color: #60a5fa; background: rgba(96, 165, 250, 0.16); }
+        .crush-doc-card[data-doc-type="xlsx"] .crush-doc-icon { color: #4ade80; background: rgba(74, 222, 128, 0.16); }
+        .crush-doc-card[data-doc-type="flipbook"] .crush-doc-icon { color: #f472b6; background: rgba(244, 114, 182, 0.16); }
+        .crush-doc-card[data-doc-type="pdf"] .crush-doc-icon { color: #f87171; background: rgba(248, 113, 113, 0.16); }
+
+        .crush-doc-title-text {
+            min-width: 0;
+        }
+        .crush-doc-title-text h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #f8fafc;
+            line-height: 1.3;
+        }
+        .crush-doc-title-text span {
+            display: block;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .crush-doc-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .doc-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            font-size: 0.8rem;
+            font-weight: 500;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .doc-action-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .crush-doc-desc {
+            padding: 10px 16px 0;
+            margin: 0;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .crush-iframe-wrap {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-top: 12px;
+            background: rgba(2, 6, 23, 0.72);
+        }
+        .crush-iframe-wrap.type-ppt { height: 470px; }
+        .crush-iframe-wrap.type-xlsx { height: 540px; }
+        .crush-iframe-wrap.type-doc { height: 580px; }
+        .crush-iframe-wrap.type-flipbook { height: 520px; }
+        .crush-iframe-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #fff;
+        }
+        .crush-iframe-wrap:fullscreen,
+        .crush-iframe-wrap:-webkit-full-screen {
+            margin: 0;
+            height: 100vh;
+            background: #020617;
+        }
+
+        .crush-doc-placeholder {
+            padding: 36px 20px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+        .crush-doc-placeholder i {
+            font-size: 2.3rem;
+            opacity: 0.55;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .crush-doc-placeholder strong {
+            display: block;
+            font-size: 0.96rem;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+        .crush-doc-placeholder p {
+            margin: 0 auto;
+            max-width: 520px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: #94a3b8;
+        }
+        .crush-doc-placeholder code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1px 6px;
+            border-radius: 5px;
+            color: #e0e7ff;
+            font-size: 0.82rem;
+        }
+
+        /* Tab Tổng hợp */
+        .summary-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .summary-stat-card {
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            text-align: center;
+        }
+        .summary-stat-card strong {
+            display: block;
+            font-size: 1.45rem;
+            color: #e0e7ff;
+            line-height: 1.2;
+        }
+        .summary-stat-card span {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .summary-intro-box {
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            margin-bottom: 18px;
+            line-height: 1.65;
+            color: #e2e8f0;
+            text-align: justify;
+        }
+        .summary-table tbody tr {
+            cursor: pointer;
+            transition: background 0.14s ease;
+        }
+        .summary-table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.16);
+        }
+        .summary-doc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .summary-doc-pill {
+            font-size: 0.74rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            white-space: nowrap;
+        }
+        .crush-empty-msg {
+            text-align: center;
+            padding: 28px 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            color: #cbd5e1;
+        }
+        .crush-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(129, 140, 248, 0.55);
+            color: #f8fafc;
+            font-size: 0.86rem;
+            z-index: 3500;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (max-width: 720px) {
+            .crush-iframe-wrap,
+            .crush-iframe-wrap.type-ppt,
+            .crush-iframe-wrap.type-xlsx,
+            .crush-iframe-wrap.type-doc,
+            .crush-iframe-wrap.type-flipbook {
+                height: 380px;
+            }
+            .summary-table thead {
+                display: none;
+            }
+            .summary-table,
+            .summary-table tbody,
+            .summary-table tr,
+            .summary-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .summary-table tr {
+                margin-bottom: 12px;
+                padding: 12px;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(15, 23, 42, 0.55);
+            }
+            .summary-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 6px 0;
+                text-align: right;
+            }
+            .summary-table td::before {
+                content: attr(data-label);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: #94a3b8;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            .summary-doc-pills {
+                justify-content: flex-end;
+            }
+        }
+    </style>
 </head>
 <body class="cosmic-bg padding-top">
-    <!-- Navbar (Copy từ index.html) -->
-    
     <div class="container crush-page">
         <h1 class="page-title center-text">Hành trình theo đuổi</h1>
+        <p class="center-text crush-subtitle">
+            Lưu trữ trọn bộ Slide thuyết trình, tài liệu Word/Docs, bảng tính Excel/Sheets và sách lật kỷ niệm cho từng hành trình.
+        </p>
 
-        <!-- Thanh Tabs -->
-        <div class="tabs">
-            <button class="tab-link active" onclick="openTab(event, 'Crush1')">Crush 1 (Tên)</button>
-            <button class="tab-link" onclick="openTab(event, 'Crush2')">Crush 2 (Tên)</button>
-            <button class="tab-link summary-tab" onclick="openTab(event, 'Summary')">Tổng hợp</button>
-        </div>
+        <!-- Thanh Tabs (tự sinh từ CRUSH_DATA bên dưới) -->
+        <div class="tabs" id="crushTabsBar" role="tablist"></div>
 
-        <!-- Tab 1: Mẫu cho một người -->
-        <div id="Crush1" class="tab-content active">
-            <h2 class="center-text">Timeline: Hành trình với [Tên Crush 1]</h2>
-            
-            <!-- Phần nhúng PowerPoint (Dùng Google Slides iframe) -->
-            <div class="presentation-wrapper">
-                <!-- Thay src="..." bằng link embed của Google Slides -->
-                <iframe id="ppt-frame-1" src="https://docs.google.com/presentation/d/e/2PACX-xxxx/embed?start=false&loop=false&delayms=3000" frameborder="0" width="100%" height="450" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
-                <button class="btn fullscreen-btn" onclick="openFullscreen('ppt-frame-1')"><i class="fas fa-expand"></i> Thuyết trình Toàn màn hình</button>
-            </div>
-
-            <!-- Phần nhúng Flipbook (Sách lật 3rd party) -->
-            <div class="flipbook-wrapper">
-                <h3 class="center-text">Nhật ký trang lật</h3>
-                <!-- Thay src="..." bằng link embed của Heyzine, Canva hoặc Issuu -->
-                <iframe src="https://heyzine.com/api/flip-book/placeholder" width="100%" height="500" frameborder="0" allowfullscreen></iframe>
-            </div>
-        </div>
-
-        <!-- Tab 2: Copy cấu trúc Tab 1 cho các crush tiếp theo -->
-        <div id="Crush2" class="tab-content" style="display:none;">
-            <h2 class="center-text">Timeline: Hành trình với [Tên Crush 2]</h2>
-            <p class="center-text">Chưa cập nhật nội dung...</p>
-        </div>
-
-        <!-- Tab Cuối: Tổng hợp -->
-        <div id="Summary" class="tab-content" style="display:none;">
-            <h2 class="center-text">Tổng hợp siêu nhanh</h2>
-            <p style="text-align: justify; margin-bottom: 20px;">[Điền đoạn văn tóm tắt toàn bộ quá trình, những bài học rút ra, sự thay đổi của bản thân sau những lần theo đuổi tại đây...]</p>
-            
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Tên người ấy</th>
-                        <th>Khoảng thời gian</th>
-                        <th>Sự kiện đáng nhớ nhất</th>
-                        <th>Kết quả hiện tại</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>[Tên 1]</td>
-                        <td>Năm XXXX - YYYY</td>
-                        <td>[Tóm tắt 1 câu]</td>
-                        <td><span style="color: #ff758c;">Friendzone / Đã có bồ</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <!-- Nội dung các tab -->
+        <div id="crushTabPanels"></div>
     </div>
+
+    <div id="crushToast" class="crush-toast" role="status" hidden></div>
+
     <script src="script.js"></script>
     <script src="layout.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
+    <script src="chat-bubble.js"></script>
+    <script>
+        // =========================================================================
+        // KHU VỰC TỰ ĐIỀN / THÊM BỚT TÀI LIỆU (chỉ cần sửa mảng này là xong!)
+        // Các type hỗ trợ: "ppt" (Slide/PowerPoint) | "doc" (Word/Docs)
+        //                  "xlsx" (Excel/Sheets/CSV) | "flipbook" | "pdf"
+        //
+        // Cách gắn link vào url:
+        //  - File .xlsx / .docx / .pptx / .pdf: upload vào admin.html#manage-files
+        //    -> copy link từ raw.html rồi dán thẳng vào url (tự mở bằng Office Viewer!)
+        //  - Google Docs / Sheets / Slides: dán link chia sẻ ("Ai có liên kết đều xem được")
+        //    hoặc link Publish to Web (tự chuyển sang chế độ nhúng gọn đẹp).
+        //  - Flipbook (Heyzine / Canva / Issuu): dán link embed.
+        // =========================================================================
+        const SUMMARY_TEXT =
+            "[Điền đoạn văn tóm tắt toàn bộ quá trình, những bài học rút ra và sự thay đổi của bản thân sau những lần theo đuổi tại đây...]";
+
+        const DEFAULT_CRUSH_DATA = [
+            {
+                id: "Crush1",
+                tabLabel: "Crush 1 (Tên)",
+                name: "[Tên Crush 1]",
+                period: "Năm XXXX - YYYY",
+                highlight: "[Tóm tắt sự kiện đáng nhớ nhất trong 1 câu]",
+                status: "Friendzone / Đã có bồ",
+                statusTone: "ended", // "active" | "ended" | "pending"
+                note: "Bộ tài liệu đầy đủ gồm Slide thuyết trình, file Word/Docs phân tích, bảng tính Excel/Sheets theo dõi và nhật ký sách lật.",
+                docs: [
+                    {
+                        type: "ppt",
+                        title: "Slide thuyết trình: Hành trình với [Tên Crush 1]",
+                        desc: "Hỗ trợ link Google Slides embed hoặc file .pptx/.ppt tải lên từ Raw Source.",
+                        url: "" // VD: "https://docs.google.com/presentation/d/e/.../embed" hoặc link file .pptx
+                    },
+                    {
+                        type: "doc",
+                        title: "Tài liệu Word / Docs: Ghi chép & phân tích",
+                        desc: "Hỗ trợ link Google Docs hoặc file .docx/.doc tải lên từ Raw Source.",
+                        url: "" // VD: "https://docs.google.com/document/d/.../preview" hoặc link file .docx
+                    },
+                    {
+                        type: "xlsx",
+                        title: "Bảng tính Excel / Sheets: Thống kê & cột mốc",
+                        desc: "Hỗ trợ link Google Sheets hoặc file .xlsx/.xls/.csv tải lên từ Raw Source.",
+                        url: "" // VD: "https://docs.google.com/spreadsheets/d/.../pubhtml" hoặc link file .xlsx
+                    },
+                    {
+                        type: "flipbook",
+                        title: "Nhật ký trang lật (Flipbook)",
+                        desc: "Hỗ trợ link embed từ Heyzine, Canva hoặc Issuu.",
+                        url: "" // VD: "https://heyzine.com/flip-book/..."
+                    }
+                    // Muốn thêm bao nhiêu file .xlsx hay .docx nữa cứ copy thêm block { type: "xlsx", title: "...", url: "..." } ở đây!
+                ]
+            },
+            {
+                id: "Crush2",
+                tabLabel: "Crush 2 (Tên)",
+                name: "[Tên Crush 2]",
+                period: "Đang cập nhật",
+                highlight: "[Chưa cập nhật sự kiện đáng nhớ]",
+                status: "Đang cập nhật",
+                statusTone: "pending",
+                note: "Sẵn khung combo PPT / Word / Excel / Flipbook — chỉ cần dán link vào mảng DEFAULT_CRUSH_DATA.",
+                docs: [
+                    {
+                        type: "ppt",
+                        title: "Slide thuyết trình: Hành trình với [Tên Crush 2]",
+                        desc: "Dán link Google Slides hoặc file .pptx vào url.",
+                        url: ""
+                    },
+                    {
+                        type: "doc",
+                        title: "Tài liệu Word / Docs",
+                        desc: "Dán link Google Docs hoặc file .docx vào url.",
+                        url: ""
+                    },
+                    {
+                        type: "xlsx",
+                        title: "Bảng tính Excel / Sheets",
+                        desc: "Dán link Google Sheets hoặc file .xlsx vào url.",
+                        url: ""
+                    },
+                    {
+                        type: "flipbook",
+                        title: "Nhật ký trang lật (Flipbook)",
+                        desc: "Dán link embed Heyzine / Canva / Issuu vào url.",
+                        url: ""
+                    }
+                ]
+            }
+            // Muốn thêm Crush 3, Crush 4... cứ copy thêm 1 object { id: "Crush3", ... } ở đây!
+        ];
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sb = window.db || window.sb;
+            const tabsBar = document.getElementById("crushTabsBar");
+            const tabPanels = document.getElementById("crushTabPanels");
+            const toastEl = document.getElementById("crushToast");
+
+            const DOC_META = {
+                ppt: { label: "Slide / PPT", shortLabel: "PPT", icon: "fas fa-file-powerpoint", hint: "Google Slides / .pptx / .ppt" },
+                doc: { label: "Word / Doc", shortLabel: "DOC", icon: "fas fa-file-word", hint: "Google Docs / .docx / .doc" },
+                xlsx: { label: "Excel / Sheet", shortLabel: "XLSX", icon: "fas fa-file-excel", hint: "Google Sheets / .xlsx / .xls / .csv" },
+                flipbook: { label: "Flipbook", shortLabel: "Book", icon: "fas fa-book-open", hint: "Heyzine / Canva / Issuu" },
+                pdf: { label: "PDF", shortLabel: "PDF", icon: "fas fa-file-pdf", hint: "File tài liệu PDF" }
+            };
+
+            let crushList = DEFAULT_CRUSH_DATA;
+            let summaryText = SUMMARY_TEXT;
+            let activeTabId = crushList[0]?.id || "Summary";
+            const activeDocFilter = {}; // tabId -> "all" | "ppt" | "doc" | "xlsx" | "flipbook" | "pdf"
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.hidden = true;
+                }, 2800);
+            }
+
+            function isSafeHttpUrl(raw) {
+                try {
+                    const parsed = new URL(String(raw || "").trim());
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function isPlaceholderUrl(raw) {
+                const s = String(raw || "").trim();
+                if (!s) return true;
+                const low = s.toLowerCase();
+                if (
+                    low.includes("2pacx-xxxx") ||
+                    low.includes("placeholder") ||
+                    low.includes("your_") ||
+                    low.includes("[link")
+                ) {
+                    return true;
+                }
+                return !isSafeHttpUrl(s);
+            }
+
+            function getUrlExtension(raw) {
+                try {
+                    const pathname = new URL(raw).pathname.toLowerCase();
+                    const dot = pathname.lastIndexOf(".");
+                    return dot >= 0 ? pathname.slice(dot + 1) : "";
+                } catch {
+                    return "";
+                }
+            }
+
+            function normalizeDocType(type, url) {
+                const t = String(type || "").trim().toLowerCase();
+                if (["ppt", "pptx", "slide", "slides", "powerpoint"].includes(t)) return "ppt";
+                if (["doc", "docx", "word", "docs"].includes(t)) return "doc";
+                if (["xlsx", "xls", "excel", "sheet", "sheets", "csv"].includes(t)) return "xlsx";
+                if (["flipbook", "book"].includes(t)) return "flipbook";
+                if (t === "pdf") return "pdf";
+
+                const ext = getUrlExtension(url);
+                if (["ppt", "pptx"].includes(ext)) return "ppt";
+                if (["doc", "docx"].includes(ext)) return "doc";
+                if (["xls", "xlsx", "csv"].includes(ext)) return "xlsx";
+                if (ext === "pdf") return "pdf";
+                return "doc";
+            }
+
+            function resolveEmbedConfig(rawUrl, viewerMode) {
+                const cleanUrl = String(rawUrl || "").trim();
+                if (isPlaceholderUrl(cleanUrl)) {
+                    return { ready: false, embedUrl: "", directUrl: "", isOfficeDirect: false, canDownload: false };
+                }
+
+                const ext = getUrlExtension(cleanUrl);
+                if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
+                    const embedUrl = viewerMode === "google"
+                        ? `https://docs.google.com/gview?url=${encodeURIComponent(cleanUrl)}&embedded=true`
+                        : `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(cleanUrl)}`;
+                    return { ready: true, embedUrl, directUrl: cleanUrl, isOfficeDirect: true, canDownload: true };
+                }
+
+                if (ext === "csv") {
+                    const embedUrl = `https://docs.google.com/gview?url=${encodeURIComponent(cleanUrl)}&embedded=true`;
+                    return { ready: true, embedUrl, directUrl: cleanUrl, isOfficeDirect: false, canDownload: true };
+                }
+
+                if (ext === "pdf") {
+                    return { ready: true, embedUrl: cleanUrl, directUrl: cleanUrl, isOfficeDirect: false, canDownload: true };
+                }
+
+                // Tự chuyển link chia sẻ Google Docs / Sheets / Slides sang chế độ nhúng
+                try {
+                    const u = new URL(cleanUrl);
+                    if (u.hostname === "docs.google.com") {
+                        const path = u.pathname;
+                        if (!path.includes("/d/e/")) {
+                            const docMatch = path.match(/^\/document\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+                            if (docMatch) {
+                                return {
+                                    ready: true,
+                                    embedUrl: `https://docs.google.com/document/d/${docMatch[1]}/preview`,
+                                    directUrl: cleanUrl,
+                                    isOfficeDirect: false,
+                                    canDownload: false
+                                };
+                            }
+                            const sheetMatch = path.match(/^\/spreadsheets\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+                            if (sheetMatch) {
+                                return {
+                                    ready: true,
+                                    embedUrl: `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/htmlembed?widget=true&headers=false`,
+                                    directUrl: cleanUrl,
+                                    isOfficeDirect: false,
+                                    canDownload: false
+                                };
+                            }
+                            const slideMatch = path.match(/^\/presentation\/d\/([a-zA-Z0-9_-]+)\/(edit|view)/);
+                            if (slideMatch) {
+                                return {
+                                    ready: true,
+                                    embedUrl: `https://docs.google.com/presentation/d/${slideMatch[1]}/embed?start=false&loop=false&delayms=3000`,
+                                    directUrl: cleanUrl,
+                                    isOfficeDirect: false,
+                                    canDownload: false
+                                };
+                            }
+                        }
+                    }
+                } catch {
+                    // giữ nguyên link
+                }
+
+                return { ready: true, embedUrl: cleanUrl, directUrl: cleanUrl, isOfficeDirect: false, canDownload: false };
+            }
+
+            function countConfiguredDocs(docs) {
+                return (docs || []).filter((d) => !isPlaceholderUrl(d.url)).length;
+            }
+
+            function requestContainerFullscreen(el) {
+                const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+                if (typeof fn === "function") {
+                    try {
+                        const result = fn.call(el);
+                        if (result && typeof result.catch === "function") {
+                            result.catch(() => showToast("Trình duyệt không cho phép toàn màn hình, hãy bấm Mở tab mới nhé."));
+                        }
+                    } catch {
+                        showToast("Không bật được toàn màn hình, hãy bấm Mở tab mới nhé.");
+                    }
+                } else {
+                    showToast("Thiết bị không hỗ trợ toàn màn hình trực tiếp — bấm Mở tab mới để xem rộng hơn.");
+                }
+            }
+
+            function renderTabsBar() {
+                tabsBar.innerHTML = "";
+                crushList.forEach((entry) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "tab-link" + (activeTabId === entry.id ? " active" : "");
+                    btn.setAttribute("role", "tab");
+                    btn.setAttribute("aria-selected", activeTabId === entry.id ? "true" : "false");
+
+                    const icon = document.createElement("i");
+                    icon.className = "fas fa-heart";
+                    icon.style.fontSize = "0.8rem";
+
+                    const label = document.createElement("span");
+                    label.textContent = entry.tabLabel || entry.name || entry.id;
+
+                    const badge = document.createElement("span");
+                    badge.className = "tab-count-pill";
+                    badge.textContent = String((entry.docs || []).length);
+
+                    btn.append(icon, label, badge);
+                    btn.addEventListener("click", () => switchTab(entry.id));
+                    tabsBar.appendChild(btn);
+                });
+
+                const sumBtn = document.createElement("button");
+                sumBtn.type = "button";
+                sumBtn.className = "tab-link summary-tab" + (activeTabId === "Summary" ? " active" : "");
+                sumBtn.setAttribute("role", "tab");
+                sumBtn.setAttribute("aria-selected", activeTabId === "Summary" ? "true" : "false");
+                sumBtn.innerHTML = '<i class="fas fa-table-list"></i> <span>Tổng hợp</span>';
+                sumBtn.addEventListener("click", () => switchTab("Summary"));
+                tabsBar.appendChild(sumBtn);
+            }
+
+            function buildDocCard(doc) {
+                const type = normalizeDocType(doc.type, doc.url);
+                const meta = DOC_META[type] || DOC_META.doc;
+                let viewerMode = "microsoft";
+                let cfg = resolveEmbedConfig(doc.url, viewerMode);
+
+                const card = document.createElement("article");
+                card.className = "crush-doc-card";
+                card.dataset.docType = type;
+
+                // Header
+                const header = document.createElement("div");
+                header.className = "crush-doc-header";
+
+                const titleGroup = document.createElement("div");
+                titleGroup.className = "crush-doc-title-group";
+
+                const iconWrap = document.createElement("span");
+                iconWrap.className = "crush-doc-icon";
+                const icon = document.createElement("i");
+                icon.className = meta.icon;
+                iconWrap.appendChild(icon);
+
+                const titleText = document.createElement("div");
+                titleText.className = "crush-doc-title-text";
+                const h3 = document.createElement("h3");
+                h3.textContent = doc.title || meta.label;
+                const sub = document.createElement("span");
+                sub.textContent = `${meta.label} · ${meta.hint}`;
+                titleText.append(h3, sub);
+
+                titleGroup.append(iconWrap, titleText);
+
+                const actions = document.createElement("div");
+                actions.className = "crush-doc-actions";
+
+                header.append(titleGroup, actions);
+                card.appendChild(header);
+
+                if (doc.desc) {
+                    const descP = document.createElement("p");
+                    descP.className = "crush-doc-desc";
+                    descP.textContent = doc.desc;
+                    card.appendChild(descP);
+                }
+
+                if (!cfg.ready) {
+                    const ph = document.createElement("div");
+                    ph.className = "crush-doc-placeholder";
+                    const phIcon = document.createElement("i");
+                    phIcon.className = meta.icon;
+                    const phTitle = document.createElement("strong");
+                    phTitle.textContent = `Chưa gắn link ${meta.label}`;
+                    const phDesc = document.createElement("p");
+                    phDesc.innerHTML =
+                        `Mở <code>crush.html</code> → dán link vào mục <code>url: ""</code> của thẻ này (hỗ trợ ${meta.hint}).`;
+                    ph.append(phIcon, phTitle, phDesc);
+                    card.appendChild(ph);
+                    return card;
+                }
+
+                // Khung iframe khi đã có link hợp lệ
+                const iframeWrap = document.createElement("div");
+                iframeWrap.className = `crush-iframe-wrap type-${type}`;
+
+                const iframe = document.createElement("iframe");
+                iframe.src = cfg.embedUrl;
+                iframe.title = doc.title || meta.label;
+                iframe.loading = "lazy";
+                iframe.allowFullscreen = true;
+                iframeWrap.appendChild(iframe);
+
+                // Nút đổi trình xem Microsoft <-> Google (dành cho file Office trực tiếp)
+                if (cfg.isOfficeDirect) {
+                    const switchBtn = document.createElement("button");
+                    switchBtn.type = "button";
+                    switchBtn.className = "doc-action-btn";
+                    switchBtn.innerHTML = '<i class="fas fa-right-left"></i> Thử Google Viewer';
+                    switchBtn.addEventListener("click", () => {
+                        viewerMode = viewerMode === "microsoft" ? "google" : "microsoft";
+                        cfg = resolveEmbedConfig(doc.url, viewerMode);
+                        iframe.src = cfg.embedUrl;
+                        switchBtn.innerHTML =
+                            viewerMode === "microsoft"
+                                ? '<i class="fas fa-right-left"></i> Thử Google Viewer'
+                                : '<i class="fas fa-right-left"></i> Thử Microsoft Viewer';
+                    });
+                    actions.appendChild(switchBtn);
+                }
+
+                const fsBtn = document.createElement("button");
+                fsBtn.type = "button";
+                fsBtn.className = "doc-action-btn";
+                fsBtn.innerHTML = '<i class="fas fa-expand"></i> Toàn màn hình';
+                fsBtn.addEventListener("click", () => requestContainerFullscreen(iframeWrap));
+                actions.appendChild(fsBtn);
+
+                const openNew = document.createElement("a");
+                openNew.className = "doc-action-btn";
+                openNew.href = cfg.directUrl;
+                openNew.target = "_blank";
+                openNew.rel = "noopener noreferrer";
+                openNew.innerHTML = '<i class="fas fa-up-right-from-square"></i> Mở tab mới';
+                actions.appendChild(openNew);
+
+                if (cfg.canDownload) {
+                    const dlBtn = document.createElement("a");
+                    dlBtn.className = "doc-action-btn";
+                    dlBtn.href = cfg.directUrl;
+                    dlBtn.target = "_blank";
+                    dlBtn.rel = "noopener noreferrer";
+                    dlBtn.innerHTML = '<i class="fas fa-download"></i> Tải về';
+                    actions.appendChild(dlBtn);
+                }
+
+                card.appendChild(iframeWrap);
+                return card;
+            }
+
+            function renderCrushPanel(entry) {
+                const panel = document.createElement("section");
+                panel.id = entry.id;
+                panel.className = "tab-content active";
+
+                const hero = document.createElement("div");
+                hero.className = "crush-hero-card";
+
+                const info = document.createElement("div");
+                info.className = "crush-hero-info";
+                const h2 = document.createElement("h2");
+                h2.textContent = `Timeline: ${entry.name || entry.tabLabel}`;
+
+                const metaRow = document.createElement("div");
+                metaRow.className = "crush-hero-meta";
+
+                const periodChip = document.createElement("span");
+                periodChip.className = "crush-meta-chip";
+                periodChip.innerHTML = '<i class="fas fa-calendar-days"></i> ';
+                periodChip.appendChild(document.createTextNode(entry.period || "Chưa rõ thời gian"));
+
+                const docs = entry.docs || [];
+                const docCountChip = document.createElement("span");
+                docCountChip.className = "crush-meta-chip";
+                docCountChip.innerHTML = '<i class="fas fa-paperclip"></i> ';
+                docCountChip.appendChild(
+                    document.createTextNode(`${countConfiguredDocs(docs)} / ${docs.length} tài liệu đã gắn link`)
+                );
+
+                metaRow.append(periodChip, docCountChip);
+                info.append(h2, metaRow);
+
+                const statusBadge = document.createElement("span");
+                const tone = ["active", "ended", "pending"].includes(entry.statusTone) ? entry.statusTone : "pending";
+                statusBadge.className = `crush-status-badge ${tone}`;
+                statusBadge.textContent = entry.status || "Đang cập nhật";
+
+                hero.append(info, statusBadge);
+
+                if (entry.note) {
+                    const noteP = document.createElement("p");
+                    noteP.className = "crush-note-line";
+                    noteP.textContent = entry.note;
+                    hero.appendChild(noteP);
+                }
+
+                panel.appendChild(hero);
+
+                // Thanh lọc nhanh theo loại file (Tất cả / PPT / Doc / Excel / Flipbook / PDF)
+                const currentFilter = activeDocFilter[entry.id] || "all";
+                const typeCounts = {};
+                docs.forEach((d) => {
+                    const t = normalizeDocType(d.type, d.url);
+                    typeCounts[t] = (typeCounts[t] || 0) + 1;
+                });
+
+                const filterBar = document.createElement("div");
+                filterBar.className = "crush-filter-bar";
+
+                const filterKeys = ["all", "ppt", "doc", "xlsx", "flipbook", "pdf"].filter(
+                    (k) => k === "all" || typeCounts[k] > 0
+                );
+                filterKeys.forEach((key) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "doc-filter-btn" + (currentFilter === key ? " active" : "");
+                    if (key === "all") {
+                        btn.innerHTML = `<i class="fas fa-layer-group"></i> Tất cả (${docs.length})`;
+                    } else {
+                        const m = DOC_META[key];
+                        btn.innerHTML = `<i class="${m.icon}"></i> ${m.label} (${typeCounts[key]})`;
+                    }
+                    btn.addEventListener("click", () => {
+                        activeDocFilter[entry.id] = key;
+                        renderPanels();
+                    });
+                    filterBar.appendChild(btn);
+                });
+
+                panel.appendChild(filterBar);
+
+                const listWrap = document.createElement("div");
+                listWrap.className = "crush-docs-list";
+
+                const filteredDocs = docs.filter((d) => {
+                    if (currentFilter === "all") return true;
+                    return normalizeDocType(d.type, d.url) === currentFilter;
+                });
+
+                if (filteredDocs.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "crush-empty-msg";
+                    empty.textContent = "Chưa có tài liệu nào trong nhóm này.";
+                    listWrap.appendChild(empty);
+                } else {
+                    filteredDocs.forEach((doc) => {
+                        listWrap.appendChild(buildDocCard(doc));
+                    });
+                }
+
+                panel.appendChild(listWrap);
+                return panel;
+            }
+
+            function renderSummaryPanel() {
+                const panel = document.createElement("section");
+                panel.id = "Summary";
+                panel.className = "tab-content active";
+
+                const h2 = document.createElement("h2");
+                h2.className = "center-text";
+                h2.style.marginBottom = "18px";
+                h2.textContent = "Tổng hợp siêu nhanh";
+                panel.appendChild(h2);
+
+                const allDocs = crushList.flatMap((c) => c.docs || []);
+                const readyDocs = countConfiguredDocs(allDocs);
+                const stats = [
+                    { num: crushList.length, label: "Hành trình" },
+                    { num: allDocs.filter((d) => normalizeDocType(d.type, d.url) === "ppt").length, label: "Slide / PPT" },
+                    { num: allDocs.filter((d) => normalizeDocType(d.type, d.url) === "doc").length, label: "Word / Doc" },
+                    { num: allDocs.filter((d) => normalizeDocType(d.type, d.url) === "xlsx").length, label: "Excel / Sheet" },
+                    { num: `${readyDocs}/${allDocs.length}`, label: "Đã gắn link" }
+                ];
+
+                const statsGrid = document.createElement("div");
+                statsGrid.className = "summary-stats-grid";
+                stats.forEach((s) => {
+                    const card = document.createElement("div");
+                    card.className = "summary-stat-card";
+                    const strong = document.createElement("strong");
+                    strong.textContent = String(s.num);
+                    const span = document.createElement("span");
+                    span.textContent = s.label;
+                    card.append(strong, span);
+                    statsGrid.appendChild(card);
+                });
+                panel.appendChild(statsGrid);
+
+                const intro = document.createElement("div");
+                intro.className = "summary-intro-box";
+                intro.textContent = summaryText;
+                panel.appendChild(intro);
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "table-wrapper";
+
+                const table = document.createElement("table");
+                table.className = "data-table summary-table";
+
+                const thead = document.createElement("thead");
+                thead.innerHTML =
+                    "<tr>" +
+                    "<th>Tên người ấy</th>" +
+                    "<th>Khoảng thời gian</th>" +
+                    "<th>Tài liệu</th>" +
+                    "<th>Sự kiện đáng nhớ nhất</th>" +
+                    "<th>Kết quả hiện tại</th>" +
+                    "</tr>";
+
+                const tbody = document.createElement("tbody");
+                crushList.forEach((entry) => {
+                    const tr = document.createElement("tr");
+                    tr.title = "Bấm để mở tab của " + (entry.name || entry.tabLabel);
+                    tr.addEventListener("click", () => switchTab(entry.id));
+
+                    const tdName = document.createElement("td");
+                    tdName.dataset.label = "Tên người ấy";
+                    const strong = document.createElement("strong");
+                    strong.textContent = entry.name || entry.tabLabel;
+                    tdName.appendChild(strong);
+
+                    const tdPeriod = document.createElement("td");
+                    tdPeriod.dataset.label = "Thời gian";
+                    tdPeriod.textContent = entry.period || "—";
+
+                    const tdDocs = document.createElement("td");
+                    tdDocs.dataset.label = "Tài liệu";
+                    const pills = document.createElement("div");
+                    pills.className = "summary-doc-pills";
+                    const counts = {};
+                    (entry.docs || []).forEach((d) => {
+                        const t = normalizeDocType(d.type, d.url);
+                        counts[t] = (counts[t] || 0) + 1;
+                    });
+                    const keys = Object.keys(counts);
+                    if (keys.length === 0) {
+                        const sp = document.createElement("span");
+                        sp.textContent = "—";
+                        pills.appendChild(sp);
+                    } else {
+                        keys.forEach((k) => {
+                            const sp = document.createElement("span");
+                            sp.className = "summary-doc-pill";
+                            sp.textContent = `${DOC_META[k]?.shortLabel || k.toUpperCase()}: ${counts[k]}`;
+                            pills.appendChild(sp);
+                        });
+                    }
+                    tdDocs.appendChild(pills);
+
+                    const tdHighlight = document.createElement("td");
+                    tdHighlight.dataset.label = "Đáng nhớ nhất";
+                    tdHighlight.textContent = entry.highlight || "—";
+
+                    const tdStatus = document.createElement("td");
+                    tdStatus.dataset.label = "Kết quả";
+                    const badge = document.createElement("span");
+                    const tone = ["active", "ended", "pending"].includes(entry.statusTone) ? entry.statusTone : "pending";
+                    badge.className = `crush-status-badge ${tone}`;
+                    badge.textContent = entry.status || "Đang cập nhật";
+                    tdStatus.appendChild(badge);
+
+                    tr.append(tdName, tdPeriod, tdDocs, tdHighlight, tdStatus);
+                    tbody.appendChild(tr);
+                });
+
+                table.append(thead, tbody);
+                wrapper.appendChild(table);
+                panel.appendChild(wrapper);
+                return panel;
+            }
+
+            function renderPanels() {
+                tabPanels.innerHTML = "";
+                if (activeTabId === "Summary") {
+                    tabPanels.appendChild(renderSummaryPanel());
+                    return;
+                }
+                const target = crushList.find((c) => c.id === activeTabId) || crushList[0];
+                if (target) {
+                    activeTabId = target.id;
+                    tabPanels.appendChild(renderCrushPanel(target));
+                } else {
+                    tabPanels.appendChild(renderSummaryPanel());
+                }
+            }
+
+            function switchTab(tabId) {
+                activeTabId = tabId;
+                history.replaceState(null, "", `#${encodeURIComponent(tabId)}`);
+                renderTabsBar();
+                renderPanels();
+            }
+
+            // Đọc hash URL (VD: crush.html#Crush2 hoặc crush.html#Summary)
+            function applyHashIfValid() {
+                const rawHash = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+                if (rawHash === "Summary" || crushList.some((c) => c.id === rawHash)) {
+                    activeTabId = rawHash;
+                }
+            }
+
+            applyHashIfValid();
+            renderTabsBar();
+            renderPanels();
+
+            // Tùy chọn: nếu sau này trong admin.html -> site_content có key "crush" thì tự ghi đè
+            if (sb) {
+                try {
+                    const { data } = await sb
+                        .from("site_content")
+                        .select("value")
+                        .eq("key", "crush")
+                        .maybeSingle();
+                    const val = data?.value;
+                    if (val && Array.isArray(val.tabs) && val.tabs.length > 0) {
+                        crushList = val.tabs.filter((t) => t && typeof t.id === "string" && t.id.trim());
+                        if (typeof val.summary_text === "string" && val.summary_text.trim()) {
+                            summaryText = val.summary_text.trim();
+                        }
+                        if (activeTabId !== "Summary" && !crushList.some((c) => c.id === activeTabId)) {
+                            activeTabId = crushList[0]?.id || "Summary";
+                        }
+                        applyHashIfValid();
+                        renderTabsBar();
+                        renderPanels();
+                    }
+                } catch {
+                    // Giữ nguyên DEFAULT_CRUSH_DATA
+                }
+            }
+        });
+    </script>
 </body>
 </html>
