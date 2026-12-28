@@ -34,7 +34,10 @@ if (fansiteText) {
 const phoneText = document.querySelector(".hide-number");
 if (phoneText) {
     phoneText.addEventListener("click", function() {
-        this.innerText = "0987.654.321"; // Nhập SĐT thật vào đây
+        const realPhone = this.dataset.phoneReal || "";
+        if (!realPhone) return;
+        this.innerText = realPhone;
+        this.dataset.revealed = "1";
         this.style.cursor = "default";
     });
 }
