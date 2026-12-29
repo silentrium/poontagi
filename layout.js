@@ -1,4 +1,4 @@
-// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang 
+// 0. Tự nhớ nền đã chọn ngay khi mở/chuyển trang
 try {
     if (localStorage.getItem("poontagi_bg") === "alt") {
         document.documentElement.dataset.bg = "alt";
@@ -69,7 +69,190 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.insertAdjacentHTML("afterbegin", navbarHTML);
     }
 
+    // 3.5. Thanh thông báo toàn web (đọc khóa "announcement" từ site_content)
+    (() => {
+        const isSafeAnnUrl = (url) => {
+            const s = String(url || "").trim();
+            if (!s) return false;
+            if (s.startsWith("#") || /^[a-zA-Z0-9_./-]+\.html([?#].*)?$/.test(s)) return true;
+            try {
+                const parsed = new URL(s, window.location.origin);
+                return parsed.protocol === "http:" || parsed.protocol === "https:";
+            } catch {
+                return false;
+            }
+        };
+
+        const simpleHash = (str) => {
+            let h = 0;
+            for (let i = 0; i < str.length; i += 1) {
+                h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+            }
+            return String(h);
+        };
+
+        const renderAnnouncement = (data) => {
+            if (!data || !data.enabled || !String(data.text || "").trim()) return;
+            if (document.getElementById("ptg-announce-bar")) return;
+
+            const text = String(data.text).trim();
+            const link = String(data.link || "").trim();
+            const type = ["info", "success", "warning"].includes(String(data.type || "").toLowerCase())
+                ? String(data.type).toLowerCase()
+                : "info";
+
+            const dismissKey = `ptg_ann_dismiss_${simpleHash(`${type}|${text}|${link}`)}`;
+            try {
+                if (sessionStorage.getItem(dismissKey) === "1") return;
+            } catch (e) {}
+
+            if (!document.getElementById("ptg-announce-style")) {
+                const annStyle = document.createElement("style");
+                annStyle.id = "ptg-announce-style";
+                annStyle.textContent = `
+                    #ptg-announce-bar {
+                        position: fixed;
+                        top: 74px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        z-index: 998;
+                        max-width: min(760px, calc(100vw - 24px));
+                        padding: 8px 12px 8px 14px;
+                        border-radius: 999px;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        font-size: 0.86rem;
+                        line-height: 1.35;
+                        color: #f8fafc;
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        box-shadow: 0 10px 28px rgba(4, 2, 12, 0.45);
+                        border: 1px solid rgba(129, 140, 248, 0.55);
+                        background: rgba(30, 41, 82, 0.88);
+                        transition: top 0.25s ease, opacity 0.2s ease;
+                    }
+                    #ptg-announce-bar.nav-hidden { top: 14px; }
+                    #ptg-announce-bar.type-success {
+                        border-color: rgba(74, 222, 128, 0.55);
+                        background: rgba(20, 83, 45, 0.88);
+                    }
+                    #ptg-announce-bar.type-warning {
+                        border-color: rgba(251, 191, 36, 0.65);
+                        background: rgba(120, 53, 15, 0.9);
+                    }
+                    #ptg-announce-bar .ptg-ann-text {
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+                    #ptg-announce-bar a.ptg-ann-link {
+                        color: #e0e7ff;
+                        font-weight: 700;
+                        text-decoration: underline;
+                        white-space: nowrap;
+                        flex-shrink: 0;
+                    }
+                    #ptg-announce-bar button.ptg-ann-close {
+                        border: none;
+                        background: rgba(255, 255, 255, 0.14);
+                        color: #fff;
+                        width: 22px;
+                        height: 22px;
+                        border-radius: 50%;
+                        cursor: pointer;
+                        font-size: 14px;
+                        line-height: 1;
+                        flex-shrink: 0;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    @media (max-width: 640px) {
+                        #ptg-announce-bar {
+                            border-radius: 14px;
+                            padding: 8px 10px;
+                        }
+                        #ptg-announce-bar .ptg-ann-text { white-space: normal; }
+                    }
+                `;
+                document.head.appendChild(annStyle);
+            }
+
+            const bar = document.createElement("div");
+            bar.id = "ptg-announce-bar";
+            bar.className = `type-${type}`;
+            bar.setAttribute("role", "status");
+
+            const navEl = document.getElementById("navbar");
+            if (navEl && navEl.classList.contains("hidden")) {
+                bar.classList.add("nav-hidden");
+            }
+
+            const icon = document.createElement("i");
+            icon.className = type === "warning"
+                ? "fas fa-triangle-exclamation"
+                : (type === "success" ? "fas fa-circle-check" : "fas fa-bullhorn");
+
+            const span = document.createElement("span");
+            span.className = "ptg-ann-text";
+            span.textContent = text;
+            bar.append(icon, span);
+
+            if (link && isSafeAnnUrl(link)) {
+                const a = document.createElement("a");
+                a.className = "ptg-ann-link";
+                a.href = link;
+                if (/^https?:/i.test(link)) {
+                    a.target = "_blank";
+                    a.rel = "noopener noreferrer";
+                }
+                a.textContent = "Xem →";
+                bar.appendChild(a);
+            }
+
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "ptg-ann-close";
+            closeBtn.setAttribute("aria-label", "Đóng thông báo");
+            closeBtn.textContent = "×";
+            closeBtn.addEventListener("click", () => {
+                bar.remove();
+                try {
+                    sessionStorage.setItem(dismissKey, "1");
+                } catch (e) {}
+            });
+            bar.appendChild(closeBtn);
+            document.body.appendChild(bar);
+        };
+
+        const loadAnnouncement = (attempts = 0) => {
+            const sb = window.db || window.sb;
+            if (!sb) {
+                if (attempts < 8) {
+                    setTimeout(() => loadAnnouncement(attempts + 1), 250);
+                }
+                return;
+            }
+            sb.from("site_content")
+                .select("value")
+                .eq("key", "announcement")
+                .maybeSingle()
+                .then(({ data, error }) => {
+                    if (!error && data?.value) renderAnnouncement(data.value);
+                })
+                .catch(() => {});
+        };
+
+        loadAnnouncement();
+    })();
+
     // 4. Chèn Chat Bubble bên phải (nếu chưa có)
+    if (!window.__poontagiChatBubbleInit && !document.querySelector('script[src*="chat-bubble.js"]')) {
+        const chatScript = document.createElement("script");
+        chatScript.src = "chat-bubble.js";
+        document.body.appendChild(chatScript);
+    }
 
     // 5. Chèn Footer ở cuối trang (nếu chưa có)
     if (!document.querySelector("footer")) {
@@ -91,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 7. Hiệu ứng ẩn Navbar khi cuộn xuống, hiện khi cuộn lên
+    // 7. Hiệu ứng ẩn Navbar khi cuộn xuống, hiện khi cuộn lên (đồng bộ luôn thanh thông báo)
     let lastScrollTop = 0;
     const navbar = document.getElementById("navbar");
     window.addEventListener("scroll", () => {
@@ -104,6 +287,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (navLinks) navLinks.classList.remove("open");
         } else {
             navbar.classList.remove("hidden");
+        }
+        const annBar = document.getElementById("ptg-announce-bar");
+        if (annBar) {
+            annBar.classList.toggle("nav-hidden", navbar.classList.contains("hidden"));
         }
         lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
     });
@@ -122,9 +309,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-// 9. Màn hình chờ poontagi_visit (mọi trang đều có nút bấm; tự trượt sau 3 phút trừ trang crush)
+    // 9. Màn hình chờ poontagi_visit (mọi trang đều có nút bấm; tự trượt sau 8 phút trừ trang crush)
     (() => {
-        const IDLE_DELAY = 8 * 60 * 1000; // 3 phút (đổi tạm thành 5000 để test nhanh 5 giây)
+        const IDLE_DELAY = 8 * 60 * 1000;
         const IDLE_IMAGE = "poontagi_visit.png";
 
         const currentPage = (window.location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html").toLowerCase();
@@ -271,7 +458,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         document.body.appendChild(triggerBtn);
 
-        // Chỉ tự động trượt sau 3 phút ở các trang khác (riêng crush thì không tự trượt)
         if (!isCrushPage) {
             resetIdleTimer();
         }
