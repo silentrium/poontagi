@@ -72,7 +72,7 @@ const MESSENGER_URL = "";
                 bottom: 88px;
                 width: 360px;
                 max-width: calc(100vw - 24px);
-                height: 490px;
+                height: 500px;
                 max-height: calc(100vh - 110px);
                 background: rgba(15, 23, 42, 0.96);
                 border: 1px solid rgba(255, 255, 255, 0.16);
@@ -217,6 +217,86 @@ const MESSENGER_URL = "";
             }
             .ptg-chat-msg-del:hover { background: rgba(239, 68, 68, 0.45); }
             .ptg-chat-msg-body { white-space: pre-wrap; }
+
+            /* === Like / Dislike & Upvote / Downvote === */
+            .ptg-msg-react-row {
+                margin-top: 6px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                flex-wrap: wrap;
+            }
+            .ptg-react-btn {
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgba(15, 23, 42, 0.45);
+                color: #cbd5e1;
+                border-radius: 999px;
+                padding: 2px 7px;
+                font-size: 0.74rem;
+                line-height: 1.3;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            }
+            .ptg-react-btn:hover {
+                background: rgba(255, 255, 255, 0.14);
+                color: #fff;
+            }
+            .ptg-react-btn:disabled { opacity: 0.55; cursor: wait; }
+            .ptg-react-btn.active-up {
+                background: rgba(99, 102, 241, 0.35);
+                border-color: rgba(129, 140, 248, 0.85);
+                color: #e0e7ff;
+            }
+            .ptg-react-btn.active-down {
+                background: rgba(239, 68, 68, 0.28);
+                border-color: rgba(248, 113, 113, 0.8);
+                color: #fecaca;
+            }
+            .ptg-vote-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 2px;
+                padding: 1px 3px;
+                border-radius: 999px;
+                background: rgba(15, 23, 42, 0.45);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+            .ptg-vote-pill .ptg-react-btn {
+                border: none;
+                background: transparent;
+                padding: 2px 5px;
+                font-size: 0.72rem;
+            }
+            .ptg-vote-pill .ptg-react-btn.active-up {
+                background: rgba(74, 222, 128, 0.22);
+                color: #86efac;
+            }
+            .ptg-vote-pill .ptg-react-btn.active-down {
+                background: rgba(248, 113, 113, 0.24);
+                color: #fca5a5;
+            }
+            .ptg-vote-score {
+                min-width: 18px;
+                text-align: center;
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: #e2e8f0;
+                padding: 0 2px;
+            }
+            .ptg-vote-score.pos { color: #86efac; }
+            .ptg-vote-score.neg { color: #fca5a5; }
+            .ptg-dm-other-react {
+                font-size: 0.72rem;
+                padding: 1px 6px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.08);
+                color: #e2e8f0;
+                margin-left: 2px;
+            }
+
             .ptg-chat-empty {
                 margin: auto;
                 text-align: center;
@@ -280,7 +360,6 @@ const MESSENGER_URL = "";
             " " + d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
     }
 
-    // Cho phép trang admin.html gọi sớm trước khi chat tải xong
     window.openPoontagiDM = (userId, displayName = "") => {
         if (!userId) return;
         pendingOpenDm = { userId, displayName };
@@ -379,15 +458,12 @@ const MESSENGER_URL = "";
 
         dmBar.append(dmSearchInput, dmSelect);
 
-        // Danh sách tin nhắn
         const msgBox = document.createElement("div");
         msgBox.className = "ptg-chat-messages";
 
-        // Dòng báo lỗi
         const errBox = document.createElement("div");
         errBox.className = "ptg-chat-error ptg-chat-hidden";
 
-        // Form gửi
         const form = document.createElement("form");
         form.className = "ptg-chat-form";
 
@@ -431,6 +507,10 @@ const MESSENGER_URL = "";
         const profileNameMap = new Map();
         const messagesByChannel = new Map();
         const seenIds = new Set();
+
+        // Trạng thái reactions cho messages
+        const reactionsByMsgId = new Map(); // msgId(str) -> Map<userId, { id, value }>
+        const reactionIdIndex = new Map();  // reactionId -> { msgId, userId }
 
         function showChatError(text) {
             if (!text) {
@@ -476,8 +556,9 @@ const MESSENGER_URL = "";
         function removeMessageById(id) {
             if (!id || !seenIds.has(id)) return false;
             seenIds.delete(id);
+            reactionsByMsgId.delete(String(id));
             let changed = false;
-            messagesByChannel.forEach((arr, ch) => {
+            messagesByChannel.forEach((arr) => {
                 const idx = arr.findIndex((m) => m.id === id);
                 if (idx !== -1) {
                     arr.splice(idx, 1);
@@ -485,6 +566,174 @@ const MESSENGER_URL = "";
                 }
             });
             return changed;
+        }
+
+        function upsertReactionLocal(row) {
+            if (!row || row.target_type !== "message" || !row.target_id || !row.user_id) return "";
+            const msgId = String(row.target_id);
+            if (!reactionsByMsgId.has(msgId)) reactionsByMsgId.set(msgId, new Map());
+            reactionsByMsgId.get(msgId).set(row.user_id, { id: row.id, value: Number(row.value) });
+            if (row.id) reactionIdIndex.set(row.id, { msgId, userId: row.user_id });
+            return msgId;
+        }
+
+        function removeReactionLocal(oldRow) {
+            if (!oldRow) return "";
+            if (oldRow.id && reactionIdIndex.has(oldRow.id)) {
+                const info = reactionIdIndex.get(oldRow.id);
+                reactionIdIndex.delete(oldRow.id);
+                const m = reactionsByMsgId.get(info.msgId);
+                if (m) m.delete(info.userId);
+                return info.msgId;
+            }
+            if (oldRow.target_type === "message" && oldRow.target_id && oldRow.user_id) {
+                const msgId = String(oldRow.target_id);
+                const m = reactionsByMsgId.get(msgId);
+                if (m) m.delete(oldRow.user_id);
+                return msgId;
+            }
+            return "";
+        }
+
+        function getMessageReactionStats(msgId) {
+            const map = reactionsByMsgId.get(String(msgId));
+            let up = 0;
+            let down = 0;
+            let myVote = 0;
+            let otherVote = 0;
+            if (map) {
+                map.forEach((entry, uid) => {
+                    if (entry.value === 1) up += 1;
+                    if (entry.value === -1) down += 1;
+                    if (currentUser && uid === currentUser.id) {
+                        myVote = entry.value;
+                    } else {
+                        otherVote = entry.value;
+                    }
+                });
+            }
+            return { up, down, score: up - down, myVote, otherVote };
+        }
+
+        function populateReactionBar(container, msgId, isDm) {
+            container.innerHTML = "";
+            const stats = getMessageReactionStats(msgId);
+
+            if (isDm) {
+                // Tin nhắn trực tiếp (DM): nút Like / Dislike không đếm số
+                const likeBtn = document.createElement("button");
+                likeBtn.type = "button";
+                likeBtn.className = `ptg-react-btn${stats.myVote === 1 ? " active-up" : ""}`;
+                likeBtn.title = stats.myVote === 1 ? "Bỏ thích" : "Thích";
+                likeBtn.setAttribute("aria-label", "Thích tin nhắn");
+                likeBtn.textContent = "👍";
+
+                const dislikeBtn = document.createElement("button");
+                dislikeBtn.type = "button";
+                dislikeBtn.className = `ptg-react-btn${stats.myVote === -1 ? " active-down" : ""}`;
+                dislikeBtn.title = stats.myVote === -1 ? "Bỏ không thích" : "Không thích";
+                dislikeBtn.setAttribute("aria-label", "Không thích tin nhắn");
+                dislikeBtn.textContent = "👎";
+
+                likeBtn.addEventListener("click", () => handleToggleReaction(msgId, 1, container));
+                dislikeBtn.addEventListener("click", () => handleToggleReaction(msgId, -1, container));
+                container.append(likeBtn, dislikeBtn);
+
+                if (stats.otherVote === 1 || stats.otherVote === -1) {
+                    const otherTag = document.createElement("span");
+                    otherTag.className = "ptg-dm-other-react";
+                    otherTag.title = stats.otherVote === 1 ? "Đối phương đã thích" : "Đối phương đã không thích";
+                    otherTag.textContent = stats.otherVote === 1 ? "Đối phương: 👍" : "Đối phương: 👎";
+                    container.appendChild(otherTag);
+                }
+            } else {
+                // Kênh chung: Upvote / Điểm / Downvote kiểu Reddit
+                const pill = document.createElement("div");
+                pill.className = "ptg-vote-pill";
+                pill.title = `${stats.up} upvote · ${stats.down} downvote`;
+
+                const upBtn = document.createElement("button");
+                upBtn.type = "button";
+                upBtn.className = `ptg-react-btn${stats.myVote === 1 ? " active-up" : ""}`;
+                upBtn.setAttribute("aria-label", "Upvote");
+                upBtn.textContent = "▲";
+
+                const scoreEl = document.createElement("span");
+                scoreEl.className = `ptg-vote-score${stats.score > 0 ? " pos" : (stats.score < 0 ? " neg" : "")}`;
+                scoreEl.textContent = String(stats.score);
+
+                const downBtn = document.createElement("button");
+                downBtn.type = "button";
+                downBtn.className = `ptg-react-btn${stats.myVote === -1 ? " active-down" : ""}`;
+                downBtn.setAttribute("aria-label", "Downvote");
+                downBtn.textContent = "▼";
+
+                upBtn.addEventListener("click", () => handleToggleReaction(msgId, 1, container));
+                downBtn.addEventListener("click", () => handleToggleReaction(msgId, -1, container));
+                pill.append(upBtn, scoreEl, downBtn);
+                container.appendChild(pill);
+            }
+        }
+
+        function refreshMessageReactionDOM(msgId) {
+            const safeId = String(msgId);
+            msgBox.querySelectorAll(".ptg-msg-react-row").forEach((el) => {
+                if (el.dataset.msgId === safeId) {
+                    populateReactionBar(el, safeId, el.dataset.isDm === "1");
+                }
+            });
+        }
+
+        async function handleToggleReaction(msgId, desiredValue, container) {
+            showChatError("");
+            if (!currentUser) {
+                showChatError("Hãy đăng nhập để Like / Dislike hoặc Vote tin nhắn nhé.");
+                return;
+            }
+            const safeId = String(msgId);
+            const { myVote } = getMessageReactionStats(safeId);
+            const buttons = container.querySelectorAll("button");
+            buttons.forEach((b) => { b.disabled = true; });
+
+            try {
+                if (myVote === desiredValue) {
+                    const { data: existing } = { data: reactionsByMsgId.get(safeId)?.get(currentUser.id) };
+                    const { error } = await sb
+                        .from("reactions")
+                        .delete()
+                        .eq("target_type", "message")
+                        .eq("target_id", safeId)
+                        .eq("user_id", currentUser.id);
+                    if (error) throw error;
+                    removeReactionLocal({
+                        id: existing?.id,
+                        target_type: "message",
+                        target_id: safeId,
+                        user_id: currentUser.id
+                    });
+                } else {
+                    const { data: saved, error } = await sb
+                        .from("reactions")
+                        .upsert(
+                            {
+                                target_type: "message",
+                                target_id: safeId,
+                                user_id: currentUser.id,
+                                value: desiredValue,
+                                updated_at: new Date().toISOString()
+                            },
+                            { onConflict: "target_type,target_id,user_id" }
+                        )
+                        .select("id, target_type, target_id, user_id, value")
+                        .single();
+                    if (error) throw error;
+                    if (saved) upsertReactionLocal(saved);
+                }
+                refreshMessageReactionDOM(safeId);
+            } catch (err) {
+                showChatError("Không lưu được tương tác (kiểm tra đã chạy SQL bảng reactions chưa): " + (err?.message || "Lỗi"));
+                buttons.forEach((b) => { b.disabled = false; });
+            }
         }
 
         function getChannelLastTimestamp(ch) {
@@ -502,7 +751,7 @@ const MESSENGER_URL = "";
             const allSorted = Array.from(dmChannels).sort((a, b) => {
                 const ta = getChannelLastTimestamp(a);
                 const tb = getChannelLastTimestamp(b);
-                if (ta !== tb) return tb - ta; // Hội thoại có tin nhắn mới nhất xếp trên
+                if (ta !== tb) return tb - ta;
                 const na = profileNameMap.get(a.slice(3)) || a;
                 const nb = profileNameMap.get(b.slice(3)) || b;
                 return na.localeCompare(nb, "vi");
@@ -603,6 +852,8 @@ const MESSENGER_URL = "";
                 return;
             }
 
+            const isDm = channel.startsWith("dm:");
+
             list.forEach((msg) => {
                 const isSelf = currentUser && msg.user_id === currentUser.id;
                 const item = document.createElement("div");
@@ -650,6 +901,16 @@ const MESSENGER_URL = "";
                 body.textContent = msg.content || "";
 
                 item.append(meta, body);
+
+                if (msg.id) {
+                    const reactRow = document.createElement("div");
+                    reactRow.className = "ptg-msg-react-row";
+                    reactRow.dataset.msgId = String(msg.id);
+                    reactRow.dataset.isDm = isDm ? "1" : "0";
+                    populateReactionBar(reactRow, msg.id, isDm);
+                    item.appendChild(reactRow);
+                }
+
                 msgBox.appendChild(item);
             });
 
@@ -677,11 +938,31 @@ const MESSENGER_URL = "";
 
         window.openPoontagiDM = openDmWithMember;
 
+        async function loadReactionsForMessages(messageIds) {
+            if (!messageIds.length) return;
+            try {
+                const { data, error } = await sb
+                    .from("reactions")
+                    .select("id, target_type, target_id, user_id, value")
+                    .eq("target_type", "message")
+                    .in("target_id", messageIds.map(String));
+                if (error) {
+                    console.warn("[chat-bubble] Chưa tải được reactions:", error.message);
+                    return;
+                }
+                (data || []).forEach(upsertReactionLocal);
+            } catch (e) {
+                console.warn("[chat-bubble] Lỗi tải reactions:", e);
+            }
+        }
+
         async function loadUserAndMessages() {
             messagesByChannel.clear();
             seenIds.clear();
             dmChannels.clear();
             profileNameMap.clear();
+            reactionsByMsgId.clear();
+            reactionIdIndex.clear();
 
             const { data: { session } } = await sb.auth.getSession();
             currentUser = session?.user || null;
@@ -702,7 +983,6 @@ const MESSENGER_URL = "";
 
             tabDm.textContent = isAdmin ? "Hộp thư DM" : "Nhắn Admin";
 
-            // Lấy các tin nhắn mới nhất rồi đảo lại theo thứ tự cũ -> mới
             const { data: rows, error } = await sb
                 .from("messages")
                 .select("id, channel, user_id, sender_name, content, created_at")
@@ -712,10 +992,11 @@ const MESSENGER_URL = "";
             if (error) {
                 showChatError("Không tải được tin nhắn: " + error.message);
             } else {
-                (rows || []).slice().reverse().forEach(pushMessage);
+                const ordered = (rows || []).slice().reverse();
+                ordered.forEach(pushMessage);
+                await loadReactionsForMessages(ordered.map((r) => r.id).filter(Boolean));
             }
 
-            // Admin: nạp toàn bộ thành viên từ bảng profiles để có thể chủ động nhắn trước
             if (isAdmin) {
                 const { data: allProfs } = await sb
                     .from("profiles")
@@ -730,7 +1011,6 @@ const MESSENGER_URL = "";
                     }
                 });
 
-                // Bổ sung tên nếu còn kênh DM cũ chưa nằm trong top 500 profiles
                 const missingIds = Array.from(dmChannels)
                     .map((ch) => ch.slice(3))
                     .filter((uid) => uid && !profileNameMap.has(uid));
@@ -804,6 +1084,19 @@ const MESSENGER_URL = "";
                             if (isAdmin) rebuildDmSelect();
                             renderMessages();
                         }
+                    }
+                )
+                .on(
+                    "postgres_changes",
+                    { event: "*", schema: "public", table: "reactions", filter: "target_type=eq.message" },
+                    (payload) => {
+                        let affectedId = "";
+                        if (payload.eventType === "DELETE") {
+                            affectedId = removeReactionLocal(payload.old);
+                        } else {
+                            affectedId = upsertReactionLocal(payload.new);
+                        }
+                        if (affectedId) refreshMessageReactionDOM(affectedId);
                     }
                 )
                 .subscribe();
