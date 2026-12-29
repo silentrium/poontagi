@@ -73,7 +73,7 @@
             margin-bottom: 4px;
         }
         .admin-stat-box span {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             opacity: 0.82;
         }
 
@@ -84,33 +84,36 @@
             align-items: center;
             margin-bottom: 14px;
         }
-        .admin-input, .admin-textarea {
+        .admin-input, .admin-textarea, .admin-select {
             padding: 9px 12px;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(15, 23, 42, 0.72);
+            background: rgba(15, 23, 42, 0.78);
             color: #f8fafc;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             font-family: inherit;
+            box-sizing: border-box;
         }
         .admin-input::placeholder, .admin-textarea::placeholder { color: rgba(226, 232, 240, 0.55); }
-        .admin-input.grow { flex: 1; min-width: 200px; }
-        .admin-textarea { width: 100%; min-height: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .admin-input.grow, .admin-select.grow { flex: 1; min-width: 200px; }
+        .admin-textarea {
+            width: 100%;
+            min-height: 160px;
+            resize: vertical;
+        }
+        .admin-textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-        .table-scroll {
-            width: 100%;
-            overflow-x: auto;
+        .table-scroll { width: 100%; overflow-x: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table td, .admin-table th { vertical-align: top; word-break: break-word; }
+        .pre-wrap { white-space: pre-wrap; max-width: 380px; }
+        .btn-sm { padding: 6px 10px; font-size: 0.83rem; }
+        .btn-accent {
+            background: rgba(99, 102, 241, 0.28);
+            border: 1px solid rgba(129, 140, 248, 0.65);
+            color: #e0e7ff;
         }
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .admin-table td, .admin-table th {
-            vertical-align: top;
-            word-break: break-word;
-        }
-        .pre-wrap { white-space: pre-wrap; max-width: 420px; }
-        .btn-sm { padding: 6px 10px; font-size: 0.84rem; }
+        .btn-accent:hover { background: rgba(99, 102, 241, 0.5); }
         .btn-danger-outline {
             background: rgba(220, 38, 38, 0.16);
             border: 1px solid rgba(248, 113, 113, 0.6);
@@ -119,8 +122,186 @@
         .btn-danger-outline:hover { background: rgba(220, 38, 38, 0.35); }
         .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-        .admin-note { font-size: 0.88rem; opacity: 0.8; margin: 8px 0 0; line-height: 1.45; }
+        .admin-note { font-size: 0.86rem; opacity: 0.82; margin: 8px 0 0; line-height: 1.5; }
         .empty-cell { text-align: center; opacity: 0.75; padding: 18px !important; }
+
+        .role-badge, .channel-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .role-badge.admin {
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+        }
+        .role-badge.member {
+            background: rgba(148, 163, 184, 0.16);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: #e2e8f0;
+        }
+        .channel-badge.community {
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #bae6fd;
+        }
+        .channel-badge.dm {
+            background: rgba(236, 72, 153, 0.18);
+            border: 1px solid rgba(244, 114, 182, 0.45);
+            color: #fbcfe8;
+        }
+        .mini-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.76rem;
+            opacity: 0.72;
+            display: inline-block;
+            margin-top: 3px;
+        }
+        .activity-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            font-size: 0.78rem;
+        }
+        .activity-pills span {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
+        }
+
+        .editor-mode-tabs {
+            display: inline-flex;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 14px;
+        }
+        .editor-mode-tabs button {
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .editor-mode-tabs button.active {
+            background: rgba(99, 102, 241, 0.8);
+            color: #fff;
+        }
+        .editor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .editor-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .editor-field.full { grid-column: 1 / -1; }
+        .editor-field label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .editor-checkbox {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .service-item-box {
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 10px;
+        }
+        .service-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+        .preview-panel {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .preview-frame-wrap {
+            margin-top: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #0b0914;
+        }
+        .preview-frame {
+            width: 100%;
+            height: 520px;
+            border: none;
+            display: block;
+            background: #0b0914;
+        }
+        .quick-chat-box {
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            margin-bottom: 14px;
+        }
+
+        .admin-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(4, 6, 16, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .admin-modal {
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(18, 23, 44, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+        }
+        .admin-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .admin-modal-head h3 { margin: 0; }
+        .admin-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body class="admin-bg">
@@ -142,10 +323,11 @@
         <aside class="admin-sidebar">
             <h2>Admin Panel</h2>
             <ul>
-                <li><a href="#manage-feedback" data-section="manage-feedback" class="active"><i class="fas fa-envelope"></i> Xem Góp ý</a></li>
-                <li><a href="#manage-files" data-section="manage-files"><i class="fas fa-folder"></i> Quản lý Raw Source</a></li>
+                <li><a href="#manage-members" data-section="manage-members" class="active"><i class="fas fa-users"></i> Thành viên</a></li>
                 <li><a href="#manage-content" data-section="manage-content"><i class="fas fa-edit"></i> Sửa nội dung web</a></li>
-                <li><a href="#manage-forum" data-section="manage-forum"><i class="fas fa-comments"></i> Thống kê Forum</a></li>
+                <li><a href="#manage-forum" data-section="manage-forum"><i class="fas fa-comments"></i> Forum & Chat</a></li>
+                <li><a href="#manage-feedback" data-section="manage-feedback"><i class="fas fa-envelope"></i> Xem Góp ý</a></li>
+                <li><a href="#manage-files" data-section="manage-files"><i class="fas fa-folder"></i> Raw Source</a></li>
             </ul>
             <a href="profile.html" class="back-home"><i class="fas fa-user"></i> Trang cá nhân</a>
             <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
@@ -154,8 +336,12 @@
         <!-- Nội dung chính -->
         <main class="admin-content">
             <div class="admin-header">
-                <h1>Tổng quan hệ thống</h1>
-                <h3><a href="https://supabase.com/dashboard/project/zowosmozamihztwnhwed">Edit Supabase</a></h3>
+                <div>
+                    <h1 style="margin: 0 0 6px;">Tổng quan hệ thống</h1>
+                    <a href="https://supabase.com/dashboard/project/zowosmozamihztwnhwed" target="_blank" rel="noopener noreferrer" style="font-size: 0.92rem;">
+                        <i class="fas fa-database"></i> Mở Supabase Dashboard
+                    </a>
+                </div>
                 <div class="admin-header-actions">
                     <button type="button" id="refreshAllBtn" class="btn">
                         <i class="fas fa-rotate"></i> Tải lại dữ liệu
@@ -171,6 +357,10 @@
             <!-- Thống kê nhanh -->
             <section class="admin-stats-grid" aria-label="Thống kê nhanh">
                 <div class="admin-stat-box">
+                    <strong id="statMembersCount">0</strong>
+                    <span>Thành viên (<span id="statAdminsCount">0</span> Admin)</span>
+                </div>
+                <div class="admin-stat-box">
                     <strong id="statFeedbackCount">0</strong>
                     <span>Góp ý</span>
                 </div>
@@ -184,16 +374,223 @@
                 </div>
                 <div class="admin-stat-box">
                     <strong id="statMessagesCount">0</strong>
-                    <span>Tin nhắn (2 tháng)</span>
+                    <span>Tin nhắn (<span id="statDmMessagesCount">0</span> DM)</span>
                 </div>
                 <div class="admin-stat-box">
                     <strong id="statFilesCount">0</strong>
-                    <span>File Raw Source (<span id="statFilesSize">0 MB</span>)</span>
+                    <span>Raw Source (<span id="statFilesSize">0 MB</span>)</span>
                 </div>
             </section>
 
-            <!-- Module 1: Xem Góp Ý -->
-            <section id="manage-feedback" class="admin-card admin-section">
+            <!-- Module 1: Quản lý Thành viên -->
+            <section id="manage-members" class="admin-card admin-section">
+                <h3><i class="fas fa-users"></i> Quản lý Thành viên & Phân quyền</h3>
+                <div class="admin-toolbar">
+                    <input type="search" id="memberSearch" class="admin-input grow" placeholder="Tìm theo tên hiển thị, bio, social hoặc User ID...">
+                    <select id="memberRoleFilter" class="admin-select">
+                        <option value="ALL">Tất cả vai trò</option>
+                        <option value="admin">Chỉ Admin</option>
+                        <option value="member">Chỉ Member</option>
+                    </select>
+                </div>
+                <p class="admin-note" style="margin-bottom: 12px;">
+                    Bấm <strong>Nhắn DM</strong> để chủ động mở hộp thoại với bất kỳ thành viên nào (kể cả người chưa từng nhắn trước). Email đăng nhập gốc và thao tác khóa/xóa tài khoản Auth nằm trong mục <em>Authentication → Users</em> trên Supabase Dashboard (trình duyệt không đọc trực tiếp được vì lý do bảo mật).
+                </p>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Thành viên / ID</th>
+                                <th>Vai trò</th>
+                                <th>Hoạt động</th>
+                                <th>Bio & Social</th>
+                                <th>Tham gia / Hoạt động cuối</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody">
+                            <tr><td colspan="6" class="empty-cell">Đang tải danh sách thành viên...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 2: Sửa nội dung web (Form trực quan + JSON + Preview) -->
+            <section id="manage-content" class="admin-card admin-section" hidden>
+                <h3><i class="fas fa-edit"></i> Sửa nội dung các trang web (<code>site_content</code>)</h3>
+                <p class="admin-note" style="margin-bottom: 12px;">
+                    Chọn một trang/mục bên dưới để sửa bằng <strong>Form trực quan</strong> (tự giữ lại các trường tùy chỉnh khác nếu có) hoặc chuyển qua <strong>JSON nâng cao</strong>. Lưu ý: để nội dung tự đổi trực tiếp trên trang chính, trang đó cần có đoạn JS đọc khóa tương ứng từ bảng <code>site_content</code> trên Supabase.
+                </p>
+
+                <div id="siteContentPresets" class="preset-row">
+                    <button type="button" class="btn btn-sm" data-preset="hero"><i class="fas fa-home"></i> hero (Trang chủ)</button>
+                    <button type="button" class="btn btn-sm" data-preset="bio"><i class="fas fa-id-card"></i> bio (Tiểu sử)</button>
+                    <button type="button" class="btn btn-sm" data-preset="quote"><i class="fas fa-quote-left"></i> quote</button>
+                    <button type="button" class="btn btn-sm" data-preset="crush"><i class="fas fa-heart"></i> crush</button>
+                    <button type="button" class="btn btn-sm" data-preset="services"><i class="fas fa-briefcase"></i> services (Dịch vụ)</button>
+                    <button type="button" class="btn btn-sm" data-preset="announcement"><i class="fas fa-bullhorn"></i> announcement</button>
+                </div>
+
+                <div class="editor-mode-tabs" role="tablist">
+                    <button type="button" id="editorModeFormBtn" class="active"><i class="fas fa-sliders"></i> Form trực quan</button>
+                    <button type="button" id="editorModeJsonBtn"><i class="fas fa-code"></i> JSON nâng cao</button>
+                </div>
+
+                <form id="siteContentForm">
+                    <div class="admin-toolbar">
+                        <input type="text" id="siteContentKey" class="admin-input grow" required maxlength="80" placeholder="Nhập key (VD: hero, bio, quote, crush, services, announcement)">
+                        <button type="submit" id="siteContentSaveBtn" class="btn btn-accent">
+                            <i class="fas fa-floppy-disk"></i> Lưu nội dung
+                        </button>
+                        <button type="button" id="siteContentResetBtn" class="btn btn-sm">Làm trống</button>
+                    </div>
+
+                    <div id="visualEditorArea"></div>
+
+                    <div id="jsonEditorArea" hidden>
+                        <textarea id="siteContentJson" class="admin-textarea mono" placeholder='{\n  "title": "Xin chào"\n}'></textarea>
+                    </div>
+                </form>
+
+                <!-- Khung xem trước trang chính ngay trong admin.html -->
+                <div class="preview-panel">
+                    <div class="admin-toolbar" style="margin-bottom: 0;">
+                        <strong style="margin-right: 4px;"><i class="fas fa-eye"></i> Xem trước trang:</strong>
+                        <select id="previewPageSelect" class="admin-select">
+                            <option value="index.html">Trang chủ (index.html)</option>
+                            <option value="bio.html">Tiểu sử (bio.html)</option>
+                            <option value="diary.html">Nhật ký (diary.html)</option>
+                            <option value="crush.html">Hành trình Crush (crush.html)</option>
+                            <option value="raw.html">Raw Source (raw.html)</option>
+                            <option value="forum.html">Forum (forum.html)</option>
+                            <option value="services.html">Dịch vụ (services.html)</option>
+                            <option value="gopy.html">Góp ý (gopy.html)</option>
+                        </select>
+                        <button type="button" id="togglePreviewBtn" class="btn btn-sm">
+                            <i class="fas fa-window-maximize"></i> Hiện khung xem trước
+                        </button>
+                        <button type="button" id="reloadPreviewBtn" class="btn btn-sm" hidden>
+                            <i class="fas fa-rotate"></i> Tải lại preview
+                        </button>
+                        <a id="openPreviewTabBtn" href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+                            <i class="fas fa-arrow-up-right-from-square"></i> Mở tab mới
+                        </a>
+                    </div>
+                    <div id="previewFrameWrap" class="preview-frame-wrap" hidden>
+                        <iframe id="previewFrame" class="preview-frame" title="Xem trước trang POONTAGI"></iframe>
+                    </div>
+                </div>
+
+                <div class="table-scroll" style="margin-top: 16px;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>Dữ liệu hiện tại</th>
+                                <th>Cập nhật lúc</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="siteContentTableBody">
+                            <tr><td colspan="4" class="empty-cell">Chưa có nội dung nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 3: Thống kê & Quản lý Forum + Chat -->
+            <section id="manage-forum" class="admin-card admin-section" hidden>
+                <h3><i class="fas fa-newspaper"></i> Quản lý Bài viết Forum</h3>
+                <div class="admin-toolbar">
+                    <input type="search" id="postSearch" class="admin-input grow" placeholder="Tìm theo tiêu đề, tác giả hoặc nội dung...">
+                    <select id="postCategoryFilter" class="admin-select">
+                        <option value="ALL">Tất cả chuyên mục</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Tác giả</th>
+                                <th>Chuyên mục</th>
+                                <th>Tiêu đề</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumPostsTableBody">
+                            <tr><td colspan="5" class="empty-cell">Chưa có bài viết nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 26px;"><i class="fas fa-comment-dots"></i> Quản lý Bình luận (kèm email khách ẩn)</h3>
+                <div class="admin-toolbar">
+                    <input type="search" id="commentSearch" class="admin-input grow" placeholder="Tìm theo người bình luận, bài viết, email khách hoặc nội dung...">
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Bài viết</th>
+                                <th>Người bình luận</th>
+                                <th>Email khách</th>
+                                <th>Nội dung</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumCommentsTableBody">
+                            <tr><td colspan="6" class="empty-cell">Chưa có bình luận nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 26px;"><i class="fas fa-comments"></i> Điều hành Tin nhắn / Gửi DM trực tiếp (2 tháng gần nhất)</h3>
+
+                <!-- Gửi tin nhanh từ Admin -->
+                <form id="quickChatForm" class="quick-chat-box">
+                    <div class="admin-toolbar" style="margin-bottom: 0;">
+                        <select id="quickChatTarget" class="admin-select" style="min-width: 220px;"></select>
+                        <input type="text" id="quickChatInput" class="admin-input grow" maxlength="500" placeholder="Nhắn nhanh vào Kênh chung hoặc chủ động DM cho thành viên...">
+                        <button type="submit" id="quickChatSendBtn" class="btn btn-accent">
+                            <i class="fas fa-paper-plane"></i> Gửi ngay
+                        </button>
+                    </div>
+                </form>
+
+                <div class="admin-toolbar">
+                    <select id="msgChannelFilter" class="admin-select" style="min-width: 220px;">
+                        <option value="ALL">Tất cả kênh</option>
+                    </select>
+                    <input type="search" id="msgSearch" class="admin-input grow" placeholder="Tìm người gửi hoặc nội dung tin nhắn...">
+                    <button type="button" id="clearChannelMsgsBtn" class="btn btn-sm btn-danger-outline" disabled>
+                        <i class="fas fa-broom"></i> Dọn sạch kênh đang lọc
+                    </button>
+                </div>
+                <p class="admin-note" style="margin-bottom: 10px;">
+                    Nhớ bấm <strong>Export All to XLSX</strong> định kỳ nếu bạn muốn lưu trữ tin nhắn trước khi lịch tự xóa 2 tháng dọn dẹp.
+                </p>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Kênh / Đối tượng</th>
+                                <th>Người gửi</th>
+                                <th>Nội dung</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forumMessagesTableBody">
+                            <tr><td colspan="5" class="empty-cell">Chưa có tin nhắn nào.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 4: Xem Góp Ý -->
+            <section id="manage-feedback" class="admin-card admin-section" hidden>
                 <h3><i class="fas fa-envelope"></i> Dữ liệu Góp Ý (Feedback)</h3>
                 <div class="admin-toolbar">
                     <input type="search" id="feedbackSearch" class="admin-input grow" placeholder="Tìm theo tên, email hoặc nội dung góp ý...">
@@ -216,7 +613,7 @@
                 </div>
             </section>
 
-            <!-- Module 2: Quản lý Raw Source -->
+            <!-- Module 5: Quản lý Raw Source -->
             <section id="manage-files" class="admin-card admin-section" hidden>
                 <div class="admin-toolbar" style="justify-content: space-between;">
                     <h3 style="margin: 0;"><i class="fas fa-folder-open"></i> Quản lý File Explorer (Raw Source)</h3>
@@ -228,7 +625,7 @@
                 <div class="admin-toolbar">
                     <input type="text" id="rawUploadFolder" class="admin-input" list="rawFolderSuggestions" value="/" placeholder="Thư mục đích, VD: /tai-lieu/">
                     <datalist id="rawFolderSuggestions"></datalist>
-                    <button type="button" id="rawUploadBtn" class="btn">
+                    <button type="button" id="rawUploadBtn" class="btn btn-accent">
                         <i class="fas fa-upload"></i> Upload File Mới
                     </button>
                     <input type="file" id="rawFileInput" hidden>
@@ -239,6 +636,13 @@
                     <button type="button" id="rawCreateFolderBtn" class="btn">
                         <i class="fas fa-folder-plus"></i> Tạo Folder
                     </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <input type="search" id="rawSearch" class="admin-input grow" placeholder="Tìm tên file hoặc loại file...">
+                    <select id="rawFolderFilter" class="admin-select">
+                        <option value="ALL">Tất cả thư mục</option>
+                    </select>
                 </div>
 
                 <p class="admin-note" id="rawTotalSizeInfo">
@@ -263,124 +667,85 @@
                     </table>
                 </div>
             </section>
-
-            <!-- Module 3: Sửa nội dung web (site_content) -->
-            <section id="manage-content" class="admin-card admin-section" hidden>
-                <h3><i class="fas fa-edit"></i> Sửa nội dung động (site_content)</h3>
-                <p class="admin-note" style="margin-bottom: 12px;">
-                    Chọn nhanh một mục bên dưới hoặc nhập khóa (<code>key</code>) bất kỳ cùng dữ liệu dạng JSON hợp lệ.
-                </p>
-                <div id="siteContentPresets" class="preset-row">
-                    <button type="button" class="btn btn-sm" data-preset="hero">hero</button>
-                    <button type="button" class="btn btn-sm" data-preset="bio">bio</button>
-                    <button type="button" class="btn btn-sm" data-preset="quote">quote</button>
-                    <button type="button" class="btn btn-sm" data-preset="crush">crush</button>
-                    <button type="button" class="btn btn-sm" data-preset="services">services</button>
-                </div>
-
-                <form id="siteContentForm">
-                    <div class="admin-toolbar">
-                        <input type="text" id="siteContentKey" class="admin-input grow" required maxlength="80" placeholder="Nhập key (VD: hero, bio, quote)">
-                        <button type="submit" id="siteContentSaveBtn" class="btn">
-                            <i class="fas fa-floppy-disk"></i> Lưu nội dung
-                        </button>
-                        <button type="button" id="siteContentResetBtn" class="btn btn-sm">Làm trống</button>
-                    </div>
-                    <textarea id="siteContentJson" class="admin-textarea" required placeholder='{\n  "title": "Xin chào"\n}'></textarea>
-                </form>
-
-                <div class="table-scroll" style="margin-top: 16px;">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Key</th>
-                                <th>Dữ liệu JSON</th>
-                                <th>Cập nhật lúc</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody id="siteContentTableBody">
-                            <tr><td colspan="4" class="empty-cell">Chưa có nội dung nào.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Module 4: Thống kê & Quản lý Forum -->
-            <section id="manage-forum" class="admin-card admin-section" hidden>
-                <h3><i class="fas fa-newspaper"></i> Bài viết Forum gần đây</h3>
-                <div class="table-scroll">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Ngày</th>
-                                <th>Tác giả</th>
-                                <th>Chuyên mục</th>
-                                <th>Tiêu đề</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody id="forumPostsTableBody">
-                            <tr><td colspan="5" class="empty-cell">Chưa có bài viết nào.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 style="margin-top: 24px;"><i class="fas fa-comment-dots"></i> Bình luận gần đây (kèm email khách ẩn)</h3>
-                <div class="table-scroll">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Ngày</th>
-                                <th>Người bình luận</th>
-                                <th>Email khách</th>
-                                <th>Nội dung</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody id="forumCommentsTableBody">
-                            <tr><td colspan="5" class="empty-cell">Chưa có bình luận nào.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 style="margin-top: 24px;"><i class="fas fa-comments"></i> Tin nhắn Shoutbox / Chat (2 tháng gần nhất)</h3>
-                <p class="admin-note" style="margin-bottom: 10px;">
-                    Nhớ bấm <strong>Export All to XLSX</strong> định kỳ nếu bạn muốn lưu trữ tin nhắn trước khi lịch tự xóa 2 tháng dọn dẹp.
-                </p>
-                <div class="table-scroll">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Ngày</th>
-                                <th>Kênh</th>
-                                <th>Người gửi</th>
-                                <th>Nội dung</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody id="forumMessagesTableBody">
-                            <tr><td colspan="5" class="empty-cell">Chưa có tin nhắn nào.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
         </main>
     </div>
 
-    <!-- SheetJS dùng để xuất file backup Excel .xlsx phía trình duyệt -->
+    <!-- Modal sửa hồ sơ thành viên -->
+    <div id="memberEditModal" class="admin-modal-backdrop" hidden>
+        <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="memberEditTitle">
+            <div class="admin-modal-head">
+                <h3 id="memberEditTitle"><i class="fas fa-user-pen"></i> Sửa hồ sơ thành viên</h3>
+                <button type="button" id="memberEditCloseBtn" class="btn btn-sm">×</button>
+            </div>
+            <form id="memberEditForm">
+                <input type="hidden" id="memberEditId">
+                <div class="editor-field" style="margin-bottom: 10px;">
+                    <label for="memberEditName">Tên hiển thị</label>
+                    <input type="text" id="memberEditName" class="admin-input" maxlength="60" required>
+                </div>
+                <div class="editor-field" style="margin-bottom: 10px;">
+                    <label for="memberEditBio">Bio</label>
+                    <textarea id="memberEditBio" class="admin-textarea" style="min-height: 90px;" maxlength="400"></textarea>
+                </div>
+                <div class="editor-field">
+                    <label for="memberEditSocial">Social URL</label>
+                    <input type="url" id="memberEditSocial" class="admin-input" placeholder="https://...">
+                </div>
+                <div class="admin-modal-actions">
+                    <button type="button" id="memberEditCancelBtn" class="btn btn-sm">Hủy</button>
+                    <button type="submit" id="memberEditSaveBtn" class="btn btn-accent">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal sửa bài viết Forum -->
+    <div id="postEditModal" class="admin-modal-backdrop" hidden>
+        <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="postEditTitleHead">
+            <div class="admin-modal-head">
+                <h3 id="postEditTitleHead"><i class="fas fa-pen-to-square"></i> Sửa bài viết Forum</h3>
+                <button type="button" id="postEditCloseBtn" class="btn btn-sm">×</button>
+            </div>
+            <form id="postEditForm">
+                <input type="hidden" id="postEditId">
+                <div class="editor-field" style="margin-bottom: 10px;">
+                    <label for="postEditTitle">Tiêu đề</label>
+                    <input type="text" id="postEditTitle" class="admin-input" maxlength="200" required>
+                </div>
+                <div class="editor-field" style="margin-bottom: 10px;">
+                    <label for="postEditCategory">Chuyên mục</label>
+                    <input type="text" id="postEditCategory" class="admin-input" maxlength="60" required>
+                </div>
+                <div class="editor-field">
+                    <label for="postEditContent">Nội dung</label>
+                    <textarea id="postEditContent" class="admin-textarea" required></textarea>
+                </div>
+                <div class="admin-modal-actions">
+                    <button type="button" id="postEditCancelBtn" class="btn btn-sm">Hủy</button>
+                    <button type="submit" id="postEditSaveBtn" class="btn btn-accent">Cập nhật bài viết</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Đặt chat-bubble.js SAU supabase-client.js để luôn có window.db / window.sb -->
     <script src="script.js"></script>
-    <script src="chat-bubble.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
     <script src="layout.js"></script>
+    <script src="chat-bubble.js"></script>
+
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
-            const MAX_RAW_UPLOAD_BYTES = 25 * 1024 * 1024; // khớp gợi ý 25 MB của bucket raw-source (điều chỉnh nếu bạn đặt khác)
+            const MAX_RAW_UPLOAD_BYTES = 25 * 1024 * 1024;
             const FOLDER_MIME = "application/x-directory";
             const FOLDER_PREFIX = "__folder__:";
+            const ALLOWED_PREVIEW_PAGES = [
+                "index.html", "bio.html", "diary.html", "crush.html",
+                "raw.html", "forum.html", "services.html", "gopy.html"
+            ];
 
             const sb = window.db || window.sb;
             const adminGate = document.getElementById("adminGate");
@@ -391,6 +756,8 @@
             const adminStatusMsg = document.getElementById("adminStatusMsg");
 
             const state = {
+                myUserId: "",
+                myDisplayName: "Admin",
                 feedback: [],
                 posts: [],
                 comments: [],
@@ -401,8 +768,10 @@
                 profiles: [],
                 roles: [],
                 profileMap: new Map(),
+                postMap: new Map(),
                 contactMap: new Map(),
-                roleMap: new Map()
+                roleMap: new Map(),
+                activityMap: new Map()
             };
 
             function showGateError(title, desc) {
@@ -427,6 +796,10 @@
                 if (value < 1024) return `${value} B`;
                 if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
                 return `${(value / 1024 / 1024).toFixed(2)} MB`;
+            }
+
+            function isPlainObject(v) {
+                return Boolean(v) && typeof v === "object" && !Array.isArray(v);
             }
 
             function normalizeFolderPath(rawInput) {
@@ -501,6 +874,25 @@
                 }
             }
 
+            async function copyText(text, successMsg) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showStatus(successMsg || "Đã sao chép!", "success");
+                } catch {
+                    showStatus("Không sao chép tự động được, hãy copy thủ công: " + text, "info");
+                }
+            }
+
+            function formatChannelLabel(ch) {
+                if (!ch || ch === "community") return "Kênh chung";
+                if (ch.startsWith("dm:")) {
+                    const uid = ch.slice(3);
+                    const name = state.profileMap.get(uid) || `Member (${uid.slice(0, 8)})`;
+                    return `DM · ${name}`;
+                }
+                return ch;
+            }
+
             // === 1. Kiểm tra đăng nhập & quyền Admin ===
             if (!sb) {
                 showGateError("Lỗi kết nối Supabase", "Không tìm thấy cấu hình trong supabase-client.js.");
@@ -532,7 +924,7 @@
                 return;
             }
 
-            // Đã xác thực Admin -> mở Dashboard
+            state.myUserId = session.user.id;
             adminGate.hidden = true;
             adminLayout.hidden = false;
 
@@ -542,7 +934,7 @@
 
             function switchSection(sectionId) {
                 const exists = Array.from(sections).some((s) => s.id === sectionId);
-                const targetId = exists ? sectionId : "manage-feedback";
+                const targetId = exists ? sectionId : "manage-members";
 
                 navLinks.forEach((a) => a.classList.toggle("active", a.dataset.section === targetId));
                 sections.forEach((s) => { s.hidden = s.id !== targetId; });
@@ -557,9 +949,45 @@
                 });
             });
 
-            switchSection(window.location.hash.replace("#", "") || "manage-feedback");
+            switchSection(window.location.hash.replace("#", "") || "manage-members");
 
             // === 3. Tải toàn bộ dữ liệu ===
+            function buildActivityMap() {
+                const map = new Map();
+                const ensure = (uid) => {
+                    if (!map.has(uid)) {
+                        map.set(uid, { posts: 0, comments: 0, messages: 0, lastActive: "" });
+                    }
+                    return map.get(uid);
+                };
+                const touch = (uid, iso) => {
+                    if (!uid || !iso) return;
+                    const entry = ensure(uid);
+                    if (!entry.lastActive || new Date(iso) > new Date(entry.lastActive)) {
+                        entry.lastActive = iso;
+                    }
+                };
+
+                state.profiles.forEach((p) => touch(p.id, p.created_at));
+                state.posts.forEach((p) => {
+                    if (!p.user_id) return;
+                    ensure(p.user_id).posts += 1;
+                    touch(p.user_id, p.updated_at || p.created_at);
+                });
+                state.comments.forEach((c) => {
+                    if (!c.user_id) return;
+                    ensure(c.user_id).comments += 1;
+                    touch(c.user_id, c.created_at);
+                });
+                state.messages.forEach((m) => {
+                    if (!m.user_id) return;
+                    ensure(m.user_id).messages += 1;
+                    touch(m.user_id, m.created_at);
+                });
+
+                state.activityMap = map;
+            }
+
             async function loadAllData(silent = false) {
                 if (!silent) showStatus("Đang đồng bộ dữ liệu từ Supabase...", "info");
 
@@ -575,14 +1003,14 @@
                     rolesRes
                 ] = await Promise.all([
                     sb.from("feedback").select("id, sender_name, email, content, created_at").order("created_at", { ascending: false }).limit(500),
-                    sb.from("posts").select("id, user_id, title, category, content, created_at, updated_at").order("created_at", { ascending: false }).limit(300),
+                    sb.from("posts").select("id, user_id, title, category, content, created_at, updated_at").order("created_at", { ascending: false }).limit(500),
                     sb.from("comments").select("id, post_id, user_id, guest_name, content, created_at").order("created_at", { ascending: false }).limit(500),
                     sb.from("comment_contacts").select("comment_id, guest_email").limit(500),
-                    sb.from("messages").select("id, channel, user_id, sender_name, content, created_at").order("created_at", { ascending: false }).limit(500),
+                    sb.from("messages").select("id, channel, user_id, sender_name, content, created_at").order("created_at", { ascending: false }).limit(1000),
                     sb.from("raw_files").select("id, folder_path, file_name, storage_path, mime_type, file_size, created_at").order("folder_path", { ascending: true }).order("file_name", { ascending: true }),
                     sb.from("site_content").select("key, value, updated_at").order("key", { ascending: true }),
-                    sb.from("profiles").select("id, display_name, bio, social_url, created_at").limit(500),
-                    sb.from("user_roles").select("user_id, role").limit(500)
+                    sb.from("profiles").select("id, display_name, bio, social_url, created_at").order("created_at", { ascending: false }).limit(1000),
+                    sb.from("user_roles").select("user_id, role").limit(1000)
                 ]);
 
                 const firstErr = [
@@ -601,14 +1029,19 @@
                 state.roles = rolesRes.data || [];
 
                 state.profileMap = new Map(state.profiles.map((p) => [p.id, p.display_name || "Member"]));
+                state.postMap = new Map(state.posts.map((p) => [p.id, p.title || "(Không tiêu đề)"]));
                 state.contactMap = new Map(state.commentContacts.map((c) => [c.comment_id, c.guest_email || ""]));
                 state.roleMap = new Map(state.roles.map((r) => [r.user_id, r.role || "member"]));
+                state.myDisplayName = state.profileMap.get(state.myUserId) || session.user.user_metadata?.display_name || "Admin";
+                buildActivityMap();
 
                 renderStats();
+                renderMembers();
+                renderSiteContent();
+                populateForumFiltersAndTargets();
+                renderForum();
                 renderFeedback();
                 renderRawFiles();
-                renderSiteContent();
-                renderForum();
 
                 if (firstErr) {
                     showStatus("Một số mục chưa tải được đầy đủ: " + firstErr.message, "error");
@@ -620,16 +1053,1051 @@
             function renderStats() {
                 const realFiles = state.rawFiles.filter((f) => !isFolderRow(f));
                 const totalBytes = realFiles.reduce((sum, f) => sum + (Number(f.file_size) || 0), 0);
+                const adminCount = state.profiles.filter((p) => state.roleMap.get(p.id) === "admin").length;
+                const dmCount = state.messages.filter((m) => String(m.channel || "").startsWith("dm:")).length;
 
+                document.getElementById("statMembersCount").textContent = state.profiles.length;
+                document.getElementById("statAdminsCount").textContent = adminCount;
                 document.getElementById("statFeedbackCount").textContent = state.feedback.length;
                 document.getElementById("statPostsCount").textContent = state.posts.length;
                 document.getElementById("statCommentsCount").textContent = state.comments.length;
                 document.getElementById("statMessagesCount").textContent = state.messages.length;
+                document.getElementById("statDmMessagesCount").textContent = dmCount;
                 document.getElementById("statFilesCount").textContent = realFiles.length;
                 document.getElementById("statFilesSize").textContent = `${(totalBytes / 1024 / 1024).toFixed(2)} MB`;
             }
 
-            // === 4. Render Góp ý ===
+            // === 4. Module Quản lý Thành viên ===
+            const memberSearch = document.getElementById("memberSearch");
+            const memberRoleFilter = document.getElementById("memberRoleFilter");
+            const membersTableBody = document.getElementById("membersTableBody");
+
+            const memberEditModal = document.getElementById("memberEditModal");
+            const memberEditForm = document.getElementById("memberEditForm");
+            const memberEditId = document.getElementById("memberEditId");
+            const memberEditName = document.getElementById("memberEditName");
+            const memberEditBio = document.getElementById("memberEditBio");
+            const memberEditSocial = document.getElementById("memberEditSocial");
+            const memberEditSaveBtn = document.getElementById("memberEditSaveBtn");
+
+            function closeMemberModal() { memberEditModal.hidden = true; }
+            document.getElementById("memberEditCloseBtn").addEventListener("click", closeMemberModal);
+            document.getElementById("memberEditCancelBtn").addEventListener("click", closeMemberModal);
+            memberEditModal.addEventListener("click", (e) => {
+                if (e.target === memberEditModal) closeMemberModal();
+            });
+
+            memberEditForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const uid = memberEditId.value;
+                const displayName = memberEditName.value.trim();
+                const bio = memberEditBio.value.trim();
+                const socialUrl = memberEditSocial.value.trim();
+
+                if (socialUrl && !isSafeHttpUrl(socialUrl)) {
+                    showStatus("Social URL phải bắt đầu bằng http:// hoặc https://", "error");
+                    return;
+                }
+
+                memberEditSaveBtn.disabled = true;
+                const { error } = await sb
+                    .from("profiles")
+                    .update({
+                        display_name: displayName,
+                        bio: bio || null,
+                        social_url: socialUrl || null
+                    })
+                    .eq("id", uid);
+                memberEditSaveBtn.disabled = false;
+
+                if (error) {
+                    showStatus("Cập nhật hồ sơ thất bại (kiểm tra quyền RLS update profiles): " + error.message, "error");
+                    return;
+                }
+                closeMemberModal();
+                showStatus(`Đã cập nhật hồ sơ cho "${displayName}".`, "success");
+                await loadAllData(true);
+            });
+
+            function renderMembers() {
+                const keyword = memberSearch.value.trim().toLowerCase();
+                const roleFilter = memberRoleFilter.value;
+
+                const rows = state.profiles.filter((p) => {
+                    const role = state.roleMap.get(p.id) || "member";
+                    if (roleFilter !== "ALL" && role !== roleFilter) return false;
+                    if (!keyword) return true;
+                    return [p.display_name, p.id, p.bio, p.social_url]
+                        .some((v) => String(v || "").toLowerCase().includes(keyword));
+                });
+
+                if (!rows.length) {
+                    renderEmptyRow(membersTableBody, 6, keyword || roleFilter !== "ALL" ? "Không tìm thấy thành viên phù hợp." : "Chưa có thành viên nào.");
+                    return;
+                }
+
+                membersTableBody.innerHTML = "";
+                rows.forEach((p) => {
+                    const role = state.roleMap.get(p.id) || "member";
+                    const act = state.activityMap.get(p.id) || { posts: 0, comments: 0, messages: 0, lastActive: p.created_at };
+                    const isMe = p.id === state.myUserId;
+
+                    const tr = document.createElement("tr");
+
+                    // Cột 1: Tên + ID
+                    const nameTd = document.createElement("td");
+                    const strong = document.createElement("strong");
+                    strong.textContent = (p.display_name || "Member") + (isMe ? " (Bạn)" : "");
+                    nameTd.appendChild(strong);
+                    nameTd.appendChild(document.createElement("br"));
+                    const idSpan = document.createElement("span");
+                    idSpan.className = "mini-id";
+                    idSpan.textContent = p.id.slice(0, 13) + "...";
+                    idSpan.title = p.id;
+                    nameTd.appendChild(idSpan);
+                    const copyIdBtn = document.createElement("button");
+                    copyIdBtn.type = "button";
+                    copyIdBtn.className = "btn btn-sm";
+                    copyIdBtn.style.marginLeft = "6px";
+                    copyIdBtn.style.padding = "2px 6px";
+                    copyIdBtn.style.fontSize = "0.72rem";
+                    copyIdBtn.textContent = "Copy ID";
+                    copyIdBtn.addEventListener("click", () => copyText(p.id, "Đã copy User ID."));
+                    nameTd.appendChild(copyIdBtn);
+                    tr.appendChild(nameTd);
+
+                    // Cột 2: Vai trò
+                    const roleTd = document.createElement("td");
+                    const badge = document.createElement("span");
+                    badge.className = `role-badge ${role === "admin" ? "admin" : "member"}`;
+                    badge.textContent = role === "admin" ? "★ Admin" : "Member";
+                    roleTd.appendChild(badge);
+                    tr.appendChild(roleTd);
+
+                    // Cột 3: Hoạt động
+                    const actTd = document.createElement("td");
+                    const pills = document.createElement("div");
+                    pills.className = "activity-pills";
+                    const s1 = document.createElement("span");
+                    s1.textContent = `${act.posts} bài`;
+                    const s2 = document.createElement("span");
+                    s2.textContent = `${act.comments} cmt`;
+                    const s3 = document.createElement("span");
+                    s3.textContent = `${act.messages} tin`;
+                    pills.append(s1, s2, s3);
+                    actTd.appendChild(pills);
+                    tr.appendChild(actTd);
+
+                    // Cột 4: Bio & Social
+                    const infoTd = document.createElement("td");
+                    const bioDiv = document.createElement("div");
+                    bioDiv.className = "pre-wrap";
+                    bioDiv.style.fontSize = "0.86rem";
+                    bioDiv.textContent = p.bio || "—";
+                    infoTd.appendChild(bioDiv);
+                    if (p.social_url && isSafeHttpUrl(p.social_url)) {
+                        const a = document.createElement("a");
+                        a.href = p.social_url;
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
+                        a.style.fontSize = "0.82rem";
+                        a.textContent = p.social_url.length > 36 ? p.social_url.slice(0, 36) + "..." : p.social_url;
+                        infoTd.appendChild(a);
+                    }
+                    tr.appendChild(infoTd);
+
+                    // Cột 5: Tham gia / hoạt động cuối
+                    const dateTd = document.createElement("td");
+                    const d1 = document.createElement("div");
+                    d1.style.fontSize = "0.84rem";
+                    d1.textContent = "Vào: " + formatDateTime(p.created_at);
+                    const d2 = document.createElement("div");
+                    d2.style.fontSize = "0.82rem";
+                    d2.style.opacity = "0.75";
+                    d2.textContent = "Cuối: " + formatDateTime(act.lastActive);
+                    dateTd.append(d1, d2);
+                    tr.appendChild(dateTd);
+
+                    // Cột 6: Thao tác
+                    const actionTd = document.createElement("td");
+                    const wrap = document.createElement("div");
+                    wrap.className = "row-actions";
+
+                    if (!isMe) {
+                        const dmBtn = document.createElement("button");
+                        dmBtn.type = "button";
+                        dmBtn.className = "btn btn-sm btn-accent";
+                        dmBtn.innerHTML = '<i class="fas fa-comment"></i> Nhắn DM';
+                        dmBtn.addEventListener("click", () => {
+                            if (typeof window.openPoontagiDM === "function") {
+                                window.openPoontagiDM(p.id, p.display_name || "Member");
+                            } else {
+                                switchSection("manage-forum");
+                                document.getElementById("quickChatTarget").value = `dm:${p.id}`;
+                                document.getElementById("quickChatInput").focus();
+                            }
+                        });
+                        wrap.appendChild(dmBtn);
+                    }
+
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "btn btn-sm";
+                    editBtn.textContent = "Sửa";
+                    editBtn.addEventListener("click", () => {
+                        memberEditId.value = p.id;
+                        memberEditName.value = p.display_name || "";
+                        memberEditBio.value = p.bio || "";
+                        memberEditSocial.value = p.social_url || "";
+                        memberEditModal.hidden = false;
+                        memberEditName.focus();
+                    });
+                    wrap.appendChild(editBtn);
+
+                    if (!isMe) {
+                        const nextRole = role === "admin" ? "member" : "admin";
+                        const roleBtn = document.createElement("button");
+                        roleBtn.type = "button";
+                        roleBtn.className = nextRole === "admin" ? "btn btn-sm" : "btn btn-sm btn-danger-outline";
+                        roleBtn.textContent = nextRole === "admin" ? "Cấp Admin" : "Hạ Member";
+                        roleBtn.addEventListener("click", async () => {
+                            const label = nextRole === "admin"
+                                ? `Cấp quyền ADMIN cho "${p.display_name || "Member"}"? Họ sẽ có toàn quyền quản trị.`
+                                : `Hạ quyền "${p.display_name || "Member"}" về Member?`;
+                            if (!confirm(label)) return;
+                            roleBtn.disabled = true;
+                            const { error } = await sb
+                                .from("user_roles")
+                                .upsert({ user_id: p.id, role: nextRole }, { onConflict: "user_id" });
+                            if (error) {
+                                roleBtn.disabled = false;
+                                showStatus("Đổi vai trò thất bại (kiểm tra quyền RLS bảng user_roles): " + error.message, "error");
+                                return;
+                            }
+                            showStatus(`Đã đổi vai trò của "${p.display_name || "Member"}" thành ${nextRole}.`, "success");
+                            await loadAllData(true);
+                        });
+                        wrap.appendChild(roleBtn);
+                    }
+
+                    actionTd.appendChild(wrap);
+                    tr.appendChild(actionTd);
+                    membersTableBody.appendChild(tr);
+                });
+            }
+
+            memberSearch.addEventListener("input", renderMembers);
+            memberRoleFilter.addEventListener("change", renderMembers);
+
+            // === 5. Module Sửa nội dung web (Form + JSON + Preview) ===
+            const siteContentForm = document.getElementById("siteContentForm");
+            const siteContentKey = document.getElementById("siteContentKey");
+            const siteContentJson = document.getElementById("siteContentJson");
+            const siteContentSaveBtn = document.getElementById("siteContentSaveBtn");
+            const siteContentResetBtn = document.getElementById("siteContentResetBtn");
+            const siteContentTableBody = document.getElementById("siteContentTableBody");
+            const visualEditorArea = document.getElementById("visualEditorArea");
+            const jsonEditorArea = document.getElementById("jsonEditorArea");
+            const editorModeFormBtn = document.getElementById("editorModeFormBtn");
+            const editorModeJsonBtn = document.getElementById("editorModeJsonBtn");
+
+            let editorMode = "form"; // "form" | "json"
+            let currentBaseObj = {};
+            let currentServicesItems = [];
+
+            const CONTENT_SCHEMAS = {
+                hero: [
+                    { key: "title", label: "Tiêu đề lớn (Hero Title)", type: "text", placeholder: "VD: Chào mừng đến với POONTAGI" },
+                    { key: "subtitle", label: "Mô tả ngắn / Phụ đề", type: "textarea", placeholder: "Giới thiệu ngắn ở trang chủ..." },
+                    { key: "cta_text", label: "Chữ trên nút hành động (CTA)", type: "text", placeholder: "VD: Khám phá ngay" },
+                    { key: "cta_link", label: "Link nút hành động", type: "text", placeholder: "VD: bio.html" },
+                    { key: "bg_url", label: "Link ảnh nền / Banner (.jpg / .png)", type: "text", full: true, placeholder: "https://cdn.jsdelivr.net/..." }
+                ],
+                bio: [
+                    { key: "title", label: "Tiêu đề trang Tiểu sử", type: "text" },
+                    { key: "subtitle", label: "Phụ đề", type: "text" },
+                    { key: "content", label: "Nội dung giới thiệu", type: "textarea", full: true },
+                    { key: "avatar_url", label: "Link ảnh đại diện / minh họa", type: "text", full: true }
+                ],
+                quote: [
+                    { key: "text", label: "Câu trích dẫn", type: "textarea", full: true, placeholder: "Nhập câu quote..." },
+                    { key: "author", label: "Tác giả", type: "text", placeholder: "VD: Kurathing" }
+                ],
+                crush: [
+                    { key: "title", label: "Tiêu đề trang Hành trình Crush", type: "text" },
+                    { key: "description", label: "Mô tả đầu trang", type: "textarea", full: true },
+                    { key: "status", label: "Ghi chú trạng thái", type: "text", placeholder: "VD: Đang cập nhật..." }
+                ],
+                announcement: [
+                    { key: "enabled", label: "Bật thanh thông báo trên web", type: "checkbox" },
+                    { key: "type", label: "Kiểu thông báo (info / success / warning)", type: "text", placeholder: "info" },
+                    { key: "text", label: "Nội dung thông báo", type: "textarea", full: true },
+                    { key: "link", label: "Link đính kèm (nếu có)", type: "text", full: true }
+                ]
+            };
+
+            function renderServicesEditor(data) {
+                visualEditorArea.innerHTML = "";
+                const grid = document.createElement("div");
+                grid.className = "editor-grid";
+
+                const fTitle = createEditorField({ key: "title", label: "Tiêu đề trang Dịch vụ", type: "text" }, data.title || "");
+                const fDesc = createEditorField({ key: "description", label: "Mô tả đầu trang", type: "textarea", full: true }, data.description || "");
+                grid.append(fTitle, fDesc);
+                visualEditorArea.appendChild(grid);
+
+                currentServicesItems = Array.isArray(data.items)
+                    ? data.items.map((it) => ({
+                        name: it?.name || "",
+                        price: it?.price || "",
+                        tag: it?.tag || "",
+                        description: it?.description || ""
+                    }))
+                    : [];
+
+                const listWrap = document.createElement("div");
+                const listTitle = document.createElement("div");
+                listTitle.style.margin = "10px 0 8px";
+                listTitle.style.fontWeight = "600";
+                listTitle.textContent = "Danh sách dịch vụ (items)";
+                listWrap.appendChild(listTitle);
+
+                const itemsContainer = document.createElement("div");
+                itemsContainer.id = "serviceItemsContainer";
+
+                function drawItems() {
+                    itemsContainer.innerHTML = "";
+                    currentServicesItems.forEach((item, idx) => {
+                        const box = document.createElement("div");
+                        box.className = "service-item-box";
+
+                        const head = document.createElement("div");
+                        head.className = "service-item-head";
+                        const label = document.createElement("span");
+                        label.textContent = `Dịch vụ #${idx + 1}`;
+                        const rmBtn = document.createElement("button");
+                        rmBtn.type = "button";
+                        rmBtn.className = "btn btn-sm btn-danger-outline";
+                        rmBtn.textContent = "Xóa";
+                        rmBtn.addEventListener("click", () => {
+                            currentServicesItems.splice(idx, 1);
+                            drawItems();
+                        });
+                        head.append(label, rmBtn);
+
+                        const g = document.createElement("div");
+                        g.className = "editor-grid";
+
+                        const makeSrvInput = (placeholder, fieldKey, val, isArea = false) => {
+                            const wrap = document.createElement("div");
+                            wrap.className = isArea ? "editor-field full" : "editor-field";
+                            const el = document.createElement(isArea ? "textarea" : "input");
+                            el.className = isArea ? "admin-textarea" : "admin-input";
+                            if (isArea) el.style.minHeight = "70px";
+                            el.placeholder = placeholder;
+                            el.value = val;
+                            el.addEventListener("input", () => { currentServicesItems[idx][fieldKey] = el.value; });
+                            wrap.appendChild(el);
+                            return wrap;
+                        };
+
+                        g.append(
+                            makeSrvInput("Tên dịch vụ", "name", item.name),
+                            makeSrvInput("Giá (VD: 50k / Miễn phí)", "price", item.price),
+                            makeSrvInput("Nhãn (VD: Hot / Mới)", "tag", item.tag),
+                            makeSrvInput("Mô tả dịch vụ", "description", item.description, true)
+                        );
+                        box.append(head, g);
+                        itemsContainer.appendChild(box);
+                    });
+                }
+                drawItems();
+
+                const addBtn = document.createElement("button");
+                addBtn.type = "button";
+                addBtn.className = "btn btn-sm";
+                addBtn.style.marginBottom = "12px";
+                addBtn.innerHTML = '<i class="fas fa-plus"></i> Thêm dịch vụ mới';
+                addBtn.addEventListener("click", () => {
+                    currentServicesItems.push({ name: "", price: "", tag: "", description: "" });
+                    drawItems();
+                });
+
+                listWrap.append(itemsContainer, addBtn);
+                visualEditorArea.appendChild(listWrap);
+            }
+
+            function createEditorField(field, value) {
+                const wrap = document.createElement("div");
+                wrap.className = `editor-field${field.full ? " full" : ""}`;
+
+                if (field.type === "checkbox") {
+                    const label = document.createElement("label");
+                    label.className = "editor-checkbox";
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.dataset.fieldKey = field.key;
+                    cb.checked = Boolean(value);
+                    label.append(cb, field.label);
+                    wrap.appendChild(label);
+                    return wrap;
+                }
+
+                const lbl = document.createElement("label");
+                lbl.textContent = field.label;
+                const el = document.createElement(field.type === "textarea" ? "textarea" : "input");
+                el.className = field.type === "textarea" ? "admin-textarea" : "admin-input";
+                if (field.type === "textarea") el.style.minHeight = "95px";
+                if (field.placeholder) el.placeholder = field.placeholder;
+                el.dataset.fieldKey = field.key;
+                el.value = value !== undefined && value !== null ? String(value) : "";
+                wrap.append(lbl, el);
+                return wrap;
+            }
+
+            function renderVisualEditor(key, dataObj) {
+                const cleanKey = String(key || "").trim().toLowerCase();
+                const obj = isPlainObject(dataObj) ? dataObj : {};
+                currentBaseObj = { ...obj };
+
+                if (cleanKey === "services") {
+                    renderServicesEditor(obj);
+                    return;
+                }
+
+                const schema = CONTENT_SCHEMAS[cleanKey];
+                visualEditorArea.innerHTML = "";
+                if (!schema) {
+                    const note = document.createElement("p");
+                    note.className = "admin-note";
+                    note.style.marginBottom = "12px";
+                    note.textContent = cleanKey
+                        ? `Khóa "${cleanKey}" chưa có mẫu Form riêng. Bạn chuyển qua tab "JSON nâng cao" để chỉnh trực tiếp nhé.`
+                        : "Chọn một nút trang bên trên (hero, bio, quote, crush, services, announcement) hoặc nhập key mới rồi chuyển sang JSON nâng cao.";
+                    visualEditorArea.appendChild(note);
+                    return;
+                }
+
+                const grid = document.createElement("div");
+                grid.className = "editor-grid";
+                schema.forEach((f) => grid.appendChild(createEditorField(f, obj[f.key])));
+                visualEditorArea.appendChild(grid);
+            }
+
+            function collectVisualEditorValue() {
+                const cleanKey = siteContentKey.value.trim().toLowerCase();
+                const merged = isPlainObject(currentBaseObj) ? { ...currentBaseObj } : {};
+
+                if (cleanKey === "services") {
+                    visualEditorArea.querySelectorAll("[data-field-key]").forEach((el) => {
+                        merged[el.dataset.fieldKey] = el.value.trim();
+                    });
+                    merged.items = currentServicesItems.map((it) => ({
+                        name: it.name.trim(),
+                        price: it.price.trim(),
+                        tag: it.tag.trim(),
+                        description: it.description.trim()
+                    }));
+                    return merged;
+                }
+
+                const schema = CONTENT_SCHEMAS[cleanKey];
+                if (!schema) return null;
+
+                visualEditorArea.querySelectorAll("[data-field-key]").forEach((el) => {
+                    merged[el.dataset.fieldKey] = el.type === "checkbox" ? el.checked : el.value;
+                });
+                return merged;
+            }
+
+            function setEditorMode(mode) {
+                if (mode === "json") {
+                    if (editorMode === "form") {
+                        const built = collectVisualEditorValue();
+                        if (built !== null) {
+                            siteContentJson.value = JSON.stringify(built, null, 2);
+                        }
+                    }
+                    editorMode = "json";
+                    editorModeJsonBtn.classList.add("active");
+                    editorModeFormBtn.classList.remove("active");
+                    visualEditorArea.hidden = true;
+                    jsonEditorArea.hidden = false;
+                } else {
+                    if (editorMode === "json") {
+                        const raw = siteContentJson.value.trim();
+                        if (raw) {
+                            try {
+                                const parsed = JSON.parse(raw);
+                                if (!isPlainObject(parsed)) throw new Error("Cần là object JSON { ... }");
+                                renderVisualEditor(siteContentKey.value, parsed);
+                            } catch (err) {
+                                showStatus("Chưa chuyển về Form được vì JSON lỗi: " + err.message, "error");
+                                return;
+                            }
+                        } else {
+                            renderVisualEditor(siteContentKey.value, {});
+                        }
+                    }
+                    editorMode = "form";
+                    editorModeFormBtn.classList.add("active");
+                    editorModeJsonBtn.classList.remove("active");
+                    visualEditorArea.hidden = false;
+                    jsonEditorArea.hidden = true;
+                }
+            }
+
+            editorModeFormBtn.addEventListener("click", () => setEditorMode("form"));
+            editorModeJsonBtn.addEventListener("click", () => setEditorMode("json"));
+
+            function loadKeyIntoEditor(key) {
+                const existing = state.siteContent.find((r) => r.key === key);
+                const val = existing && isPlainObject(existing.value) ? existing.value : {};
+                siteContentKey.value = key;
+                siteContentJson.value = JSON.stringify(val, null, 2);
+                currentBaseObj = { ...val };
+
+                const hasSchema = key.toLowerCase() === "services" || Boolean(CONTENT_SCHEMAS[key.toLowerCase()]);
+                renderVisualEditor(key, val);
+                if (hasSchema) {
+                    editorMode = "form";
+                    editorModeFormBtn.classList.add("active");
+                    editorModeJsonBtn.classList.remove("active");
+                    visualEditorArea.hidden = false;
+                    jsonEditorArea.hidden = true;
+                } else {
+                    editorMode = "json";
+                    editorModeJsonBtn.classList.add("active");
+                    editorModeFormBtn.classList.remove("active");
+                    visualEditorArea.hidden = true;
+                    jsonEditorArea.hidden = false;
+                }
+
+                // Tự chọn trang preview khớp với key
+                const keyToPage = {
+                    hero: "index.html",
+                    quote: "index.html",
+                    announcement: "index.html",
+                    bio: "bio.html",
+                    crush: "crush.html",
+                    services: "services.html"
+                };
+                if (keyToPage[key.toLowerCase()]) {
+                    previewPageSelect.value = keyToPage[key.toLowerCase()];
+                    openPreviewTabBtn.href = previewPageSelect.value;
+                    if (!previewFrameWrap.hidden) {
+                        previewFrame.src = `${previewPageSelect.value}?admin_preview=${Date.now()}`;
+                    }
+                }
+            }
+
+            function renderSiteContent() {
+                if (!state.siteContent.length) {
+                    renderEmptyRow(siteContentTableBody, 4, "Chưa có khóa nội dung động nào.");
+                    return;
+                }
+
+                siteContentTableBody.innerHTML = "";
+                state.siteContent.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    tr.appendChild(createCell(row.key));
+                    const preview = JSON.stringify(row.value || {});
+                    tr.appendChild(createCell(preview.length > 140 ? preview.slice(0, 140) + "..." : preview));
+                    tr.appendChild(createCell(formatDateTime(row.updated_at)));
+
+                    const actionTd = document.createElement("td");
+                    const wrap = document.createElement("div");
+                    wrap.className = "row-actions";
+
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "btn btn-sm btn-accent";
+                    editBtn.textContent = "Sửa";
+                    editBtn.addEventListener("click", () => {
+                        loadKeyIntoEditor(row.key);
+                        siteContentKey.focus();
+                    });
+                    wrap.appendChild(editBtn);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger-outline";
+                    delBtn.textContent = "Xóa";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Xóa key "${row.key}" khỏi site_content?`)) return;
+                        delBtn.disabled = true;
+                        const { error } = await sb.from("site_content").delete().eq("key", row.key);
+                        if (error) {
+                            delBtn.disabled = false;
+                            showStatus("Xóa key thất bại: " + error.message, "error");
+                            return;
+                        }
+                        showStatus(`Đã xóa key "${row.key}".`, "success");
+                        await loadAllData(true);
+                    });
+                    wrap.appendChild(delBtn);
+
+                    actionTd.appendChild(wrap);
+                    tr.appendChild(actionTd);
+                    siteContentTableBody.appendChild(tr);
+                });
+            }
+
+            document.querySelectorAll("#siteContentPresets [data-preset]").forEach((btn) => {
+                btn.addEventListener("click", () => loadKeyIntoEditor(btn.dataset.preset));
+            });
+
+            siteContentResetBtn.addEventListener("click", () => {
+                siteContentKey.value = "";
+                siteContentJson.value = "";
+                currentBaseObj = {};
+                currentServicesItems = [];
+                renderVisualEditor("", {});
+            });
+
+            siteContentForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const key = siteContentKey.value.trim();
+                if (!key) {
+                    showStatus("Vui lòng nhập key.", "error");
+                    return;
+                }
+
+                let parsed;
+                if (editorMode === "form") {
+                    const built = collectVisualEditorValue();
+                    if (built === null) {
+                        showStatus("Key này chưa có mẫu Form riêng — hãy chuyển qua JSON nâng cao để lưu.", "error");
+                        return;
+                    }
+                    parsed = built;
+                    siteContentJson.value = JSON.stringify(parsed, null, 2);
+                } else {
+                    try {
+                        parsed = JSON.parse(siteContentJson.value.trim() || "{}");
+                    } catch (err) {
+                        showStatus("JSON chưa đúng cú pháp: " + err.message, "error");
+                        return;
+                    }
+                }
+
+                siteContentSaveBtn.disabled = true;
+                const { error } = await sb.from("site_content").upsert(
+                    {
+                        key,
+                        value: parsed,
+                        updated_at: new Date().toISOString()
+                    },
+                    { onConflict: "key" }
+                );
+                siteContentSaveBtn.disabled = false;
+
+                if (error) {
+                    showStatus("Lưu nội dung thất bại: " + error.message, "error");
+                    return;
+                }
+                showStatus(`Đã lưu nội dung cho key "${key}".`, "success");
+                if (!previewFrameWrap.hidden) {
+                    previewFrame.src = `${previewPageSelect.value}?admin_preview=${Date.now()}`;
+                }
+                await loadAllData(true);
+            });
+
+            // Khung xem trước trang chính
+            const previewPageSelect = document.getElementById("previewPageSelect");
+            const togglePreviewBtn = document.getElementById("togglePreviewBtn");
+            const reloadPreviewBtn = document.getElementById("reloadPreviewBtn");
+            const openPreviewTabBtn = document.getElementById("openPreviewTabBtn");
+            const previewFrameWrap = document.getElementById("previewFrameWrap");
+            const previewFrame = document.getElementById("previewFrame");
+
+            function updatePreviewTarget() {
+                const page = ALLOWED_PREVIEW_PAGES.includes(previewPageSelect.value)
+                    ? previewPageSelect.value
+                    : "index.html";
+                openPreviewTabBtn.href = page;
+                if (!previewFrameWrap.hidden) {
+                    previewFrame.src = `${page}?admin_preview=${Date.now()}`;
+                }
+            }
+
+            previewPageSelect.addEventListener("change", updatePreviewTarget);
+            togglePreviewBtn.addEventListener("click", () => {
+                const willShow = previewFrameWrap.hidden;
+                previewFrameWrap.hidden = !willShow;
+                reloadPreviewBtn.hidden = !willShow;
+                togglePreviewBtn.innerHTML = willShow
+                    ? '<i class="fas fa-eye-slash"></i> Ẩn khung xem trước'
+                    : '<i class="fas fa-window-maximize"></i> Hiện khung xem trước';
+                if (willShow) updatePreviewTarget();
+            });
+            reloadPreviewBtn.addEventListener("click", updatePreviewTarget);
+
+            // Nạp sẵn preset hero khi mở lần đầu
+            renderVisualEditor("", {});
+
+            // === 6. Module Forum & Điều hành Chat ===
+            const postSearch = document.getElementById("postSearch");
+            const postCategoryFilter = document.getElementById("postCategoryFilter");
+            const forumPostsTableBody = document.getElementById("forumPostsTableBody");
+
+            const commentSearch = document.getElementById("commentSearch");
+            const forumCommentsTableBody = document.getElementById("forumCommentsTableBody");
+
+            const quickChatForm = document.getElementById("quickChatForm");
+            const quickChatTarget = document.getElementById("quickChatTarget");
+            const quickChatInput = document.getElementById("quickChatInput");
+            const quickChatSendBtn = document.getElementById("quickChatSendBtn");
+
+            const msgChannelFilter = document.getElementById("msgChannelFilter");
+            const msgSearch = document.getElementById("msgSearch");
+            const clearChannelMsgsBtn = document.getElementById("clearChannelMsgsBtn");
+            const forumMessagesTableBody = document.getElementById("forumMessagesTableBody");
+
+            // Modal sửa bài viết
+            const postEditModal = document.getElementById("postEditModal");
+            const postEditForm = document.getElementById("postEditForm");
+            const postEditId = document.getElementById("postEditId");
+            const postEditTitle = document.getElementById("postEditTitle");
+            const postEditCategory = document.getElementById("postEditCategory");
+            const postEditContent = document.getElementById("postEditContent");
+            const postEditSaveBtn = document.getElementById("postEditSaveBtn");
+
+            function closePostModal() { postEditModal.hidden = true; }
+            document.getElementById("postEditCloseBtn").addEventListener("click", closePostModal);
+            document.getElementById("postEditCancelBtn").addEventListener("click", closePostModal);
+            postEditModal.addEventListener("click", (e) => {
+                if (e.target === postEditModal) closePostModal();
+            });
+
+            postEditForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                postEditSaveBtn.disabled = true;
+                const { error } = await sb
+                    .from("posts")
+                    .update({
+                        title: postEditTitle.value.trim(),
+                        category: postEditCategory.value.trim(),
+                        content: postEditContent.value.trim(),
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq("id", postEditId.value);
+                postEditSaveBtn.disabled = false;
+
+                if (error) {
+                    showStatus("Cập nhật bài viết thất bại (kiểm tra quyền RLS update posts): " + error.message, "error");
+                    return;
+                }
+                closePostModal();
+                showStatus("Đã cập nhật bài viết Forum.", "success");
+                await loadAllData(true);
+            });
+
+            function populateForumFiltersAndTargets() {
+                // Chuyên mục bài viết
+                const prevCat = postCategoryFilter.value;
+                const cats = Array.from(new Set(state.posts.map((p) => p.category || "Thảo luận"))).sort();
+                postCategoryFilter.innerHTML = '<option value="ALL">Tất cả chuyên mục</option>';
+                cats.forEach((c) => {
+                    const opt = document.createElement("option");
+                    opt.value = c;
+                    opt.textContent = c;
+                    postCategoryFilter.appendChild(opt);
+                });
+                postCategoryFilter.value = cats.includes(prevCat) ? prevCat : "ALL";
+
+                // Đích gửi tin nhanh (Kênh chung + toàn bộ thành viên)
+                const prevTarget = quickChatTarget.value;
+                quickChatTarget.innerHTML = "";
+                const optComm = document.createElement("option");
+                optComm.value = "community";
+                optComm.textContent = "📢 Kênh chung (community)";
+                quickChatTarget.appendChild(optComm);
+
+                state.profiles
+                    .filter((p) => p.id !== state.myUserId)
+                    .sort((a, b) => (a.display_name || "").localeCompare(b.display_name || "", "vi"))
+                    .forEach((p) => {
+                        const opt = document.createElement("option");
+                        opt.value = `dm:${p.id}`;
+                        opt.textContent = `💬 DM → ${p.display_name || "Member"}`;
+                        quickChatTarget.appendChild(opt);
+                    });
+
+                if (Array.from(quickChatTarget.options).some((o) => o.value === prevTarget)) {
+                    quickChatTarget.value = prevTarget;
+                }
+
+                // Lọc kênh tin nhắn
+                const prevCh = msgChannelFilter.value;
+                const dmList = Array.from(new Set(state.messages.map((m) => m.channel).filter((ch) => ch && ch.startsWith("dm:")))).sort();
+                msgChannelFilter.innerHTML = "";
+                [
+                    { value: "ALL", label: "Tất cả kênh" },
+                    { value: "community", label: "Kênh chung (community)" },
+                    { value: "ALL_DM", label: "Tất cả tin nhắn DM" }
+                ].forEach((item) => {
+                    const opt = document.createElement("option");
+                    opt.value = item.value;
+                    opt.textContent = item.label;
+                    msgChannelFilter.appendChild(opt);
+                });
+                dmList.forEach((ch) => {
+                    const opt = document.createElement("option");
+                    opt.value = ch;
+                    opt.textContent = formatChannelLabel(ch);
+                    msgChannelFilter.appendChild(opt);
+                });
+                msgChannelFilter.value = Array.from(msgChannelFilter.options).some((o) => o.value === prevCh) ? prevCh : "ALL";
+                clearChannelMsgsBtn.disabled = msgChannelFilter.value === "ALL" || msgChannelFilter.value === "ALL_DM";
+            }
+
+            function renderForum() {
+                // Bài viết
+                const pKw = postSearch.value.trim().toLowerCase();
+                const pCat = postCategoryFilter.value;
+                const filteredPosts = state.posts.filter((post) => {
+                    const cat = post.category || "Thảo luận";
+                    if (pCat !== "ALL" && cat !== pCat) return false;
+                    if (!pKw) return true;
+                    const author = state.profileMap.get(post.user_id) || "Member";
+                    return [post.title, post.content, cat, author]
+                        .some((v) => String(v || "").toLowerCase().includes(pKw));
+                });
+
+                if (!filteredPosts.length) {
+                    renderEmptyRow(forumPostsTableBody, 5, "Không có bài viết nào phù hợp.");
+                } else {
+                    forumPostsTableBody.innerHTML = "";
+                    filteredPosts.forEach((post) => {
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(post.created_at)));
+                        tr.appendChild(createCell(state.profileMap.get(post.user_id) || "Member"));
+                        tr.appendChild(createCell(post.category || "Thảo luận"));
+                        tr.appendChild(createCell(post.title || ""));
+
+                        const actionTd = document.createElement("td");
+                        const wrap = document.createElement("div");
+                        wrap.className = "row-actions";
+
+                        const editBtn = document.createElement("button");
+                        editBtn.type = "button";
+                        editBtn.className = "btn btn-sm btn-accent";
+                        editBtn.textContent = "Xem / Sửa";
+                        editBtn.addEventListener("click", () => {
+                            postEditId.value = post.id;
+                            postEditTitle.value = post.title || "";
+                            postEditCategory.value = post.category || "Thảo luận";
+                            postEditContent.value = post.content || "";
+                            postEditModal.hidden = false;
+                            postEditTitle.focus();
+                        });
+                        wrap.appendChild(editBtn);
+
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm(`Xóa bài viết "${post.title}" (và toàn bộ bình luận đi kèm)?`)) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("posts").delete().eq("id", post.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa bài viết thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa bài viết.", "success");
+                            await loadAllData(true);
+                        });
+                        wrap.appendChild(delBtn);
+
+                        actionTd.appendChild(wrap);
+                        tr.appendChild(actionTd);
+                        forumPostsTableBody.appendChild(tr);
+                    });
+                }
+
+                // Bình luận
+                const cKw = commentSearch.value.trim().toLowerCase();
+                const filteredComments = state.comments.filter((cmt) => {
+                    if (!cKw) return true;
+                    const author = cmt.user_id
+                        ? (state.profileMap.get(cmt.user_id) || "Member")
+                        : (cmt.guest_name || "Khách");
+                    const guestEmail = state.contactMap.get(cmt.id) || "";
+                    const postTitle = state.postMap.get(cmt.post_id) || "";
+                    return [author, guestEmail, postTitle, cmt.content]
+                        .some((v) => String(v || "").toLowerCase().includes(cKw));
+                });
+
+                if (!filteredComments.length) {
+                    renderEmptyRow(forumCommentsTableBody, 6, "Không có bình luận nào phù hợp.");
+                } else {
+                    forumCommentsTableBody.innerHTML = "";
+                    filteredComments.forEach((cmt) => {
+                        const author = cmt.user_id
+                            ? (state.profileMap.get(cmt.user_id) || "Member")
+                            : (cmt.guest_name ? `${cmt.guest_name} (Khách)` : "Khách");
+                        const guestEmail = state.contactMap.get(cmt.id) || "—";
+                        const postTitle = state.postMap.get(cmt.post_id) || `Post #${String(cmt.post_id || "").slice(0, 6)}`;
+
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(cmt.created_at)));
+                        tr.appendChild(createCell(postTitle));
+                        tr.appendChild(createCell(author));
+                        tr.appendChild(createCell(guestEmail));
+                        tr.appendChild(createCell(cmt.content || "", "pre-wrap"));
+
+                        const actionTd = document.createElement("td");
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm("Xóa bình luận này?")) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("comments").delete().eq("id", cmt.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa bình luận thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa bình luận.", "success");
+                            await loadAllData(true);
+                        });
+                        actionTd.appendChild(delBtn);
+                        tr.appendChild(actionTd);
+                        forumCommentsTableBody.appendChild(tr);
+                    });
+                }
+
+                // Tin nhắn
+                const chFilter = msgChannelFilter.value;
+                const mKw = msgSearch.value.trim().toLowerCase();
+                clearChannelMsgsBtn.disabled = chFilter === "ALL" || chFilter === "ALL_DM";
+
+                const filteredMsgs = state.messages.filter((msg) => {
+                    const ch = msg.channel || "community";
+                    if (chFilter === "community" && ch !== "community") return false;
+                    if (chFilter === "ALL_DM" && !ch.startsWith("dm:")) return false;
+                    if (!["ALL", "community", "ALL_DM"].includes(chFilter) && ch !== chFilter) return false;
+                    if (!mKw) return true;
+                    return [msg.sender_name, msg.content, formatChannelLabel(ch)]
+                        .some((v) => String(v || "").toLowerCase().includes(mKw));
+                });
+
+                if (!filteredMsgs.length) {
+                    renderEmptyRow(forumMessagesTableBody, 5, "Không có tin nhắn nào phù hợp.");
+                } else {
+                    forumMessagesTableBody.innerHTML = "";
+                    filteredMsgs.slice(0, 200).forEach((msg) => {
+                        const ch = msg.channel || "community";
+                        const isDm = ch.startsWith("dm:");
+
+                        const tr = document.createElement("tr");
+                        tr.appendChild(createCell(formatDateTime(msg.created_at)));
+
+                        const chTd = document.createElement("td");
+                        const badge = document.createElement("span");
+                        badge.className = `channel-badge ${isDm ? "dm" : "community"}`;
+                        badge.textContent = formatChannelLabel(ch);
+                        chTd.appendChild(badge);
+                        tr.appendChild(chTd);
+
+                        tr.appendChild(createCell(msg.sender_name || "Ẩn danh"));
+                        tr.appendChild(createCell(msg.content || "", "pre-wrap"));
+
+                        const actionTd = document.createElement("td");
+                        const wrap = document.createElement("div");
+                        wrap.className = "row-actions";
+
+                        if (isDm) {
+                            const replyBtn = document.createElement("button");
+                            replyBtn.type = "button";
+                            replyBtn.className = "btn btn-sm btn-accent";
+                            replyBtn.textContent = "Mở DM";
+                            replyBtn.addEventListener("click", () => {
+                                const uid = ch.slice(3);
+                                if (typeof window.openPoontagiDM === "function") {
+                                    window.openPoontagiDM(uid, state.profileMap.get(uid) || "Member");
+                                }
+                            });
+                            wrap.appendChild(replyBtn);
+                        }
+
+                        const delBtn = document.createElement("button");
+                        delBtn.type = "button";
+                        delBtn.className = "btn btn-sm btn-danger-outline";
+                        delBtn.textContent = "Xóa";
+                        delBtn.addEventListener("click", async () => {
+                            if (!confirm("Xóa tin nhắn này?")) return;
+                            delBtn.disabled = true;
+                            const { error } = await sb.from("messages").delete().eq("id", msg.id);
+                            if (error) {
+                                delBtn.disabled = false;
+                                showStatus("Xóa tin nhắn thất bại: " + error.message, "error");
+                                return;
+                            }
+                            showStatus("Đã xóa tin nhắn.", "success");
+                            await loadAllData(true);
+                        });
+                        wrap.appendChild(delBtn);
+
+                        actionTd.appendChild(wrap);
+                        tr.appendChild(actionTd);
+                        forumMessagesTableBody.appendChild(tr);
+                    });
+                }
+            }
+
+            postSearch.addEventListener("input", renderForum);
+            postCategoryFilter.addEventListener("change", renderForum);
+            commentSearch.addEventListener("input", renderForum);
+            msgChannelFilter.addEventListener("change", renderForum);
+            msgSearch.addEventListener("input", renderForum);
+
+            quickChatForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const channel = quickChatTarget.value;
+                const content = quickChatInput.value.trim();
+                if (!channel || !content) return;
+
+                quickChatSendBtn.disabled = true;
+                const { error } = await sb.from("messages").insert({
+                    channel,
+                    user_id: state.myUserId,
+                    sender_name: state.myDisplayName,
+                    content
+                });
+                quickChatSendBtn.disabled = false;
+
+                if (error) {
+                    showStatus("Gửi tin nhắn thất bại: " + error.message, "error");
+                    return;
+                }
+                quickChatInput.value = "";
+                showStatus(`Đã gửi tin nhắn tới ${formatChannelLabel(channel)}.`, "success");
+                await loadAllData(true);
+            });
+
+            clearChannelMsgsBtn.addEventListener("click", async () => {
+                const targetCh = msgChannelFilter.value;
+                if (targetCh === "ALL" || targetCh === "ALL_DM") return;
+                if (!confirm(`XÓA VĨNH VIỄN toàn bộ tin nhắn trong "${formatChannelLabel(targetCh)}"?`)) return;
+
+                clearChannelMsgsBtn.disabled = true;
+                const { error } = await sb.from("messages").delete().eq("channel", targetCh);
+                if (error) {
+                    clearChannelMsgsBtn.disabled = false;
+                    showStatus("Dọn kênh thất bại: " + error.message, "error");
+                    return;
+                }
+                showStatus(`Đã xóa sạch tin nhắn trong "${formatChannelLabel(targetCh)}".`, "success");
+                await loadAllData(true);
+            });
+
+            // === 7. Module Góp ý ===
             const feedbackSearch = document.getElementById("feedbackSearch");
             const feedbackTableBody = document.getElementById("feedbackTableBody");
 
@@ -655,6 +2123,18 @@
                     tr.appendChild(createCell(row.content || "", "pre-wrap"));
 
                     const actionTd = document.createElement("td");
+                    const wrap = document.createElement("div");
+                    wrap.className = "row-actions";
+
+                    if (row.email) {
+                        const cpBtn = document.createElement("button");
+                        cpBtn.type = "button";
+                        cpBtn.className = "btn btn-sm";
+                        cpBtn.textContent = "Copy email";
+                        cpBtn.addEventListener("click", () => copyText(row.email, `Đã copy email: ${row.email}`));
+                        wrap.appendChild(cpBtn);
+                    }
+
                     const delBtn = document.createElement("button");
                     delBtn.type = "button";
                     delBtn.className = "btn btn-sm btn-danger-outline";
@@ -671,7 +2151,9 @@
                         showStatus("Đã xóa góp ý.", "success");
                         await loadAllData(true);
                     });
-                    actionTd.appendChild(delBtn);
+                    wrap.appendChild(delBtn);
+
+                    actionTd.appendChild(wrap);
                     tr.appendChild(actionTd);
                     feedbackTableBody.appendChild(tr);
                 });
@@ -679,9 +2161,11 @@
 
             feedbackSearch.addEventListener("input", renderFeedback);
 
-            // === 5. Render & Quản lý Raw Source ===
+            // === 8. Module Raw Source ===
             const rawFilesTableBody = document.getElementById("rawFilesTableBody");
             const rawFolderSuggestions = document.getElementById("rawFolderSuggestions");
+            const rawFolderFilter = document.getElementById("rawFolderFilter");
+            const rawSearch = document.getElementById("rawSearch");
             const rawUploadFolder = document.getElementById("rawUploadFolder");
             const rawUploadBtn = document.getElementById("rawUploadBtn");
             const rawFileInput = document.getElementById("rawFileInput");
@@ -702,24 +2186,44 @@
                     }
                 });
 
+                const sortedFolders = Array.from(folders).sort();
                 rawFolderSuggestions.innerHTML = "";
-                Array.from(folders).sort().forEach((f) => {
+                sortedFolders.forEach((f) => {
                     const opt = document.createElement("option");
                     opt.value = f;
                     rawFolderSuggestions.appendChild(opt);
                 });
 
+                const prevFolder = rawFolderFilter.value;
+                rawFolderFilter.innerHTML = '<option value="ALL">Tất cả thư mục</option>';
+                sortedFolders.forEach((f) => {
+                    const opt = document.createElement("option");
+                    opt.value = f;
+                    opt.textContent = f;
+                    rawFolderFilter.appendChild(opt);
+                });
+                rawFolderFilter.value = sortedFolders.includes(prevFolder) ? prevFolder : "ALL";
+
                 rawTotalSizeInfo.textContent =
                     `Hiện có ${fileCount} file trong Raw Source (~${(totalBytes / 1024 / 1024).toFixed(2)} MB). ` +
                     `Giới hạn tải lên hiện đặt: ${(MAX_RAW_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MB/file (gói Free dùng chung tổng 1 GB cho cả 3 bucket).`;
 
-                if (!state.rawFiles.length) {
-                    renderEmptyRow(rawFilesTableBody, 6, "Chưa có file hoặc thư mục nào trong Raw Source.");
+                const kw = rawSearch.value.trim().toLowerCase();
+                const fFilter = rawFolderFilter.value;
+                const filtered = state.rawFiles.filter((row) => {
+                    if (fFilter !== "ALL" && (row.folder_path || "/") !== fFilter) return false;
+                    if (!kw) return true;
+                    return [row.file_name, row.mime_type, row.folder_path]
+                        .some((v) => String(v || "").toLowerCase().includes(kw));
+                });
+
+                if (!filtered.length) {
+                    renderEmptyRow(rawFilesTableBody, 6, "Không có file hoặc thư mục nào khớp bộ lọc.");
                     return;
                 }
 
                 rawFilesTableBody.innerHTML = "";
-                state.rawFiles.forEach((row) => {
+                filtered.forEach((row) => {
                     const isFolder = isFolderRow(row);
                     const tr = document.createElement("tr");
                     tr.appendChild(createCell(row.folder_path || "/"));
@@ -742,6 +2246,13 @@
                             openLink.className = "btn btn-sm";
                             openLink.textContent = "Mở";
                             wrap.appendChild(openLink);
+
+                            const cpLink = document.createElement("button");
+                            cpLink.type = "button";
+                            cpLink.className = "btn btn-sm btn-accent";
+                            cpLink.textContent = "Copy Link";
+                            cpLink.addEventListener("click", () => copyText(urlData.publicUrl, `Đã copy link của "${row.file_name}".`));
+                            wrap.appendChild(cpLink);
                         }
                     }
 
@@ -794,6 +2305,9 @@
                 });
             }
 
+            rawSearch.addEventListener("input", renderRawFiles);
+            rawFolderFilter.addEventListener("change", renderRawFiles);
+
             rawCreateFolderBtn.addEventListener("click", async () => {
                 try {
                     const folderPath = normalizeFolderPath(rawNewFolderName.value);
@@ -818,7 +2332,6 @@
                         mime_type: FOLDER_MIME,
                         file_size: 0
                     });
-
                     if (error) throw error;
 
                     rawNewFolderName.value = "";
@@ -843,7 +2356,7 @@
 
                 if (file.size > MAX_RAW_UPLOAD_BYTES) {
                     showStatus(
-                        `File "${file.name}" (${formatBytes(file.size)}) vượt mức giới hạn ${(MAX_RAW_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MB. Với video/zip nặng hơn, hãy đăng lên Drive/YouTube rồi lưu link.`,
+                        `File "${file.name}" (${formatBytes(file.size)}) vượt mức giới hạn ${(MAX_RAW_UPLOAD_BYTES / 1024 / 1024).toFixed(0)} MB.`,
                         "error"
                     );
                     return;
@@ -869,10 +2382,7 @@
                             contentType: file.type || "application/octet-stream",
                             cacheControl: "3600"
                         });
-
-                    if (uploadErr) {
-                        throw new Error("Upload Storage lỗi: " + uploadErr.message);
-                    }
+                    if (uploadErr) throw new Error("Upload Storage lỗi: " + uploadErr.message);
 
                     const { error: dbErr } = await sb.from("raw_files").insert({
                         folder_path: folderPath,
@@ -881,9 +2391,7 @@
                         mime_type: file.type || "application/octet-stream",
                         file_size: file.size
                     });
-
                     if (dbErr) {
-                        // Rollback xóa file trên Storage để không sinh file mồ côi
                         await sb.storage.from("raw-source").remove([storagePath]);
                         throw new Error("Lưu metadata DB lỗi: " + dbErr.message);
                     }
@@ -898,235 +2406,7 @@
                 }
             });
 
-            // === 6. Render & Quản lý site_content ===
-            const siteContentForm = document.getElementById("siteContentForm");
-            const siteContentKey = document.getElementById("siteContentKey");
-            const siteContentJson = document.getElementById("siteContentJson");
-            const siteContentSaveBtn = document.getElementById("siteContentSaveBtn");
-            const siteContentResetBtn = document.getElementById("siteContentResetBtn");
-            const siteContentTableBody = document.getElementById("siteContentTableBody");
-
-            function renderSiteContent() {
-                if (!state.siteContent.length) {
-                    renderEmptyRow(siteContentTableBody, 4, "Chưa có khóa nội dung động nào.");
-                    return;
-                }
-
-                siteContentTableBody.innerHTML = "";
-                state.siteContent.forEach((row) => {
-                    const tr = document.createElement("tr");
-                    tr.appendChild(createCell(row.key));
-                    const preview = JSON.stringify(row.value || {});
-                    tr.appendChild(createCell(preview.length > 140 ? preview.slice(0, 140) + "..." : preview));
-                    tr.appendChild(createCell(formatDateTime(row.updated_at)));
-
-                    const actionTd = document.createElement("td");
-                    const wrap = document.createElement("div");
-                    wrap.className = "row-actions";
-
-                    const editBtn = document.createElement("button");
-                    editBtn.type = "button";
-                    editBtn.className = "btn btn-sm";
-                    editBtn.textContent = "Sửa";
-                    editBtn.addEventListener("click", () => {
-                        siteContentKey.value = row.key;
-                        siteContentJson.value = JSON.stringify(row.value || {}, null, 2);
-                        siteContentKey.focus();
-                    });
-                    wrap.appendChild(editBtn);
-
-                    const delBtn = document.createElement("button");
-                    delBtn.type = "button";
-                    delBtn.className = "btn btn-sm btn-danger-outline";
-                    delBtn.textContent = "Xóa";
-                    delBtn.addEventListener("click", async () => {
-                        if (!confirm(`Xóa key "${row.key}" khỏi site_content?`)) return;
-                        delBtn.disabled = true;
-                        const { error } = await sb.from("site_content").delete().eq("key", row.key);
-                        if (error) {
-                            delBtn.disabled = false;
-                            showStatus("Xóa key thất bại: " + error.message, "error");
-                            return;
-                        }
-                        showStatus(`Đã xóa key "${row.key}".`, "success");
-                        await loadAllData(true);
-                    });
-                    wrap.appendChild(delBtn);
-
-                    actionTd.appendChild(wrap);
-                    tr.appendChild(actionTd);
-                    siteContentTableBody.appendChild(tr);
-                });
-            }
-
-            document.querySelectorAll("#siteContentPresets [data-preset]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const preset = btn.dataset.preset;
-                    const existing = state.siteContent.find((r) => r.key === preset);
-                    siteContentKey.value = preset;
-                    siteContentJson.value = existing
-                        ? JSON.stringify(existing.value || {}, null, 2)
-                        : JSON.stringify({ title: "", description: "" }, null, 2);
-                });
-            });
-
-            siteContentResetBtn.addEventListener("click", () => {
-                siteContentKey.value = "";
-                siteContentJson.value = "";
-            });
-
-            siteContentForm.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const key = siteContentKey.value.trim();
-                if (!key) {
-                    showStatus("Vui lòng nhập key.", "error");
-                    return;
-                }
-                let parsed;
-                try {
-                    parsed = JSON.parse(siteContentJson.value.trim() || "{}");
-                } catch (err) {
-                    showStatus("JSON chưa đúng cú pháp: " + err.message, "error");
-                    return;
-                }
-
-                siteContentSaveBtn.disabled = true;
-                const { error } = await sb.from("site_content").upsert(
-                    {
-                        key,
-                        value: parsed,
-                        updated_at: new Date().toISOString()
-                    },
-                    { onConflict: "key" }
-                );
-                siteContentSaveBtn.disabled = false;
-
-                if (error) {
-                    showStatus("Lưu nội dung thất bại: " + error.message, "error");
-                    return;
-                }
-                showStatus(`Đã lưu nội dung cho key "${key}".`, "success");
-                await loadAllData(true);
-            });
-
-            // === 7. Render Thống kê & Quản lý Forum ===
-            const forumPostsTableBody = document.getElementById("forumPostsTableBody");
-            const forumCommentsTableBody = document.getElementById("forumCommentsTableBody");
-            const forumMessagesTableBody = document.getElementById("forumMessagesTableBody");
-
-            function renderForum() {
-                // Bài viết
-                if (!state.posts.length) {
-                    renderEmptyRow(forumPostsTableBody, 5, "Chưa có bài viết nào.");
-                } else {
-                    forumPostsTableBody.innerHTML = "";
-                    state.posts.slice(0, 50).forEach((post) => {
-                        const tr = document.createElement("tr");
-                        tr.appendChild(createCell(formatDateTime(post.created_at)));
-                        tr.appendChild(createCell(state.profileMap.get(post.user_id) || "Member"));
-                        tr.appendChild(createCell(post.category || "Thảo luận"));
-                        tr.appendChild(createCell(post.title || ""));
-
-                        const actionTd = document.createElement("td");
-                        const delBtn = document.createElement("button");
-                        delBtn.type = "button";
-                        delBtn.className = "btn btn-sm btn-danger-outline";
-                        delBtn.textContent = "Xóa";
-                        delBtn.addEventListener("click", async () => {
-                            if (!confirm(`Xóa bài viết "${post.title}" (và toàn bộ bình luận đi kèm)?`)) return;
-                            delBtn.disabled = true;
-                            const { error } = await sb.from("posts").delete().eq("id", post.id);
-                            if (error) {
-                                delBtn.disabled = false;
-                                showStatus("Xóa bài viết thất bại: " + error.message, "error");
-                                return;
-                            }
-                            showStatus("Đã xóa bài viết.", "success");
-                            await loadAllData(true);
-                        });
-                        actionTd.appendChild(delBtn);
-                        tr.appendChild(actionTd);
-                        forumPostsTableBody.appendChild(tr);
-                    });
-                }
-
-                // Bình luận
-                if (!state.comments.length) {
-                    renderEmptyRow(forumCommentsTableBody, 5, "Chưa có bình luận nào.");
-                } else {
-                    forumCommentsTableBody.innerHTML = "";
-                    state.comments.slice(0, 50).forEach((cmt) => {
-                        const author = cmt.user_id
-                            ? (state.profileMap.get(cmt.user_id) || "Member")
-                            : (cmt.guest_name ? `${cmt.guest_name} (Khách)` : "Khách");
-                        const guestEmail = state.contactMap.get(cmt.id) || "—";
-
-                        const tr = document.createElement("tr");
-                        tr.appendChild(createCell(formatDateTime(cmt.created_at)));
-                        tr.appendChild(createCell(author));
-                        tr.appendChild(createCell(guestEmail));
-                        tr.appendChild(createCell(cmt.content || "", "pre-wrap"));
-
-                        const actionTd = document.createElement("td");
-                        const delBtn = document.createElement("button");
-                        delBtn.type = "button";
-                        delBtn.className = "btn btn-sm btn-danger-outline";
-                        delBtn.textContent = "Xóa";
-                        delBtn.addEventListener("click", async () => {
-                            if (!confirm("Xóa bình luận này?")) return;
-                            delBtn.disabled = true;
-                            const { error } = await sb.from("comments").delete().eq("id", cmt.id);
-                            if (error) {
-                                delBtn.disabled = false;
-                                showStatus("Xóa bình luận thất bại: " + error.message, "error");
-                                return;
-                            }
-                            showStatus("Đã xóa bình luận.", "success");
-                            await loadAllData(true);
-                        });
-                        actionTd.appendChild(delBtn);
-                        tr.appendChild(actionTd);
-                        forumCommentsTableBody.appendChild(tr);
-                    });
-                }
-
-                // Tin nhắn
-                if (!state.messages.length) {
-                    renderEmptyRow(forumMessagesTableBody, 5, "Chưa có tin nhắn nào trong 2 tháng gần nhất.");
-                } else {
-                    forumMessagesTableBody.innerHTML = "";
-                    state.messages.slice(0, 80).forEach((msg) => {
-                        const tr = document.createElement("tr");
-                        tr.appendChild(createCell(formatDateTime(msg.created_at)));
-                        tr.appendChild(createCell(msg.channel || "community"));
-                        tr.appendChild(createCell(msg.sender_name || "Ẩn danh"));
-                        tr.appendChild(createCell(msg.content || "", "pre-wrap"));
-
-                        const actionTd = document.createElement("td");
-                        const delBtn = document.createElement("button");
-                        delBtn.type = "button";
-                        delBtn.className = "btn btn-sm btn-danger-outline";
-                        delBtn.textContent = "Xóa";
-                        delBtn.addEventListener("click", async () => {
-                            if (!confirm("Xóa tin nhắn này?")) return;
-                            delBtn.disabled = true;
-                            const { error } = await sb.from("messages").delete().eq("id", msg.id);
-                            if (error) {
-                                delBtn.disabled = false;
-                                showStatus("Xóa tin nhắn thất bại: " + error.message, "error");
-                                return;
-                            }
-                            showStatus("Đã xóa tin nhắn.", "success");
-                            await loadAllData(true);
-                        });
-                        actionTd.appendChild(delBtn);
-                        tr.appendChild(actionTd);
-                        forumMessagesTableBody.appendChild(tr);
-                    });
-                }
-            }
-
-            // === 8. Xuất Excel (XLSX) toàn bộ dữ liệu ===
+            // === 9. Xuất Excel (XLSX) toàn bộ dữ liệu ===
             document.getElementById("exportAllBtn").addEventListener("click", () => {
                 if (typeof XLSX === "undefined") {
                     showStatus("Không tải được thư viện xuất Excel (SheetJS). Hãy kiểm tra kết nối mạng.", "error");
@@ -1134,6 +2414,23 @@
                 }
 
                 const wb = XLSX.utils.book_new();
+
+                const memberSheet = state.profiles.map((p) => {
+                    const act = state.activityMap.get(p.id) || { posts: 0, comments: 0, messages: 0, lastActive: "" };
+                    return {
+                        User_ID: p.id,
+                        Ten_hien_thi: p.display_name || "",
+                        Role: state.roleMap.get(p.id) || "member",
+                        So_bai_viet: act.posts,
+                        So_binh_luan: act.comments,
+                        So_tin_nhan: act.messages,
+                        Hoat_dong_cuoi: formatDateTime(act.lastActive),
+                        Bio: p.bio || "",
+                        Social: p.social_url || "",
+                        Ngay_tham_gia: formatDateTime(p.created_at)
+                    };
+                });
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(memberSheet), "Thanh_Vien");
 
                 const feedbackSheet = state.feedback.map((r) => ({
                     ID: r.id,
@@ -1157,6 +2454,7 @@
                 const commentsSheet = state.comments.map((c) => ({
                     ID: c.id,
                     Post_ID: c.post_id,
+                    Bai_viet: state.postMap.get(c.post_id) || "",
                     Ngay_tao: formatDateTime(c.created_at),
                     Nguoi_gui: c.user_id ? (state.profileMap.get(c.user_id) || "Member") : (c.guest_name || "Khách"),
                     Email_khach: state.contactMap.get(c.id) || "",
@@ -1167,7 +2465,8 @@
                 const messagesSheet = state.messages.map((m) => ({
                     ID: m.id,
                     Ngay_gui: formatDateTime(m.created_at),
-                    Kenh: m.channel || "",
+                    Kenh: formatChannelLabel(m.channel),
+                    Ma_kenh: m.channel || "",
                     Nguoi_gui: m.sender_name || "",
                     Noi_dung: m.content || ""
                 }));
@@ -1184,16 +2483,6 @@
                 }));
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawSheet), "Raw_Source");
 
-                const memberSheet = state.profiles.map((p) => ({
-                    User_ID: p.id,
-                    Ten_hien_thi: p.display_name || "",
-                    Role: state.roleMap.get(p.id) || "member",
-                    Bio: p.bio || "",
-                    Social: p.social_url || "",
-                    Ngay_tham_gia: formatDateTime(p.created_at)
-                }));
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(memberSheet), "Thanh_Vien");
-
                 const contentSheet = state.siteContent.map((s) => ({
                     Key: s.key,
                     Value_JSON: JSON.stringify(s.value || {}),
@@ -1204,6 +2493,13 @@
                 const today = new Date().toISOString().slice(0, 10);
                 XLSX.writeFile(wb, `poontagi-backup-${today}.xlsx`);
                 showStatus(`Đã xuất file poontagi-backup-${today}.xlsx thành công!`, "success");
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    if (!memberEditModal.hidden) closeMemberModal();
+                    if (!postEditModal.hidden) closePostModal();
+                }
             });
 
             document.getElementById("refreshAllBtn").addEventListener("click", () => loadAllData(false));
