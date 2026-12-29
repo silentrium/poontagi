@@ -366,6 +366,16 @@
             flex-shrink: 0;
         }
 
+        /* Hỗ trợ xuống dòng cho heroTitle / quote động */
+        #heroTitle { white-space: pre-line; }
+        #homeQuoteBox cite {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.88rem;
+            font-style: normal;
+            opacity: 0.8;
+        }
+
         /* === Responsive điện thoại & máy tính bảng nhỏ === */
         @media (max-width: 820px) {
             #bio .bio-layout {
@@ -413,16 +423,15 @@
     <!-- SECTION 1: HERO (Poster) -->
     <section id="hero" class="cosmic-bg">
         <div class="hero-content">
-            <h1>Welcome to POONTAGI, <br> <span id="fansite-text">fansite</span> for Trần Minh Khôi</h1>
-            <p>Khám phá hành trình theo đuổi tình yêu và cuộc sống thú vị của Khôi.</p>
+            <h1 id="heroTitle">Welcome to POONTAGI, <br> <span id="fansite-text">fansite</span> for Trần Minh Khôi</h1>
+            <p id="heroSubtitle">Khám phá hành trình theo đuổi tình yêu và cuộc sống thú vị của Khôi.</p>
             <div class="action-buttons">
-                <a href="#bio" class="btn click-more">Explore more <i class="fas fa-chevron-down"></i></a>
+                <a id="heroCtaBtn" href="#bio" class="btn click-more">Explore more <i class="fas fa-chevron-down"></i></a>
                 <a href="toc.html" class="btn explore-more">Table of Contents</a>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 2: TÓM TẮT THÔNG TIN CÁ NHÂN -->
     <!-- SECTION 2: TÓM TẮT THÔNG TIN CÁ NHÂN (Đồng bộ với bio.html qua bio-data.js / site_content) -->
     <section id="bio" class="cosmic-bg section-padding">
         <div class="container bio-layout">
@@ -444,7 +453,7 @@
                 </div>
             </div>
             <div class="bio-info">
-                <h2>Thông tin cá nhân</h2>
+                <h2 id="bioSectionTitle">Thông tin cá nhân</h2>
                 <ul>
                     <li><strong>Họ tên:</strong> <span id="bioFullName">Trần Minh Khôi</span></li>
                     <li><strong>Ngày sinh:</strong> <span id="bioBirthday">08/11/2009</span></li>
@@ -467,10 +476,10 @@
         <div class="container center-text">
             <h2>Tình trạng trái tim</h2>
             <div class="status-box">
-                <h3>Trạng thái: <span>Have a crush</span></h3>
+                <h3>Trạng thái: <span id="crushStatusText">Have a crush</span></h3>
                 <a href="crush.html" class="crush-btn">Crush: Click for more <i class="fas fa-external-link-alt"></i></a>
             </div>
-            <blockquote class="quote-box">
+            <blockquote id="homeQuoteBox" class="quote-box">
                 "Theo đuổi một người là hành trình chứng minh bản thân..."
             </blockquote>
         </div>
@@ -552,7 +561,7 @@
         <div class="container split-layout">
             <div class="service-text">
                 <h2>Dịch vụ đặc biệt</h2>
-                <p>Khám phá 3 món nổi bật đầu menu — bấm xem đủ danh sách 20 dịch vụ và liên hệ ngay.</p>
+                <p>Khám phá 3 món nổi bật đầu menu — bấm xem đủ danh sách dịch vụ và liên hệ ngay.</p>
                 <a href="services.html" class="btn">Xem tất cả dịch vụ <i class="fas fa-external-link-alt"></i></a>
             </div>
             <div id="homeServicesPreview" class="service-preview"></div>
@@ -565,8 +574,8 @@
     <script src="supabase-client.js"></script>
     <script src="nav-auth.js"></script>
     <script src="chat-bubble.js"></script>
+    <script src="bio-data.js"></script>
     <script>
-        // Top 3 dự phòng — đồng bộ với 3 mục đầu của DEFAULT_SERVICES trong services.html
         const TOP_SERVICES_FALLBACK = [
             { name: "[Dịch vụ 01]", desc: "[Mô tả chi tiết dịch vụ 01 tại đây]" },
             { name: "[Dịch vụ 02]", desc: "[Mô tả chi tiết dịch vụ 02 tại đây]" },
@@ -585,6 +594,22 @@
             const statMessagesEl = document.getElementById("communityStatMessages");
             const openBubbleBtn = document.getElementById("openBubbleChatBtn");
 
+            function isSafeHttpUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    return parsed.protocol === "http:" || parsed.protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function isSafeNavUrl(url) {
+                const s = String(url || "").trim();
+                if (!s) return false;
+                if (s.startsWith("#") || /^[a-zA-Z0-9_./-]+\.html([?#].*)?$/.test(s)) return true;
+                return isSafeHttpUrl(s);
+            }
+
             function formatShortTime(iso) {
                 if (!iso) return "";
                 const d = new Date(iso);
@@ -594,6 +619,59 @@
             function formatShortDate(iso) {
                 if (!iso) return "";
                 return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+            }
+
+            function applyHero(hero) {
+                if (!hero || typeof hero !== "object") return;
+                const heroEl = document.getElementById("hero");
+                const titleEl = document.getElementById("heroTitle");
+                const subEl = document.getElementById("heroSubtitle");
+                const ctaEl = document.getElementById("heroCtaBtn");
+
+                if (titleEl && typeof hero.title === "string" && hero.title.trim()) {
+                    titleEl.textContent = hero.title.trim();
+                }
+                if (subEl && typeof hero.subtitle === "string" && hero.subtitle.trim()) {
+                    subEl.textContent = hero.subtitle.trim();
+                }
+                if (ctaEl) {
+                    if (typeof hero.cta_text === "string" && hero.cta_text.trim()) {
+                        ctaEl.textContent = hero.cta_text.trim() + " ";
+                        const icon = document.createElement("i");
+                        icon.className = "fas fa-chevron-down";
+                        ctaEl.appendChild(icon);
+                    }
+                    if (typeof hero.cta_link === "string" && isSafeNavUrl(hero.cta_link)) {
+                        ctaEl.href = hero.cta_link.trim();
+                    }
+                }
+                if (heroEl && typeof hero.bg_url === "string" && isSafeHttpUrl(hero.bg_url.trim())) {
+                    const safeUrl = hero.bg_url.trim().replace(/["'()\\]/g, "");
+                    heroEl.style.backgroundImage = `linear-gradient(rgba(8, 6, 16, 0.52), rgba(8, 6, 16, 0.72)), url("${safeUrl}")`;
+                    heroEl.style.backgroundSize = "cover";
+                    heroEl.style.backgroundPosition = "center";
+                }
+            }
+
+            function applyCrush(crush) {
+                if (!crush || typeof crush !== "object") return;
+                const statusEl = document.getElementById("crushStatusText");
+                if (statusEl && typeof crush.status === "string" && crush.status.trim()) {
+                    statusEl.textContent = crush.status.trim();
+                }
+            }
+
+            function applyQuote(quote) {
+                if (!quote || typeof quote !== "object") return;
+                const box = document.getElementById("homeQuoteBox");
+                if (!box || typeof quote.text !== "string" || !quote.text.trim()) return;
+                const clean = quote.text.trim();
+                box.textContent = /^["“].*["”]$/.test(clean) ? clean : `"${clean}"`;
+                if (typeof quote.author === "string" && quote.author.trim()) {
+                    const cite = document.createElement("cite");
+                    cite.textContent = `— ${quote.author.trim()}`;
+                    box.appendChild(cite);
+                }
             }
 
             function renderTopServices(items) {
@@ -619,7 +697,7 @@
 
                     const price = document.createElement("span");
                     price.className = "home-service-price";
-                    price.textContent = "Liên hệ";
+                    price.textContent = svc.price || svc.tag || "Liên hệ";
 
                     card.append(stt, info, price);
                     servicesContainer.appendChild(card);
@@ -634,7 +712,6 @@
                 container.appendChild(div);
             }
 
-            // Nút mở nhanh bong bóng chat ở góc phải dưới
             openBubbleBtn.addEventListener("click", () => {
                 const fab = document.querySelector(".ptg-chat-fab");
                 const panel = document.querySelector(".ptg-chat-panel");
@@ -645,13 +722,13 @@
                 }
             });
 
-            // Hiển thị ngay top 3 dự phòng trước khi đồng bộ Supabase
             function applyBioToIndex(bio) {
                 if (!bio) return;
                 const setText = (id, val) => {
                     const el = document.getElementById(id);
                     if (el && val) el.textContent = val;
                 };
+                setText("bioSectionTitle", bio.title);
                 setText("bioFullName", bio.full_name);
                 setText("bioBirthday", bio.birthday);
                 setText("bioSchool", bio.school);
@@ -669,7 +746,7 @@
                 const syncSocial = (id, url, label) => {
                     const el = document.getElementById(id);
                     if (!el) return;
-                    if (url) {
+                    if (url && isSafeHttpUrl(url)) {
                         el.href = url;
                         el.target = "_blank";
                         el.rel = "noopener noreferrer";
@@ -695,7 +772,8 @@
                     };
                     img.src = photoObj?.url || fallbackSrc;
                 };
-                applyPhoto("bioPhoto1", bio.photos?.[0], fallbacks[0] || "", "Khoi 1");
+                const firstPhoto = bio.photos?.[0] || (bio.avatar_url && isSafeHttpUrl(bio.avatar_url) ? { url: bio.avatar_url } : null);
+                applyPhoto("bioPhoto1", firstPhoto, fallbacks[0] || "", "Khoi 1");
                 applyPhoto("bioPhoto2", bio.photos?.[1], fallbacks[1] || "", "Khoi 2");
             }
 
@@ -713,16 +791,18 @@
                 window.loadPoontagiBio(sb).then(applyBioToIndex);
             }
 
-            // Tải song song: top 3 dịch vụ + thống kê + 3 bài viết + 3 tin nhắn gần nhất
+            // Gom 1 lượt query duy nhất cho toàn bộ khóa site_content của trang chủ
             const [
-                servicesRes,
+                contentRes,
                 postsCountRes,
                 commentsCountRes,
                 messagesCountRes,
                 latestPostsRes,
                 latestMsgsRes
             ] = await Promise.all([
-                sb.from("site_content").select("value").eq("key", "services").maybeSingle(),
+                sb.from("site_content")
+                    .select("key, value")
+                    .in("key", ["hero", "quote", "crush", "services", "bio"]),
                 sb.from("posts").select("id", { count: "exact", head: true }),
                 sb.from("comments").select("id", { count: "exact", head: true }),
                 sb.from("messages").select("id", { count: "exact", head: true }).eq("channel", "community"),
@@ -737,9 +817,17 @@
                     .limit(3)
             ]);
 
-            // 1. Cập nhật Top 3 dịch vụ nếu site_content có dữ liệu
+            // 1. Áp dụng dữ liệu site_content
+            const contentMap = new Map((contentRes.data || []).map((r) => [r.key, r.value]));
+            applyHero(contentMap.get("hero"));
+            applyCrush(contentMap.get("crush"));
+            applyQuote(contentMap.get("quote"));
+            if (contentMap.has("bio")) {
+                applyBioToIndex(contentMap.get("bio"));
+            }
+
             try {
-                const val = servicesRes.data?.value;
+                const val = contentMap.get("services");
                 const rawItems = Array.isArray(val)
                     ? val
                     : (val && Array.isArray(val.items) ? val.items : null);
@@ -749,6 +837,8 @@
                         .filter((item) => item && typeof item.name === "string" && item.name.trim())
                         .map((item) => ({
                             name: item.name.trim(),
+                            price: String(item.price || "").trim(),
+                            tag: String(item.tag || "").trim(),
                             desc: String(item.desc || item.description || "").trim()
                         }));
                     if (cleanItems.length > 0) {
@@ -836,7 +926,5 @@
             }
         });
     </script>
-    <script src="chat-bubble.js"></script>
-    <script src="bio-data.js"></script>
 </body>
 </html>
