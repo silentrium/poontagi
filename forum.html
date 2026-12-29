@@ -10,16 +10,24 @@
     <link rel="apple-touch-icon" href="poontagi_logo.png">
     <style>
         .shoutbox-messages {
-            max-height: 240px;
+            max-height: 280px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
         .shoutbox-line {
             margin: 0;
             line-height: 1.4;
             word-break: break-word;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .shoutbox-line-main {
+            flex: 1;
+            min-width: 0;
         }
         .shoutbox-time {
             font-size: 0.78rem;
@@ -95,13 +103,101 @@
             font-size: 0.9rem;
         }
         .thread-att-link:hover { text-decoration: underline; }
+
+        .thread-vote-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0 4px;
+        }
+        .thread-cmt-count {
+            font-size: 0.84rem;
+            opacity: 0.78;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* === Cụm Upvote / Downvote kiểu Reddit === */
+        .ptg-vote-widget {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 4px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            flex-shrink: 0;
+        }
+        .ptg-vote-widget.compact {
+            padding: 1px 3px;
+            gap: 1px;
+        }
+        .ptg-vote-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            width: 26px;
+            height: 24px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .ptg-vote-widget.compact .ptg-vote-btn {
+            width: 22px;
+            height: 20px;
+            font-size: 0.7rem;
+        }
+        .ptg-vote-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+        .ptg-vote-btn:disabled { opacity: 0.55; cursor: wait; }
+        .ptg-vote-btn.active-up {
+            background: rgba(74, 222, 128, 0.22);
+            color: #86efac;
+        }
+        .ptg-vote-btn.active-down {
+            background: rgba(248, 113, 113, 0.24);
+            color: #fca5a5;
+        }
+        .ptg-vote-score {
+            min-width: 22px;
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            padding: 0 3px;
+        }
+        .ptg-vote-widget.compact .ptg-vote-score {
+            min-width: 18px;
+            font-size: 0.75rem;
+        }
+        .ptg-vote-score.pos { color: #86efac; }
+        .ptg-vote-score.neg { color: #fca5a5; }
+
         .comment {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 8px;
+            gap: 10px;
             margin-bottom: 8px;
             word-break: break-word;
+        }
+        .comment-text {
+            flex: 1;
+            min-width: 0;
+        }
+        .comment-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
         .comment-del-btn {
             background: transparent;
@@ -121,6 +217,11 @@
             text-align: center;
             padding: 24px;
             opacity: 0.85;
+        }
+        .status-alert a {
+            color: #93c5fd;
+            font-weight: 700;
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -178,8 +279,25 @@
             const seenShoutIds = new Set();
             let profileMap = new Map();
 
-            function showForumStatus(text, type = "info") {
-                forumStatus.textContent = text;
+            // Trạng thái Upvote / Downvote dùng chung cho message, post, comment
+            const reactionsByKey = new Map();   // `${type}:${id}` -> Map<userId, { id, value }>
+            const reactionIdIndex = new Map();  // reactionId -> { key, userId }
+            const voteWidgetsByKey = new Map(); // `${type}:${id}` -> Set<HTMLElement>
+
+            function makeReactionKey(targetType, targetId) {
+                return `${targetType}:${String(targetId)}`;
+            }
+
+            function showForumStatus(text, type = "info", includeLoginLink = false) {
+                forumStatus.textContent = "";
+                forumStatus.append(text);
+                if (includeLoginLink) {
+                    forumStatus.append(" ");
+                    const a = document.createElement("a");
+                    a.href = "login.html";
+                    a.textContent = "Đăng nhập ngay";
+                    forumStatus.appendChild(a);
+                }
                 forumStatus.className = `status-alert ${type}`;
                 forumStatus.hidden = false;
             }
@@ -211,6 +329,205 @@
                 img.src = src || DEFAULT_AVATAR;
             }
 
+            // === Logic Upvote / Downvote (Reddit style) ===
+            function upsertReactionLocal(row) {
+                if (!row || !row.target_type || !row.target_id || !row.user_id) return "";
+                const key = makeReactionKey(row.target_type, row.target_id);
+                if (!reactionsByKey.has(key)) reactionsByKey.set(key, new Map());
+                reactionsByKey.get(key).set(row.user_id, { id: row.id, value: Number(row.value) });
+                if (row.id) reactionIdIndex.set(row.id, { key, userId: row.user_id });
+                return key;
+            }
+
+            function removeReactionLocal(oldRow) {
+                if (!oldRow) return "";
+                if (oldRow.id && reactionIdIndex.has(oldRow.id)) {
+                    const info = reactionIdIndex.get(oldRow.id);
+                    reactionIdIndex.delete(oldRow.id);
+                    const m = reactionsByKey.get(info.key);
+                    if (m) m.delete(info.userId);
+                    return info.key;
+                }
+                if (oldRow.target_type && oldRow.target_id && oldRow.user_id) {
+                    const key = makeReactionKey(oldRow.target_type, oldRow.target_id);
+                    const m = reactionsByKey.get(key);
+                    if (m) m.delete(oldRow.user_id);
+                    return key;
+                }
+                return "";
+            }
+
+            function getVoteStats(key) {
+                const map = reactionsByKey.get(key);
+                let up = 0;
+                let down = 0;
+                let myVote = 0;
+                if (map) {
+                    map.forEach((entry, uid) => {
+                        if (entry.value === 1) up += 1;
+                        if (entry.value === -1) down += 1;
+                        if (currentUser && uid === currentUser.id) myVote = entry.value;
+                    });
+                }
+                return { up, down, score: up - down, myVote };
+            }
+
+            function paintVoteWidget(el, key) {
+                const stats = getVoteStats(key);
+                el.title = `${stats.up} upvote · ${stats.down} downvote`;
+                const upBtn = el.querySelector("[data-vote-dir='1']");
+                const downBtn = el.querySelector("[data-vote-dir='-1']");
+                const scoreEl = el.querySelector(".ptg-vote-score");
+
+                if (upBtn) {
+                    upBtn.classList.toggle("active-up", stats.myVote === 1);
+                    upBtn.disabled = false;
+                }
+                if (downBtn) {
+                    downBtn.classList.toggle("active-down", stats.myVote === -1);
+                    downBtn.disabled = false;
+                }
+                if (scoreEl) {
+                    scoreEl.textContent = String(stats.score);
+                    scoreEl.classList.toggle("pos", stats.score > 0);
+                    scoreEl.classList.toggle("neg", stats.score < 0);
+                }
+            }
+
+            function refreshVoteWidgets(key) {
+                const set = voteWidgetsByKey.get(key);
+                if (!set) return;
+                set.forEach((el) => {
+                    if (!el.isConnected) {
+                        set.delete(el);
+                        return;
+                    }
+                    paintVoteWidget(el, key);
+                });
+            }
+
+            async function toggleVote(targetType, targetId, desiredValue, widgetEl) {
+                if (!currentUser) {
+                    showForumStatus("Hãy đăng nhập để Upvote / Downvote nhé!", "info", true);
+                    return;
+                }
+                const safeId = String(targetId);
+                const key = makeReactionKey(targetType, safeId);
+                const { myVote } = getVoteStats(key);
+                const btns = widgetEl.querySelectorAll("button");
+                btns.forEach((b) => { b.disabled = true; });
+
+                try {
+                    if (myVote === desiredValue) {
+                        const existing = reactionsByKey.get(key)?.get(currentUser.id);
+                        const { error } = await sb
+                            .from("reactions")
+                            .delete()
+                            .eq("target_type", targetType)
+                            .eq("target_id", safeId)
+                            .eq("user_id", currentUser.id);
+                        if (error) throw error;
+                        removeReactionLocal({
+                            id: existing?.id,
+                            target_type: targetType,
+                            target_id: safeId,
+                            user_id: currentUser.id
+                        });
+                    } else {
+                        const { data: saved, error } = await sb
+                            .from("reactions")
+                            .upsert(
+                                {
+                                    target_type: targetType,
+                                    target_id: safeId,
+                                    user_id: currentUser.id,
+                                    value: desiredValue,
+                                    updated_at: new Date().toISOString()
+                                },
+                                { onConflict: "target_type,target_id,user_id" }
+                            )
+                            .select("id, target_type, target_id, user_id, value")
+                            .single();
+                        if (error) throw error;
+                        if (saved) upsertReactionLocal(saved);
+                    }
+                    refreshVoteWidgets(key);
+                } catch (err) {
+                    btns.forEach((b) => { b.disabled = false; });
+                    showForumStatus(
+                        "Không lưu được vote (kiểm tra đã chạy SQL bảng reactions trên Supabase chưa): " + (err?.message || "Lỗi"),
+                        "error"
+                    );
+                }
+            }
+
+            function createVoteWidget(targetType, targetId, compact = false) {
+                const key = makeReactionKey(targetType, targetId);
+                const wrap = document.createElement("div");
+                wrap.className = `ptg-vote-widget${compact ? " compact" : ""}`;
+
+                const upBtn = document.createElement("button");
+                upBtn.type = "button";
+                upBtn.className = "ptg-vote-btn";
+                upBtn.dataset.voteDir = "1";
+                upBtn.setAttribute("aria-label", "Upvote");
+                upBtn.textContent = "▲";
+
+                const score = document.createElement("span");
+                score.className = "ptg-vote-score";
+                score.textContent = "0";
+
+                const downBtn = document.createElement("button");
+                downBtn.type = "button";
+                downBtn.className = "ptg-vote-btn";
+                downBtn.dataset.voteDir = "-1";
+                downBtn.setAttribute("aria-label", "Downvote");
+                downBtn.textContent = "▼";
+
+                upBtn.addEventListener("click", () => toggleVote(targetType, targetId, 1, wrap));
+                downBtn.addEventListener("click", () => toggleVote(targetType, targetId, -1, wrap));
+
+                wrap.append(upBtn, score, downBtn);
+                if (!voteWidgetsByKey.has(key)) voteWidgetsByKey.set(key, new Set());
+                voteWidgetsByKey.get(key).add(wrap);
+                paintVoteWidget(wrap, key);
+                return wrap;
+            }
+
+            async function loadReactionsBatch(targetType, ids) {
+                const cleanIds = Array.from(new Set((ids || []).filter(Boolean).map(String)));
+                if (!cleanIds.length) return;
+                try {
+                    const { data, error } = await sb
+                        .from("reactions")
+                        .select("id, target_type, target_id, user_id, value")
+                        .eq("target_type", targetType)
+                        .in("target_id", cleanIds);
+                    if (error) {
+                        console.warn(`[forum] Chưa tải được reactions (${targetType}):`, error.message);
+                        return;
+                    }
+                    (data || []).forEach(upsertReactionLocal);
+                } catch (e) {
+                    console.warn(`[forum] Lỗi tải reactions (${targetType}):`, e);
+                }
+            }
+
+            function subscribeReactionsRealtime() {
+                sb.channel("poontagi-forum-reactions-rt")
+                    .on(
+                        "postgres_changes",
+                        { event: "*", schema: "public", table: "reactions" },
+                        (payload) => {
+                            const key = payload.eventType === "DELETE"
+                                ? removeReactionLocal(payload.old)
+                                : upsertReactionLocal(payload.new);
+                            if (key) refreshVoteWidgets(key);
+                        }
+                    )
+                    .subscribe();
+            }
+
             // === Shoutbox ===
             function appendShoutLine(msg) {
                 if (!msg || !msg.id || seenShoutIds.has(msg.id)) return;
@@ -219,8 +536,12 @@
                 const emptyHint = shoutboxMessages.querySelector("[data-shout-empty]");
                 if (emptyHint) emptyHint.remove();
 
-                const p = document.createElement("p");
-                p.className = "shoutbox-line";
+                const row = document.createElement("div");
+                row.className = "shoutbox-line";
+                row.dataset.msgId = String(msg.id);
+
+                const main = document.createElement("div");
+                main.className = "shoutbox-line-main";
 
                 const strong = document.createElement("strong");
                 strong.textContent = `${msg.sender_name || "Ẩn danh"}: `;
@@ -231,8 +552,9 @@
                 time.className = "shoutbox-time";
                 time.textContent = formatShortTime(msg.created_at);
 
-                p.append(strong, body, time);
-                shoutboxMessages.appendChild(p);
+                main.append(strong, body, time);
+                row.append(main, createVoteWidget("message", msg.id, true));
+                shoutboxMessages.appendChild(row);
                 shoutboxMessages.scrollTop = shoutboxMessages.scrollHeight;
             }
 
@@ -241,7 +563,7 @@
                     .from("messages")
                     .select("id, channel, user_id, sender_name, content, created_at")
                     .eq("channel", "community")
-                    .order("created_at", { ascending: true })
+                    .order("created_at", { ascending: false })
                     .limit(100);
 
                 shoutboxMessages.innerHTML = "";
@@ -255,14 +577,17 @@
                     return;
                 }
 
-                if (!data || data.length === 0) {
+                const ordered = (data || []).slice().reverse();
+                await loadReactionsBatch("message", ordered.map((m) => m.id));
+
+                if (ordered.length === 0) {
                     const p = document.createElement("p");
                     p.className = "shoutbox-line";
                     p.dataset.shoutEmpty = "1";
                     p.textContent = "Chưa có tin nhắn nào trong 2 tháng gần nhất. Mở hàng đi bạn!";
                     shoutboxMessages.appendChild(p);
                 } else {
-                    data.forEach(appendShoutLine);
+                    ordered.forEach(appendShoutLine);
                 }
 
                 sb.channel("poontagi-forum-shoutbox")
@@ -275,6 +600,21 @@
                             filter: "channel=eq.community"
                         },
                         (payload) => appendShoutLine(payload.new)
+                    )
+                    .on(
+                        "postgres_changes",
+                        {
+                            event: "DELETE",
+                            schema: "public",
+                            table: "messages"
+                        },
+                        (payload) => {
+                            const deletedId = payload.old?.id;
+                            if (!deletedId) return;
+                            seenShoutIds.delete(deletedId);
+                            const el = shoutboxMessages.querySelector(`[data-msg-id="${CSS.escape(String(deletedId))}"]`);
+                            if (el) el.remove();
+                        }
                     )
                     .subscribe();
             }
@@ -345,12 +685,13 @@
                 return wrap.children.length ? wrap : null;
             }
 
-            // === Render 1 dòng bình luận ===
+            // === Render 1 dòng bình luận (kèm nút vote Reddit) ===
             function createCommentElement(cmt) {
                 const row = document.createElement("div");
                 row.className = "comment";
 
                 const textWrap = document.createElement("div");
+                textWrap.className = "comment-text";
                 const strong = document.createElement("strong");
                 const authorName = cmt.user_id
                     ? (profileMap.get(cmt.user_id)?.display_name || "Member")
@@ -358,7 +699,9 @@
                 strong.textContent = `${authorName}: `;
                 textWrap.append(strong, document.createTextNode(cmt.content || ""));
 
-                row.appendChild(textWrap);
+                const actionsWrap = document.createElement("div");
+                actionsWrap.className = "comment-actions";
+                actionsWrap.appendChild(createVoteWidget("comment", cmt.id, true));
 
                 const canDelete = currentUser && (isAdmin || cmt.user_id === currentUser.id);
                 if (canDelete) {
@@ -378,9 +721,10 @@
                         }
                         row.remove();
                     });
-                    row.appendChild(delBtn);
+                    actionsWrap.appendChild(delBtn);
                 }
 
+                row.append(textWrap, actionsWrap);
                 return row;
             }
 
@@ -421,7 +765,12 @@
                     commentsByPost.get(c.post_id).push(c);
                 });
 
-                // Lấy thông tin hiển thị tác giả & người bình luận qua Map riêng
+                // Tải song song upvote/downvote cho posts và comments
+                await Promise.all([
+                    loadReactionsBatch("post", postIds),
+                    loadReactionsBatch("comment", allComments.map((c) => c.id))
+                ]);
+
                 const userIds = new Set();
                 posts.forEach((p) => { if (p.user_id) userIds.add(p.user_id); });
                 allComments.forEach((c) => { if (c.user_id) userIds.add(c.user_id); });
@@ -521,13 +870,25 @@
                     const attachmentsEl = renderAttachments(post.attachments);
                     if (attachmentsEl) contentDiv.appendChild(attachmentsEl);
 
+                    // Thanh Upvote / Downvote cho bài viết
+                    const postComments = commentsByPost.get(post.id) || [];
+                    const voteBar = document.createElement("div");
+                    voteBar.className = "thread-vote-bar";
+                    const cmtCountSpan = document.createElement("span");
+                    cmtCountSpan.className = "thread-cmt-count";
+                    const cmtIcon = document.createElement("i");
+                    cmtIcon.className = "fas fa-comment";
+                    const cmtCountText = document.createTextNode(` ${postComments.length} bình luận`);
+                    cmtCountSpan.append(cmtIcon, cmtCountText);
+                    voteBar.append(createVoteWidget("post", post.id, false), cmtCountSpan);
+                    contentDiv.appendChild(voteBar);
+
                     // Bình luận
                     const commentsSection = document.createElement("div");
                     commentsSection.className = "comments-section";
                     commentsSection.appendChild(document.createElement("hr"));
 
                     const commentList = document.createElement("div");
-                    const postComments = commentsByPost.get(post.id) || [];
                     postComments.forEach((c) => commentList.appendChild(createCommentElement(c)));
                     commentsSection.appendChild(commentList);
 
@@ -599,7 +960,6 @@
                             return;
                         }
 
-                        // Email khách tách riêng vào comment_contacts (không gọi .select() để khớp RLS)
                         if (!currentUser && guestEmail && inserted?.id) {
                             await sb.from("comment_contacts").insert({
                                 comment_id: inserted.id,
@@ -612,6 +972,7 @@
                         }
 
                         commentList.appendChild(createCommentElement(inserted));
+                        cmtCountText.textContent = ` ${commentList.children.length} bình luận`;
                         cmtInput.value = "";
                         guestEmailInput.value = "";
                     });
@@ -622,7 +983,6 @@
                     forumThreads.appendChild(card);
                 });
 
-                // Nếu mở từ edit_posts.html có #post-... thì cuộn thẳng tới bài đó
                 if (window.location.hash && window.location.hash.startsWith("#post-")) {
                     const targetEl = document.getElementById(window.location.hash.slice(1));
                     if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -634,7 +994,6 @@
                 return;
             }
 
-            // Lấy trạng thái user hiện tại
             const { data: { session } } = await sb.auth.getSession();
             currentUser = session?.user || null;
 
@@ -690,6 +1049,7 @@
             });
 
             await Promise.all([loadShoutbox(), loadForumPosts()]);
+            subscribeReactionsRealtime();
         });
     </script>
 </body>
