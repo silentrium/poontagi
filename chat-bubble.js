@@ -9,6 +9,7 @@ const MESSENGER_URL = "";
 
     const GUEST_NAME_KEY = "ptg_chat_guest_name";
     const COMMUNITY_CHANNEL = "community";
+    let pendingOpenDm = null;
 
     function isSafeHttpUrl(url) {
         try {
@@ -69,9 +70,9 @@ const MESSENGER_URL = "";
                 position: fixed;
                 right: 20px;
                 bottom: 88px;
-                width: 350px;
+                width: 360px;
                 max-width: calc(100vw - 24px);
-                height: 460px;
+                height: 490px;
                 max-height: calc(100vh - 110px);
                 background: rgba(15, 23, 42, 0.96);
                 border: 1px solid rgba(255, 255, 255, 0.16);
@@ -146,11 +147,13 @@ const MESSENGER_URL = "";
                 background: rgba(30, 41, 59, 0.55);
                 border-bottom: 1px solid rgba(255, 255, 255, 0.08);
                 display: flex;
+                flex-direction: column;
                 gap: 6px;
-                align-items: center;
+                align-items: stretch;
             }
-            .ptg-chat-dm-select {
+            .ptg-chat-dm-search, .ptg-chat-dm-select {
                 width: 100%;
+                box-sizing: border-box;
                 padding: 6px 8px;
                 border-radius: 8px;
                 border: 1px solid rgba(255, 255, 255, 0.18);
@@ -158,6 +161,7 @@ const MESSENGER_URL = "";
                 color: #f1f5f9;
                 font-size: 0.82rem;
             }
+            .ptg-chat-dm-search::placeholder { color: #64748b; }
             .ptg-chat-messages {
                 flex: 1;
                 overflow-y: auto;
@@ -167,7 +171,7 @@ const MESSENGER_URL = "";
                 gap: 8px;
             }
             .ptg-chat-msg {
-                max-width: 86%;
+                max-width: 88%;
                 padding: 8px 10px;
                 border-radius: 12px;
                 background: rgba(255, 255, 255, 0.08);
@@ -183,12 +187,35 @@ const MESSENGER_URL = "";
             .ptg-chat-msg-meta {
                 display: flex;
                 justify-content: space-between;
+                align-items: center;
                 gap: 8px;
                 font-size: 0.72rem;
                 color: #cbd5e1;
                 margin-bottom: 3px;
             }
             .ptg-chat-msg-meta strong { color: #e2e8f0; }
+            .ptg-chat-msg-meta-right {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }
+            .ptg-chat-msg-del {
+                background: rgba(239, 68, 68, 0.18);
+                border: 1px solid rgba(248, 113, 113, 0.4);
+                color: #fecaca;
+                border-radius: 5px;
+                width: 18px;
+                height: 18px;
+                padding: 0;
+                line-height: 1;
+                font-size: 12px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .ptg-chat-msg-del:hover { background: rgba(239, 68, 68, 0.45); }
             .ptg-chat-msg-body { white-space: pre-wrap; }
             .ptg-chat-empty {
                 margin: auto;
@@ -253,11 +280,20 @@ const MESSENGER_URL = "";
             " " + d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
     }
 
-    document.addEventListener("DOMContentLoaded", async () => {
+    // Cho phép trang admin.html gọi sớm trước khi chat tải xong
+    window.openPoontagiDM = (userId, displayName = "") => {
+        if (!userId) return;
+        pendingOpenDm = { userId, displayName };
+    };
+
+    async function startChatBubble() {
         injectStyles();
 
         const sb = window.db || window.sb;
-        if (!sb) return;
+        if (!sb) {
+            console.warn("[chat-bubble] Không tìm thấy window.db hoặc window.sb trên trang này.");
+            return;
+        }
 
         // Dựng UI bong bóng chat
         const root = document.createElement("div");
@@ -329,12 +365,19 @@ const MESSENGER_URL = "";
 
         tabs.append(tabCommunity, tabDm);
 
-        // Thanh chọn phòng DM (chỉ hiện cho Admin)
+        // Thanh tìm & chọn thành viên DM (chỉ hiện cho Admin)
         const dmBar = document.createElement("div");
         dmBar.className = "ptg-chat-dm-bar ptg-chat-hidden";
+
+        const dmSearchInput = document.createElement("input");
+        dmSearchInput.type = "search";
+        dmSearchInput.className = "ptg-chat-dm-search";
+        dmSearchInput.placeholder = "Tìm thành viên để nhắn trước...";
+
         const dmSelect = document.createElement("select");
         dmSelect.className = "ptg-chat-dm-select";
-        dmBar.appendChild(dmSelect);
+
+        dmBar.append(dmSearchInput, dmSelect);
 
         // Danh sách tin nhắn
         const msgBox = document.createElement("div");
@@ -430,33 +473,76 @@ const MESSENGER_URL = "";
             return true;
         }
 
-        function rebuildDmSelect() {
+        function removeMessageById(id) {
+            if (!id || !seenIds.has(id)) return false;
+            seenIds.delete(id);
+            let changed = false;
+            messagesByChannel.forEach((arr, ch) => {
+                const idx = arr.findIndex((m) => m.id === id);
+                if (idx !== -1) {
+                    arr.splice(idx, 1);
+                    changed = true;
+                }
+            });
+            return changed;
+        }
+
+        function getChannelLastTimestamp(ch) {
+            const list = messagesByChannel.get(ch) || [];
+            if (!list.length) return 0;
+            const last = list[list.length - 1];
+            return last?.created_at ? new Date(last.created_at).getTime() : 0;
+        }
+
+        function rebuildDmSelect(autoPickFirst = false) {
             if (!isAdmin) return;
             const prev = activeDmChannel;
-            dmSelect.innerHTML = "";
-            const sorted = Array.from(dmChannels).sort();
+            const keyword = dmSearchInput.value.trim().toLowerCase();
 
-            if (!sorted.length) {
+            const allSorted = Array.from(dmChannels).sort((a, b) => {
+                const ta = getChannelLastTimestamp(a);
+                const tb = getChannelLastTimestamp(b);
+                if (ta !== tb) return tb - ta; // Hội thoại có tin nhắn mới nhất xếp trên
+                const na = profileNameMap.get(a.slice(3)) || a;
+                const nb = profileNameMap.get(b.slice(3)) || b;
+                return na.localeCompare(nb, "vi");
+            });
+
+            const filtered = allSorted.filter((ch) => {
+                if (!keyword) return true;
+                const uid = ch.slice(3);
+                const name = (profileNameMap.get(uid) || "").toLowerCase();
+                return name.includes(keyword) || uid.toLowerCase().includes(keyword);
+            });
+
+            dmSelect.innerHTML = "";
+            if (!filtered.length) {
                 const opt = document.createElement("option");
                 opt.value = "";
-                opt.textContent = "Chưa có thành viên nào nhắn riêng";
+                opt.textContent = keyword
+                    ? "Không tìm thấy thành viên khớp tên"
+                    : "Chưa có thành viên nào trong hệ thống";
                 dmSelect.appendChild(opt);
                 activeDmChannel = "";
                 return;
             }
 
-            sorted.forEach((ch) => {
+            filtered.forEach((ch) => {
                 const uid = ch.slice(3);
+                const name = profileNameMap.get(uid) || `Member (${uid.slice(0, 8)})`;
+                const count = (messagesByChannel.get(ch) || []).length;
                 const opt = document.createElement("option");
                 opt.value = ch;
-                opt.textContent = profileNameMap.get(uid) || `Member (${uid.slice(0, 8)})`;
+                opt.textContent = count > 0
+                    ? `💬 ${name} (${count} tin)`
+                    : `${name} (chưa nhắn)`;
                 dmSelect.appendChild(opt);
             });
 
-            if (prev && dmChannels.has(prev)) {
+            if (!autoPickFirst && prev && filtered.includes(prev)) {
                 activeDmChannel = prev;
             } else {
-                activeDmChannel = sorted[0];
+                activeDmChannel = filtered[0];
             }
             dmSelect.value = activeDmChannel;
         }
@@ -493,7 +579,7 @@ const MESSENGER_URL = "";
                 msgInput.disabled = true;
                 const empty = document.createElement("div");
                 empty.className = "ptg-chat-empty";
-                empty.textContent = "Chưa có cuộc trò chuyện riêng nào từ thành viên.";
+                empty.textContent = "Hãy chọn một thành viên ở danh sách phía trên để bắt đầu nhắn tin.";
                 msgBox.appendChild(empty);
                 return;
             }
@@ -505,9 +591,14 @@ const MESSENGER_URL = "";
             if (!list.length) {
                 const empty = document.createElement("div");
                 empty.className = "ptg-chat-empty";
-                empty.textContent = activeTab === "community"
-                    ? "Chưa có tin nhắn nào. Bắt đầu trò chuyện thôi!"
-                    : "Chưa có tin nhắn riêng nào. Hãy gửi lời chào nhé!";
+                if (activeTab === "community") {
+                    empty.textContent = "Chưa có tin nhắn nào. Bắt đầu trò chuyện thôi!";
+                } else if (isAdmin) {
+                    const targetName = profileNameMap.get(channel.slice(3)) || "thành viên này";
+                    empty.textContent = `Chưa có tin nhắn với ${targetName}. Nhập lời chào để nhắn trước!`;
+                } else {
+                    empty.textContent = "Chưa có tin nhắn riêng nào. Hãy gửi lời chào nhé!";
+                }
                 msgBox.appendChild(empty);
                 return;
             }
@@ -521,9 +612,38 @@ const MESSENGER_URL = "";
                 meta.className = "ptg-chat-msg-meta";
                 const sender = document.createElement("strong");
                 sender.textContent = msg.sender_name || "Ẩn danh";
+
+                const metaRight = document.createElement("span");
+                metaRight.className = "ptg-chat-msg-meta-right";
                 const time = document.createElement("span");
                 time.textContent = formatShortTime(msg.created_at);
-                meta.append(sender, time);
+                metaRight.appendChild(time);
+
+                if (isAdmin && msg.id) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "ptg-chat-msg-del";
+                    delBtn.title = "Xóa tin nhắn này";
+                    delBtn.setAttribute("aria-label", "Xóa tin nhắn");
+                    delBtn.textContent = "×";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm("Xóa tin nhắn này?")) return;
+                        delBtn.disabled = true;
+                        const { error } = await sb.from("messages").delete().eq("id", msg.id);
+                        if (error) {
+                            delBtn.disabled = false;
+                            showChatError("Không xóa được tin nhắn: " + error.message);
+                            return;
+                        }
+                        if (removeMessageById(msg.id)) {
+                            if (isAdmin) rebuildDmSelect();
+                            renderMessages();
+                        }
+                    });
+                    metaRight.appendChild(delBtn);
+                }
+
+                meta.append(sender, metaRight);
 
                 const body = document.createElement("div");
                 body.className = "ptg-chat-msg-body";
@@ -536,8 +656,28 @@ const MESSENGER_URL = "";
             msgBox.scrollTop = msgBox.scrollHeight;
         }
 
+        function openDmWithMember(userId, displayName = "") {
+            if (!userId || !isAdmin) return;
+            const ch = `dm:${userId}`;
+            dmChannels.add(ch);
+            if (displayName && !profileNameMap.has(userId)) {
+                profileNameMap.set(userId, displayName);
+            }
+            dmSearchInput.value = "";
+            activeTab = "dm";
+            tabDm.classList.add("active");
+            tabCommunity.classList.remove("active");
+            activeDmChannel = ch;
+            panel.hidden = false;
+            setUnread(0);
+            rebuildDmSelect();
+            renderMessages();
+            msgInput.focus();
+        }
+
+        window.openPoontagiDM = openDmWithMember;
+
         async function loadUserAndMessages() {
-            // Reset bộ đệm
             messagesByChannel.clear();
             seenIds.clear();
             dmChannels.clear();
@@ -562,34 +702,60 @@ const MESSENGER_URL = "";
 
             tabDm.textContent = isAdmin ? "Hộp thư DM" : "Nhắn Admin";
 
-            // Tải tin nhắn 2 tháng gần nhất (RLS tự lọc đúng quyền xem)
+            // Lấy các tin nhắn mới nhất rồi đảo lại theo thứ tự cũ -> mới
             const { data: rows, error } = await sb
                 .from("messages")
                 .select("id, channel, user_id, sender_name, content, created_at")
-                .order("created_at", { ascending: true })
-                .limit(200);
+                .order("created_at", { ascending: false })
+                .limit(isAdmin ? 500 : 200);
 
             if (error) {
                 showChatError("Không tải được tin nhắn: " + error.message);
             } else {
-                (rows || []).forEach(pushMessage);
+                (rows || []).slice().reverse().forEach(pushMessage);
             }
 
-            // Nếu là Admin, lấy thêm tên hiển thị của các user có kênh DM
-            if (isAdmin && dmChannels.size > 0) {
-                const userIds = Array.from(dmChannels).map((ch) => ch.slice(3)).filter(Boolean);
-                const { data: profs } = await sb
+            // Admin: nạp toàn bộ thành viên từ bảng profiles để có thể chủ động nhắn trước
+            if (isAdmin) {
+                const { data: allProfs } = await sb
                     .from("profiles")
                     .select("id, display_name")
-                    .in("id", userIds);
-                (profs || []).forEach((p) => {
+                    .order("display_name", { ascending: true })
+                    .limit(500);
+
+                (allProfs || []).forEach((p) => {
                     profileNameMap.set(p.id, p.display_name || "Member");
+                    if (p.id !== currentUser?.id) {
+                        dmChannels.add(`dm:${p.id}`);
+                    }
                 });
+
+                // Bổ sung tên nếu còn kênh DM cũ chưa nằm trong top 500 profiles
+                const missingIds = Array.from(dmChannels)
+                    .map((ch) => ch.slice(3))
+                    .filter((uid) => uid && !profileNameMap.has(uid));
+
+                if (missingIds.length) {
+                    const { data: extraProfs } = await sb
+                        .from("profiles")
+                        .select("id, display_name")
+                        .in("id", missingIds);
+                    (extraProfs || []).forEach((p) => {
+                        profileNameMap.set(p.id, p.display_name || "Member");
+                    });
+                }
+
                 rebuildDmSelect();
             }
 
             renderMessages();
             subscribeRealtime();
+
+            if (pendingOpenDm && isAdmin) {
+                const target = pendingOpenDm;
+                pendingOpenDm = null;
+                openDmWithMember(target.userId, target.displayName);
+            }
         }
 
         function subscribeRealtime() {
@@ -609,7 +775,6 @@ const MESSENGER_URL = "";
                         const added = pushMessage(msg);
                         if (!added) return;
 
-                        // Admin nhận DM mới từ user chưa có trong danh sách
                         if (isAdmin && msg.channel && msg.channel.startsWith("dm:")) {
                             const uid = msg.channel.slice(3);
                             if (uid && !profileNameMap.has(uid)) {
@@ -627,6 +792,17 @@ const MESSENGER_URL = "";
                             renderMessages();
                         } else if (!currentUser || msg.user_id !== currentUser.id) {
                             setUnread(unreadCount + 1);
+                        }
+                    }
+                )
+                .on(
+                    "postgres_changes",
+                    { event: "DELETE", schema: "public", table: "messages" },
+                    (payload) => {
+                        const deletedId = payload.old?.id;
+                        if (deletedId && removeMessageById(deletedId)) {
+                            if (isAdmin) rebuildDmSelect();
+                            renderMessages();
                         }
                     }
                 )
@@ -658,6 +834,11 @@ const MESSENGER_URL = "";
             activeTab = "dm";
             tabDm.classList.add("active");
             tabCommunity.classList.remove("active");
+            renderMessages();
+        });
+
+        dmSearchInput.addEventListener("input", () => {
+            rebuildDmSelect(true);
             renderMessages();
         });
 
@@ -710,13 +891,13 @@ const MESSENGER_URL = "";
 
             msgInput.value = "";
             if (inserted && pushMessage(inserted)) {
+                if (isAdmin) rebuildDmSelect();
                 renderMessages();
             }
         });
 
         await loadUserAndMessages();
 
-        // Đồng bộ lại chat bubble nếu người dùng đăng nhập/đăng xuất ở cùng phiên
         sb.auth.onAuthStateChange((event) => {
             if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
                 setTimeout(() => {
@@ -724,5 +905,11 @@ const MESSENGER_URL = "";
                 }, 0);
             }
         });
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startChatBubble);
+    } else {
+        startChatBubble();
+    }
 })();
